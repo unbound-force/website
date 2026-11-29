@@ -25,7 +25,7 @@ npm run preview            # Preview production build locally
 npm run format             # Format all files with Prettier
 ```
 
-Hugo is installed via npm (through `@thulite`). Go >= 1.23 is required for Hugo module resolution.
+npm does not install Hugo. Install the Hugo extended binary separately (`brew install hugo` or https://gohugo.io/installation/); CI uses the version pinned in `.github/workflows/ci.yml`. Go >= 1.23 is required for Hugo module resolution.
 
 There is no test suite. Validation is manual:
 
