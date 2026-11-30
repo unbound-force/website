@@ -87,6 +87,8 @@ Dewey does not just store knowledge — it actively curates it. Three commands m
 
 This lifecycle means Dewey's knowledge base improves over time. Each session adds raw learnings; compilation distills them into coherent articles; linting catches quality issues before they propagate; and promotion ensures reviewed content ranks higher in search results.
 
+The unattended distill extends this lifecycle — it groups uncited learnings into themes for compiled articles. Its grouping thresholds are configurable per embedding model: `similarity_threshold` and `tie_margin` in a `distill:` section of `config.yaml`. See [Distill Grouping Calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration).
+
 ## Workflow Impact
 
 Dewey's semantic context enables a fundamental shift in how the Unbound Force swarm operates. With Dewey configured, the [Product Owner (Muti-Mind)](/docs/getting-started/product-owner/) can draft specifications autonomously -- retrieving related context from across the organization, writing the spec with acceptance criteria, self-clarifying using Dewey instead of asking the human, and validating against historical patterns.

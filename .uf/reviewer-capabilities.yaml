@@ -47,4 +47,12 @@ reviewers:
     capability: review
     scopes:
       - test-quality
+  - agent: divisor-pr
+    capability: review
+    scopes:
+      - documentation
+  - agent: divisor-techwriter
+    capability: review
+    scopes:
+      - documentation
 # scaffolded by uf vdev

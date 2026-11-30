@@ -90,6 +90,8 @@ export DEWEY_CHUNK_MAX_CHARS=12288
 
 `uf setup` sets `OLLAMA_MODEL` and `OLLAMA_EMBED_DIM` automatically during installation. The shell profile entries ensure they persist across terminal sessions. Without them, child processes may use different embedding models, causing inconsistent search results between the swarm and Dewey.
 
+Two distill grouping values are tied to the chosen model as well: `distill.similarity_threshold` and `distill.tie_margin` in `config.yaml` control how the unattended distill assigns learnings to compiled articles, and both must be recalibrated whenever `embedding.model` changes. See [Distill Grouping Calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration) for defaults, valid ranges, and resolution order.
+
 ### Endpoint Resolution
 
 Dewey resolves the Ollama endpoint using a 4-tier precedence chain. The first value found wins:
@@ -141,9 +143,11 @@ Vertex AI requires `gcloud` authentication. Run `gcloud auth application-default
 
 The `region` field accepts either a specific GCP region (e.g., `us-east5`) or `global`. When set to `global`, Dewey uses the `aiplatform.googleapis.com` endpoint without a region prefix, routing requests to the nearest available region.
 
+The same `config.yaml` also accepts a `distill:` section that calibrates the unattended distill's grouping thresholds — `similarity_threshold` and `tie_margin` — both of which depend on the configured embedding model. See [Distill Grouping Calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration) for defaults, valid ranges, and the per-field resolution order.
+
 ### Global Configuration
 
-Dewey supports a global configuration file at `~/.config/dewey/config.yaml`. Per-vault configs (`.uf/dewey/config.yaml`) override global settings, allowing you to set organization-wide defaults while customizing individual projects.
+Dewey supports a global configuration file at `~/.config/dewey/config.yaml`. Per-vault configs (`.uf/dewey/config.yaml`) override global settings, allowing you to set organization-wide defaults while customizing individual projects. The `distill:` grouping fields resolve through both files the same way, per field: a per-vault value wins over the global file, and an invalid value falls back to the default rather than continuing to the global file. See [Distill Grouping Calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration) for details.
 
 ## Initialize Your Repository
 
@@ -510,7 +514,7 @@ Run `dewey doctor` to check the health of your Dewey installation. It reports on
 | **Workspace**           | `.uf/dewey/` directory, config files, `sources.yaml`       |
 | **Database**            | `graph.db` health, page/block/embedding counts             |
 | **Sources in Database** | Per-source page counts                                     |
-| **Embedding Layer**     | Ollama availability, model status, legacy model advisory   |
+| **Embedding Layer**     | Ollama availability, model status, legacy model advisory, distill grouping calibration |
 | **Synthesis Layer**     | Provider type (ollama/vertex/unconfigured), resolved endpoint, model name, connectivity status, and (for Ollama) model availability |
 | **MCP Server**          | Lock file, `opencode.json` configuration                   |
 | **Summary**             | Overall health with emoji markers (✓ pass, ⚠ warn, ✗ fail) |
@@ -520,6 +524,8 @@ dewey doctor
 ```
 
 When `granite-embedding:30m` is configured, `dewey doctor` displays an informational advisory suggesting an upgrade to the Granite Embedding R2 model. This is not a warning or error — Dewey functions normally with the current model. A future Dewey release will update the default embedding model to Granite Embedding R2 once it is available on Ollama.
+
+The Embedding Layer section also reports the [distill grouping calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration): a `distill grouping` line shows the resolved `similarity_threshold` and `tie_margin` with the source of each (the `config.yaml` path it came from, or `default`), followed by a note to recalibrate both when `embedding.model` changes. A configured value outside its valid range surfaces as a WARN line naming the file, and the run falls back to the default.
 
 ### `dewey reindex`
 

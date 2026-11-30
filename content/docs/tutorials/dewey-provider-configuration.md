@@ -227,6 +227,22 @@ This means setting `DEWEY_SYNTHESIS_PROVIDER=ollama` in your environment has no 
 
 Embedding provider selection was originally controlled exclusively through environment variables. When config file support was added, environment variables retained their override behavior to avoid breaking existing setups. Synthesis support was added later with config-file-first semantics from the start. The result is an intentional asymmetry that preserves backward compatibility for embedding users while giving synthesis users the cleaner config-file-first model.
 
+## Distill Grouping Calibration
+
+Dewey's unattended distill compiles stored learnings into themes; its `group_learners` step assigns each uncited learning to the closest compiled article by embedding cosine similarity. Two values in a `distill:` section of `config.yaml` control that assignment:
+
+```yaml
+distill:
+  similarity_threshold: 0.5  # optional, default 0.5 — minimum cosine for an assignment, in (0,1)
+  tie_margin: 0.05           # optional, default 0.05 — top two candidates within this margin tie, in [0,0.5)
+```
+
+`similarity_threshold` is the minimum cosine similarity an assignment must clear. `tie_margin` is the similarity window within which the top two candidate articles count as a tie; a `tie_margin` of `0` makes only identical similarities tie.
+
+Each field resolves on its own: the per-vault `.uf/dewey/config.yaml` first, then the global `~/.config/dewey/config.yaml` (or `$XDG_CONFIG_HOME/dewey/config.yaml`), then the default — so a vault can override one value and inherit the other. A value outside its range is logged as a warning and falls back to the default; it does not fall through to the global file.
+
+Both values depend on how the [embedding model](/docs/team/dewey/#embedding-model) spreads similarities, so **recalibrate them whenever `embedding.model` changes**. A threshold below the model's typical best match means every learning lands on an existing article and no new themes open. `group_learners` records the values it used, and where each came from, in its result's `grouping` field, and `dewey doctor` reports both values with their sources in the Embedding Layer section (see [`dewey doctor`](/docs/getting-started/knowledge/#dewey-doctor)).
+
 ## Troubleshooting
 
 ### Credential errors with Vertex AI

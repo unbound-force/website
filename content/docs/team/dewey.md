@@ -141,6 +141,8 @@ The `max_chunk_chars` field controls the maximum number of characters per chunk 
 
 A future Dewey release will update the default embedding model to IBM Granite Embedding R2, which offers improved retrieval accuracy. The current `granite-embedding:30m` model remains fully supported and functional. When R2 becomes available on Ollama, `dewey doctor` will display an informational advisory suggesting the upgrade.
 
+Whenever the embedding model changes, recalibrate the distill grouping values too: `distill.similarity_threshold` and `distill.tie_margin` in `config.yaml` are calibrated to how the model spreads cosine similarities. See [Distill Grouping Calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration) in the provider configuration guide for defaults, valid ranges, and resolution order.
+
 ## How Heroes Use Dewey
 
 Every hero in the swarm benefits from Dewey, but in different ways. Dewey is always optional — all heroes function without it, falling back to direct file reads and CLI queries.
