@@ -1,7 +1,6 @@
 ---
 description: "Public perception and messaging auditor ensuring the website builds trust, avoids overclaims, and tells a compelling story."
 mode: subagent
-model: google-vertex-anthropic/claude-opus-4-6@default
 temperature: 0.1
 tools:
   read: true

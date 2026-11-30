@@ -1,7 +1,6 @@
 ---
 description: "Documentation clarity and usability auditor ensuring content is accurate, discoverable, and serves the reader's actual task."
 mode: subagent
-model: google-vertex-anthropic/claude-opus-4-6@default
 temperature: 0.1
 tools:
   read: true
