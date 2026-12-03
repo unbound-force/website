@@ -1,0 +1,24 @@
+{{- /*
+  Site-wide sitemap at /sitemap.xml, the URL robots.txt points crawlers to.
+  The theme's section sitemap template lists only a page's direct children,
+  which for the home page is just /blog/ and /docs/, so list every page here.
+*/ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {{- range where site.Pages "Sitemap.Disable" "ne" true }}
+    {{- if and .Permalink (ne .Params.sitemap_exclude true) }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- if not .Lastmod.IsZero }}
+    <lastmod>{{ safeHTML (.Lastmod.Format "2006-01-02T15:04:05-07:00") }}</lastmod>
+    {{- end }}
+    {{- with .Sitemap.ChangeFreq }}
+    <changefreq>{{ . }}</changefreq>
+    {{- end }}
+    {{- if ge .Sitemap.Priority 0.0 }}
+    <priority>{{ .Sitemap.Priority }}</priority>
+    {{- end }}
+  </url>
+    {{- end }}
+  {{- end }}
+</urlset>

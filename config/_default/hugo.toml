@@ -21,7 +21,7 @@ copyRight = "Copyright (c) 2025-2026 Unbound Force"
   enable = true
 
 [outputs]
-  home = ["HTML", "RSS", "searchIndex"]
+  home = ["HTML", "RSS", "SITEMAP", "searchIndex"]
   section = ["HTML", "RSS", "SITEMAP"]
 
 [outputFormats.searchIndex]

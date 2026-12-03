@@ -150,7 +150,6 @@ By default, `uf sandbox start` creates the workspace without opening an IDE (`no
 setup:
   skip:
     - gaze
-    - mxf
 ```
 
 Skip tools you don't need. This speeds up `uf setup` and avoids installing dependencies for tools you won't use.

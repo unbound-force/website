@@ -14,7 +14,7 @@ AI agents make better decisions when they have better context. Dewey is an MCP s
 
 A search for "authentication timeout" finds an issue titled "login session expiry" because Dewey understands meaning, not just keywords. Agents start with a vague concept and refine their understanding through structured navigation, discovering related specifications, past decisions, and connected documentation they did not know to ask for.
 
-Dewey is a hard fork of [graphthulhu](https://github.com/skridlevsky/graphthulhu), building on its knowledge graph foundation and adding persistent storage, semantic search, and pluggable content sources. Dewey now provides 50 MCP tools across 12 categories.
+Dewey is a hard fork of graphthulhu, building on its knowledge graph foundation and adding persistent storage, semantic search, and pluggable content sources. Dewey now provides 50 MCP tools across 12 categories.
 
 ## Installation
 

@@ -161,7 +161,7 @@ Persistent workspaces survive stop/start cycles — the container's filesystem s
 
 The workspace uses a `.devcontainer/devcontainer.json` configuration generated per-developer by `uf sandbox init`. This file is gitignored because the configuration is OS-specific: macOS and Linux require different Podman user namespace flags for correct UID mapping inside the container. Each developer generates their own rather than committing a shared config that works on only one platform.
 
-Eclipse Che / Dev Spaces support exists as an experimental alternative backend (`--backend che`) but has not been validated end-to-end with a production Che instance. For custom container images, the [opencode-dev containerfile](https://github.com/unbound-force/opencode-dev) repository provides the base image used by the sandbox.
+Eclipse Che / Dev Spaces support exists as an experimental alternative backend (`--backend che`) but has not been validated end-to-end with a production Che instance. For custom container images, the [containerfile](https://github.com/unbound-force/containerfile) repository builds the base image used by the sandbox.
 
 ## Get Started
 

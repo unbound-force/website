@@ -115,10 +115,9 @@ Skip tools you do not need. This speeds up `uf setup` and avoids installing depe
 setup:
   skip:
     - gaze
-    - mxf
 ```
 
-After setting this, `uf setup` will install OpenCode, Speckit, Replicator, and Dewey but skip Gaze and Mx F.
+After setting this, `uf setup` will install OpenCode, Speckit, Replicator, and Dewey but skip Gaze.
 
 ### Scenario: Default IDE for Sandbox Workspaces
 

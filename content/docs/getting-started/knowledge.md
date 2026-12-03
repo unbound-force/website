@@ -19,7 +19,7 @@ Dewey is a semantic knowledge layer that gives AI agents rich, cross-repository 
 
 Dewey runs as an MCP (Model Context Protocol) server alongside your AI coding environment. It indexes your local repository, pulls issues and PRs from GitHub, crawls toolstack documentation from the web, and makes all of it searchable through a unified interface. The result: every hero in the swarm makes better decisions because they have better context. Most significantly, Dewey enables [Muti-Mind](/docs/getting-started/product-owner/) to draft specifications autonomously -- reducing human checkpoints from two to one by giving the Product Owner agent sufficient context to define features from a short seed of intent.
 
-Dewey is a hard fork of [graphthulhu](https://github.com/skridlevsky/graphthulhu), preserving all existing knowledge graph capabilities and adding persistent storage, semantic search, and pluggable content sources. If you were using graphthulhu, Dewey is a drop-in replacement — existing agent configurations work without prompt changes.
+Dewey is a hard fork of graphthulhu, preserving all existing knowledge graph capabilities and adding persistent storage, semantic search, and pluggable content sources. If you were using graphthulhu, Dewey is a drop-in replacement — existing agent configurations work without prompt changes.
 
 ## Installation
 

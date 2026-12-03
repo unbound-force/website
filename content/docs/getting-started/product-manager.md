@@ -9,6 +9,8 @@ weight: 60
 toc: true
 ---
 
+> **Mx F has been retired.** uf v0.20.0 removed Mx F and the `mxf` CLI, and they are no longer distributed. This guide describes how Mx F worked and will be updated or removed ([unbound-force/website#273](https://github.com/unbound-force/website/issues/273)).
+
 ## Using Mx F
 
 [Mx F](/docs/team/mx-f/) is the Manager hero -- the Flow Facilitator and Continuous Improvement Coach. Mx F helps teams understand their development process, identify bottlenecks, and improve through data-grounded coaching and structured retrospectives.
@@ -28,14 +30,6 @@ The `mxf` command-line tool provides 7 subcommands for sprint management:
 | `mxf sprint`     | Manage sprint lifecycle              |
 | `mxf standup`    | Facilitate daily standups            |
 | `mxf retro`      | Facilitate retrospectives            |
-
-Install via Homebrew (separate formula from the `uf` CLI):
-
-```bash
-brew install unbound-force/tap/mxf
-```
-
-Alternatively, `uf setup` installs the full toolchain including `mxf`.
 
 ## Reading the Dashboard
 

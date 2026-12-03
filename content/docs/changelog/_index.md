@@ -8,19 +8,180 @@ weight: 10
 toc: true
 ---
 
-## v0.13.0 — 2026-08-23
+Each entry summarizes the user-facing changes in a `uf` release. The full notes, including internal and dependency changes, are on the [releases page](https://github.com/unbound-force/unbound-force/releases).
+
+## v0.23.0 — 2026-11-26
 
 ### Added
 
-- **DevPod as primary CDE backend** -- DevPod with Podman is now the default and recommended container backend. Eclipse Che / Dev Spaces is deprecated; `--backend che` returns a migration error with guidance to switch to DevPod.
-- **Sandbox IDE selection** -- New `--ide` flag on `uf sandbox start` and `uf sandbox create` for launching workspaces with a specific IDE (vscode, openvscode, fleet, jupyternotebook, cursor, or none). Resolution chain: CLI flag > `UF_SANDBOX_IDE` env var > `.uf/config.yaml` > default `none`.
-- **`uf ollama-proxy` command** -- Start, stop, and check status of a local Ollama-compatible proxy for GPU-less embedding workflows. Enables developers without GPUs to use cloud-hosted embedding models through a local endpoint.
-- **Multi-platform scaffold deployment** -- New `uf init --platform` flag supports `opencode` and `cursor` targets. Repeatable flag (`--platform opencode --platform cursor`) scaffolds both platforms simultaneously. Cursor output generates `.cursor/` directory with `.mdc` rule files and `.cursor/mcp.json`.
-- **Podman and DevPod in `uf setup` and `uf doctor`** -- `uf setup` now installs Podman (step 14), DevPod (step 15), and configures the DevPod Podman provider (step 16). `uf doctor` checks Podman runtime health (Fail severity) and DevPod version/provider (Warn severity).
+- **Reviews gate on the frozen PR head** -- In PR mode, review runs against the PR head as it stood when the review started, so a push mid-review can't slip unreviewed commits into the verdict.
+
+### Fixed
+
+- Delegations that fail while writing their report are recovered instead of lost.
+- Council prepare errors are routed and reported, and the review's working directory is scoped correctly.
+- `speckit.testreview.md` is scaffolded by Gaze again.
+
+## v0.22.0 — 2026-11-16
+
+Unattended runs now either do the work or fail visibly. Re-run `uf init` in each repo to pick up the new commands, plugin tools and gate fixes; `uf doctor` now requires Replicator v0.7.0 or later.
+
+### Added
+
+- **`uf gate`** -- A headless check that the work meets the constitution for each phase (specify, plan, implement, review, pr). Prints JSON and exits non-zero on failure, for use in a harness or git hook.
+- **`/uf.fix-ci [PR]`** -- Diagnoses each failing check from its logs, classifies the cause, and asks before fixing anything.
+- **`/uf.rebase-pr <PR>`** -- Rebases a conflicted PR onto its base and force-pushes with lease.
+- **Project-declared pre-flight checks** -- Declare your own deterministic checks in `.uf/preflight.yaml`; pre-flight runs them and reviewers see their output.
+- **Capability-based model selection** -- `uf_delegate_command` picks a model by capability (`spec-authoring`, `code-writing`, `content-writing`, `mechanical`) from `.uf/model-matrix.yaml`. Personal choices go in a gitignored override file that `uf init` seeds and never overwrites.
+- **New Divisor personas** -- `divisor-linguist` and the `instruction-lint` linter review the prose that drives agents; `divisor-determinism` reviews against the determinism rules.
+- **Nightly command evals** for `/uf.review-council`.
 
 ### Changed
 
-- **DevPod provider pre-flight simplified** -- Removed `podman` PATH lookup pre-flight check. DevPod provider references the registered provider name, not a binary in PATH. Diagnostic hint on `devpod up` failure points to `uf doctor` and `uf setup`.
+- **Reviews and gates fail closed** -- A reviewer that runs out of output can no longer count as an approval, a spec review can't move past an undecided REQUEST CHANGES, and a gate override must point to a recorded human decision.
+- **Long unattended delegations** -- Nested delegations share one timeout budget, model selection checks context-window fit, compaction loops are caught, and `/uf.unleash` task budgets are sized to the task.
+- **`/uf.address-feedback`** asks through the question tool at every decision point and only changes code for CRITICAL and HIGH findings.
+- **`/uf.review-pr`** re-reviews when the PR head has moved, and posts an advisory-only verdict as an approval.
+- **Large changesets** are reviewed from a manifest with on-demand diff chunks instead of the whole diff in every prompt.
+
+### Security
+
+- `/uf.triage-issue` posts through dedicated tools, closing a heredoc breakout; the heredoc ban now covers escaped delimiters and scans agents and skills.
+
+## v0.21.0 — 2026-10-26
+
+`/uf.unleash` is now autonomous and self-healing end to end.
+
+### Added
+
+- **Autonomous tier routing** -- On `main` or an unrecognized branch, `/uf.unleash` picks Speckit, OpenSpec or the new Quick tier itself. Risk signals rule out Quick for risky changes, and issue references carry through so `/uf.finale` writes `Closes #N`.
+- **Self-healing gates** -- A failing check at a blocking gate goes to the build-test-fix loop instead of halting the pipeline.
+- **Review inside the pipeline** -- Review councils run directly in `/uf.unleash`, spec review decides per finding, and a `review-voice` convention pack keeps reviewer tone consistent.
+
+### Changed
+
+- **`/uf.finale`** syncs with the base branch before pushing, so PRs aren't born stale.
+- **Deterministic delegation fails closed** without a verified skill or script reference.
+
+### Fixed
+
+- `uf init` no longer skips Speckit scaffolding on an existing install.
+- The uf-workflow and uf-finale plugins no longer corrupt the OpenCode TUI with stray console output.
+
+## v0.20.0 — 2026-10-13
+
+### Added
+
+- **Review dispatch tools** -- `dispatch_agent_run`, `build_review_prompts`, `dispatch_review_runs` and `fetch_pr_review_context` move review orchestration out of prose and into plugin tools, with stateful sessions and consolidated verdicts.
+- **Checkpoint progress tracking** -- The uf-workflow plugin records pipeline progress, so `/uf.unleash` resumes from checkpoints.
+- **`/uf.finale` plugin tools** cut its token use by about 70%, and finale stages Dewey knowledge artifacts.
+
+### Removed
+
+- **Muti-Mind and Mx F** -- The Product Owner and Manager heroes, the `mutimind` and `mxf` CLIs, and the orchestration engine with its `workflow-*` commands are removed.
+
+### Fixed
+
+- Local review diffs no longer use a stale base ref.
+
+## v0.19.1 — 2026-10-08
+
+### Added
+
+- **`/uf.review-pr` uses Divisor multi-agent fan-out**, with agent counts capped by tier.
+- **`/uf.run-pipeline-plan`** -- Orchestrates the plan stage.
+- **`uf init --stealth`** -- Scaffolds through `.git/info/exclude` without touching tracked files, so the tooling stays local. `--check` verifies the tree is still clean.
+
+### Fixed
+
+- `uf init` skips plugin activation when `opencode` isn't on `PATH`.
+
+## v0.19.0 — 2026-10-02
+
+### Added
+
+- **Issue threading** -- The originating issue carries through OpenSpec to the PR body.
+
+### Fixed
+
+- Sandbox port forwarding reads `forwardPorts` from `devcontainer.json` correctly, including JSONC comments and string ports.
+- Remaining `/review-council` references point to `/uf.review-council`.
+
+## v0.18.0 — 2026-09-18
+
+### Added
+
+- **Progress tracking** in pipeline commands.
+
+### Fixed
+
+- Subagent output no longer passes through context twice.
+- Stale command references in skill templates are updated, and old swarm tool names are renamed to Replicator's.
+
+## v0.17.0 — 2026-09-03
+
+### Added
+
+- **Stale command detection** -- `uf init` flags stale command references in a project's root `AGENTS.md`.
+- **Concurrency checklist** for the Divisor adversary persona.
+
+### Fixed
+
+- Persistent Podman sandbox sessions start OpenCode in the project directory.
+
+## v0.16.0 — 2026-08-21
+
+### Added
+
+- **`uf.` command namespace** -- Unbound Force slash commands are prefixed `uf.` (`/uf.unleash`, `/uf.finale`, `/uf.review-pr`).
+- **council-review-action** -- The Divisor council as a composite GitHub Action. See [Council Review Action](/docs/reference/council-review-action/).
+- **`/uf.triage-issue`** and **`/uf.address-feedback`** -- Multi-agent issue triage and PR review-feedback triage.
+- **Python convention pack** with doctor checks, and a **CI convention pack** for workflow authoring.
+- **`uf setup` on Fedora/RHEL** -- dnf/RPM and binary download fallbacks.
+- **`/uf.review-council` posts GitHub reviews** and soft-gates on CI causality.
+- **Compression resilience** -- Commands keep their confirmation gates when an agent's context is compressed, and `uf init` scaffolds a DCP configuration with a doctor check.
+
+### Changed
+
+- `uf init` runs sub-tool inits concurrently and embeds a starter constitution that `--force` won't overwrite.
+- `uf init` no longer scaffolds `CLAUDE.md` or `.cursorrules` bridge files.
+
+## v0.15.0 — 2026-05-13
+
+### Added
+
+- **DevPod as the sandbox backend** -- DevPod with Podman replaces Eclipse Che / Dev Spaces, and the gateway is wired into persistent workspaces.
+- **Sandbox IDE selection** -- `--ide` on `uf sandbox start` and `uf sandbox create` (vscode, openvscode, fleet, jupyternotebook, cursor, or none).
+- **Podman and DevPod in `uf setup` and `uf doctor`**.
+- **`/uf.finale` confirms** the PR title and body before creating it, and asks for the target when working from a fork.
+- **`/review-pr` knows GitHub review state.**
+- **Signed releases** -- Release artifacts are signed with Cosign and ship an SBOM.
+
+### Removed
+
+- Mx F is no longer installed by `uf setup` or checked by `uf doctor`.
+
+## v0.14.0 — 2026-05-05
+
+### Fixed
+
+- `uf init` normalizes `skill/` to `skills/` and updates stale managed blocks in bridge files.
+
+## v0.13.0 — 2026-05-06
+
+### Added
+
+- **`uf gateway`** -- An LLM reverse proxy that keeps cloud credentials out of sandbox containers, with Vertex AI translation. See [Gateway](/docs/reference/gateway/).
+- **Unified configuration** with layered resolution. See [Configuration](/docs/reference/configuration/).
+- **`/review-pr`** -- GitHub PR review with walkthroughs, suggestion blocks and verdict-aligned posting.
+- **`/agent-brief`** -- AGENTS.md lifecycle management.
+- **`/unleash` on OpenSpec branches.**
+- **Sibling repositories in the sandbox** -- The parent directory is mounted for access to sibling repos.
+
+### Fixed
+
+- Gateway Vertex and Bedrock providers no longer fail silently when a token expires.
+- A missing region is an actionable error instead of a silent global fallback.
 
 ## v0.12.0 — 2026-04-14
 

@@ -21,7 +21,7 @@ Dewey runs locally as an MCP server alongside your AI coding environment. It per
 
 ### The graphthulhu Relationship
 
-Dewey is a hard fork of [graphthulhu](https://github.com/skridlevsky/graphthulhu), an Obsidian-compatible MCP knowledge graph server created by Max Skridlevsky. Dewey preserves every MCP tool that graphthulhu exposes and adds:
+Dewey is a hard fork of graphthulhu, an Obsidian-compatible MCP knowledge graph server created by Max Skridlevsky. Dewey preserves every MCP tool that graphthulhu exposes and adds:
 
 - **Persistent storage** — indexes survive across sessions instead of rebuilding from scratch
 - **Semantic search** — vector embeddings via locally-run Ollama models

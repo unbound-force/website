@@ -121,7 +121,7 @@ AI Agent (OpenCode, Claude)
 
 ## Heritage
 
-Go rewrite of [cyborg-swarm](https://github.com/unbound-force/cyborg-swarm), originally forked from [swarm-tools](https://github.com/joelhooks/swarm-tools) by [Joel Hooks](https://github.com/joelhooks).
+Go rewrite of cyborg-swarm, originally forked from [swarm-tools](https://github.com/joelhooks/swarm-tools) by [Joel Hooks](https://github.com/joelhooks).
 
 ## Links
 
