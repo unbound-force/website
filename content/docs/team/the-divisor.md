@@ -173,7 +173,7 @@ Each review dimension is owned by exactly one Divisor persona, eliminating dupli
 | Efficiency/performance (O(n²), allocations) | SRE                                                                                                                     |
 | Architectural patterns/conventions          | Architect                                                                                                               |
 | Instruction lint and clarity (repo-local)   | Linguist                                                                                                                |
-| Determinism rules DE-001–DE-008 (repo-local) | Determinist                                                                                                            |
+| Determinism DE-001–DE-008 (repo-local)      | Determinist                                                                                                             |
 | **The Curator**                             | Documentation & content pipeline triage — gap detection, website issue filing, blog/tutorial opportunity identification |
 
 This ownership model ensures that a finding like "missing error handling" is raised by exactly one persona (Adversary), not duplicated across Adversary and Architect. The same split applies to instruction review: the linter's determinism hints (IL-040 to IL-042) go to The Determinist, and every other lint rule goes to The Linguist.

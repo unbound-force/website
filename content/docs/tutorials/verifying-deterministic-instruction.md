@@ -255,11 +255,13 @@ PR #993 recorded its deltas in the PR description like this:
 `.uf/scripts/instruction-lint --base origin/main --changed`: 0 errors.
 
 | File | Lines | Tokens | Loaded |
-|---|---|---|---|
+|------|-------|--------|--------|
 | `uf.address-feedback.md` | 1510 (+91) | 17068 (+1176) | 23351 (+1262) |
 | `uf.review-pr.md` | 1229 (+59) | 12863 (+625) | 33552 (+711) |
 | `uf.finale.md` | 406 (-7) | 3267 (-47) | 8344 (+39) |
 ```
+
+PR #993 also recorded `uf.unleash.md` and `AGENTS.md`; the table is abridged here to the three files this tutorial follows.
 
 When the numbers grow, say why. A change that adds instruction text can be the right change; the record makes the cost visible so reviewers weigh it on evidence.
 
