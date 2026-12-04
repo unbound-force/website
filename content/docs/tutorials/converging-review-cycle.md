@@ -35,13 +35,13 @@ This tutorial follows one pull request, #42, through a cycle.
 /uf.review-pr 42
 ```
 
-Before it plans any reviewers, Step 3.11 calls the `resolve_review_mode` tool, which decides between the full council and a light check. You have not reviewed this PR yet, so it decides `full`:
+Before it plans any reviewers, `/uf.review-pr` calls the `resolve_review_mode` tool, which decides between the full council and a light check. You have not reviewed this PR yet, so it decides `full`:
 
 ```text
 Re-review: full (no earlier review by alex on another commit)
 ```
 
-The council runs as usual. Say it returns REQUEST CHANGES with six findings: two HIGH, one MEDIUM, and three LOW. When you confirm posting in Step 8, each finding becomes an inline comment that starts with its severity label, such as `**HIGH — ...`. Those labels matter in both of the next steps.
+The council runs as usual. Say it returns REQUEST CHANGES with six findings: two HIGH, one MEDIUM, and three LOW. When you confirm posting, each finding becomes an inline comment that starts with its severity label, such as `**HIGH — ...`. Those labels matter in both of the next steps.
 
 ## Step 2: Feedback Fixes CRITICAL and HIGH, and Files or Answers the Rest
 
@@ -56,8 +56,8 @@ The command fetches the unresolved threads (Ingest), classifies each one (Assess
 During Assess, each item's severity decides which recommendations it can get:
 
 | Severity | Recommendation |
-|---|---|
-| CRITICAL, HIGH, or no label | From the authority matrix (ACCEPT or AUTHOR-DECIDES) |
+|----------|----------------|
+| CRITICAL, HIGH, or no label | Recommended for a fix, or left to the author to decide |
 | MEDIUM or LOW, naming a defect or follow-up work worth tracking | `FILE` |
 | MEDIUM or LOW, otherwise | `REPLY` |
 
@@ -66,7 +66,7 @@ A comment with no severity label, which covers most comments from people, counts
 During Triage, the two groups get different options:
 
 | Item | Options |
-|---|---|
+|------|---------|
 | CRITICAL, HIGH, or no label | Accept, Modify, Reject, Ask |
 | MEDIUM or LOW | File issue, Reply, Ask |
 
@@ -110,9 +110,9 @@ The tool returns `light` only when all of these hold:
 
 Any input the tool cannot read decides `full`, and so does an error from the tool. The thresholds live in the plugin as tested constants, so the command never recomputes them.
 
-The light check (Step 3.12) dispatches no reviewers. It treats the diff and the earlier review as untrusted data and does three things:
+The light check dispatches no reviewers. It treats the diff and the earlier review as untrusted data and does three things:
 
-1. **Verifies the earlier findings.** For each CRITICAL, HIGH, or unlabelled inline finding of the earlier review, it reads the head code and records it as RESOLVED or OPEN, citing the file and line.
+1. **Verifies the earlier findings.** For each CRITICAL, HIGH, or unlabeled inline finding of the earlier review, it reads the head code and records it as RESOLVED or OPEN, citing the file and line.
 2. **Reads only the new commits.** It looks for CRITICAL or HIGH problems they introduce, and does not raise MEDIUM or LOW findings on code an earlier round passed.
 3. **Decides.** An earlier CRITICAL or HIGH finding still OPEN, or a failing local check, means REQUEST CHANGES. Otherwise it approves.
 
@@ -122,17 +122,17 @@ Both HIGH findings on PR #42 are fixed, so the report replaces the dispatch tabl
 Light check since 9f3c2ab: 2 prior CRITICAL/HIGH findings resolved, 3 files and 46 lines reviewed.
 ```
 
-Step 8 posts the verdict as usual. The cycle took one full council and one light check.
+The command posts the verdict as usual. The cycle took one full council and one light check.
 
 ## Step 4: Learnings Leave Through Their Own PR
 
-Both commands can store Dewey learnings: the council's lesson proposals in Step 1, and the Tier 2 assessments in Step 2. The light check stores none. Stored learnings are files under `.uf/dewey/learnings/`, and they stay untracked on feature and PR branches:
+Both commands can store Dewey learnings: the council's lesson proposals in Step 1, and the Divisor-agent assessments in Step 2. The light check stores none. Stored learnings are files under `.uf/dewey/learnings/`, and they stay untracked on feature and PR branches:
 
 - `uf_finale_stage`, the staging tool behind `/uf.finale`, stages everything except `.uf/dewey/learnings/`, and unstages anything already staged there.
 - The Commit scope rule in `AGENTS.md` says learnings must not be committed on a feature or PR branch.
 - Compiled articles under `.uf/dewey/compiled/` still go in the feature PR.
 
-The learnings reach `main` through a separate pull request on a branch named like `chore/dewey-learnings-<checkout>-<date>`, for example `chore/dewey-learnings-merlin-20261108`. In `unbound-force/unbound-force`, gh-hud opens that PR once a day per checkout. Without it, open one by hand from `main`:
+The learnings reach `main` through a separate pull request on a branch named like `chore/dewey-learnings-<checkout>-<date>`, for example `chore/dewey-learnings-merlin-20261108`. In `unbound-force/unbound-force`, gh-hud — the pull-request automation toolkit in that repository, which also dispatches `/uf.review-pr` and `/uf.address-feedback` — opens that PR once a day per checkout. Without it, open one by hand from `main`. Before pushing by hand, review the learning files for credentials or quoted secrets: the automated publish flow screens learnings for these, and the by-hand path does not — learnings-only pull requests run no CI, and a `--fill` pull-request body comes from the commit message, so reviewers never see the file contents.
 
 ```bash
 git switch -c chore/dewey-learnings-merlin-20261108 main
@@ -172,12 +172,12 @@ Changes to agent instructions, the constitution, convention packs, workflows, or
 
 The push qualified, and the light check ran. Both earlier findings are RESOLVED, but one of the new commits builds a shell command from a PR title without quoting it. That is a new HIGH problem in the delta.
 
-The light check does not post it. It sets the review mode to `full` and continues at Discover Divisor Agents, so the council confirms the problem before anything reaches the PR. The council's findings then go through `/uf.address-feedback` like any others, and the next re-review gets its own chance at a light check.
+The light check does not post it. It sets the review mode to `full` and continues at reviewer discovery, so the council confirms the problem before anything reaches the PR. The council's findings then go through `/uf.address-feedback` like any others, and the next re-review gets its own chance at a light check.
 
 ### Other reasons you may see
 
 | Reason | Why it decides full |
-|---|---|
+|--------|---------------------|
 | `the prior review raised a CRITICAL finding` | A CRITICAL finding always gets the council's second look |
 | `N changed lines exceed 200` | The push is too large for a light check |
 | `<file> was added` (or `removed`, `renamed`, `copied`) | A structural change can shift what the earlier review covered |
@@ -188,8 +188,8 @@ The light check does not post it. It sets the review mode to `full` and continue
 ## Summary
 
 | Step | Command | What converges |
-|---|---|---|
-| 1 | `/uf.review-pr` | First review: full council, severity-labelled findings |
+|------|---------|----------------|
+| 1 | `/uf.review-pr` | First review: full council, severity-labeled findings |
 | 2 | `/uf.address-feedback` | Code changes only for CRITICAL and HIGH; MEDIUM and LOW filed or answered and resolved; pre-flight gate, no council |
 | 3 | `/uf.review-pr` | Light check verifies the earlier findings and approves, or escalates to the council |
 | 4 | gh-hud or by hand | Learnings reach `main` through a `chore/dewey-learnings-*` PR |

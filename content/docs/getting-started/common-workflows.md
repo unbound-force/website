@@ -626,10 +626,10 @@ When you run `/uf.review-pr` again after fixes are pushed, it first calls the `r
 
 - You reviewed an earlier commit of the PR, and that commit is still an ancestor of the head (no rebase)
 - The push is at most 200 changed lines, with no file added, removed, renamed, or copied
-- No sensitive path changed: `.github/`, `AGENTS.md`, the constitution, the convention packs, or any path naming auth, tokens, secrets, or credentials
+- No sensitive path changed: workflows and settings under `.github/`, `AGENTS.md`, the constitution, the convention packs, or any path naming auth, tokens, secrets, or credentials
 - The earlier review had no CRITICAL finding, and no check is failing
 
-Anything else, including any input the tool cannot read, gets the full council. The light check dispatches no reviewers: it verifies each earlier CRITICAL, HIGH, and unlabelled finding against the head code, reads only the new commits, and approves when everything is fixed. A new CRITICAL or HIGH problem in the new commits hands the review over to the full council before anything is posted.
+Anything else, including any input the tool cannot read, gets the full council. The light check dispatches no reviewers: it verifies each earlier CRITICAL, HIGH, and unlabeled finding against the head code, reads only the new commits, and approves when everything is fixed. A new CRITICAL or HIGH problem in the new commits hands the review over to the full council before anything is posted.
 
 #### `/uf.review-council` vs `/uf.review-pr`
 
