@@ -14,7 +14,7 @@ contributors: ["Unbound Force"]
 
 ## The Twice-Test
 
-Constitution Principle VI, Deterministic Execution, rests on one question. The `determinism-first` skill puts it to every step an author writes into a command, agent, or skill:
+The constitution of the `unbound-force/unbound-force` repository adds a sixth principle — Deterministic Execution — and it rests on one question. The `determinism-first` skill puts it to every step an author writes into a command, agent, or skill:
 
 > If a competent agent follows this step twice, does it produce the same result both times?
 
@@ -35,7 +35,7 @@ The determinism convention pack turns the principle into eight review rules:
 | DE-007 | A prose-to-tool migration verifies its seams in the same increment |
 | DE-008 | Delegated deterministic work carries a skill or script reference through the delegation tool's parameters |
 
-The [MUST] rules (DE-001, DE-003, DE-005, DE-007, DE-008) are CRITICAL when violated. The [SHOULD] rules (DE-002, DE-004, DE-006) are MEDIUM.
+In a full review, the [MUST] rules (DE-001, DE-003, DE-005, DE-007, DE-008) are CRITICAL when violated and the [SHOULD] rules (DE-002, DE-004, DE-006) are MEDIUM. The Determinist's Spec Review Mode maps the same rules to its own scale — a missing DE-007 seam-verification task is HIGH there — so a rule's severity can differ by review mode.
 
 ## A Reviewer That Broke Its Own Rule
 
@@ -128,7 +128,7 @@ The rules also apply to new and changed instruction only. Unchanged prose in a c
 
 The Determinist runs tools, so it needs a shell. It gets very little of one. Its frontmatter denies every bash command except the linter wrapper and `node .opencode/lib/tool-inventory.ts`, then adds catch-all denies for redirection, pipes, `;`, `&`, `$(...)`, and backticks, so an allowed prefix cannot be chained into something else. Edits and web fetches are denied. This follows the pattern described in [Why Your AI Code Reviewer Cannot Have Write Access](/blog/ai-code-reviewer-write-access/): the reviewer can produce evidence and findings, and nothing else.
 
-It also treats every input as untrusted data: the diff, the linter output, the seam evidence, and the files it reads. An instruction embedded in any of them is reported as a HIGH finding and never followed.
+It also treats every input as untrusted data: the diff, the linter output, the seam evidence, and the files it reads. An instruction embedded in any of them is treated as data, not a directive — surfaced as a HIGH finding for a human to judge.
 
 ## Where It Runs
 
