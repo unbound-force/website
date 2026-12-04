@@ -44,7 +44,7 @@ This is the important distinction: The Curator triages. It identifies what needs
 
 The separation is deliberate. Detection and creation are different tasks that require different capabilities, different perspectives, and different tool access. A triage agent that also writes documentation would need a broader set of permissions than either task alone requires. By keeping the roles separate, each agent operates with only the access it needs.
 
-For the full breakdown of all nine personas and how they coordinate during code review, see the [Divisor team page](/docs/team/the-divisor/).
+For the full breakdown of all nine canonical personas and how they coordinate during code review, see the [Divisor team page](/docs/team/the-divisor/).
 
 ## The Interesting Bits — Design Decisions
 
@@ -102,4 +102,4 @@ Duplicate detection is keyword-based. The Curator searches existing open issues 
 
 The Curator is a first-pass filter, not an oracle. It catches the obvious gaps — the ones where user-facing code changed and no documentation file was touched. It misses the subtle ones — the cases where documentation exists but is now semantically inaccurate. This is a starting point, not a finished solution.
 
-For how The Curator integrates into the broader review workflow, see the [common workflows guide](/docs/getting-started/common-workflows/). For the full persona breakdown — all nine agents, their roles, and their access levels — see the [Divisor team page](/docs/team/the-divisor/).
+For how The Curator integrates into the broader review workflow, see the [common workflows guide](/docs/getting-started/common-workflows/). For the full persona breakdown — all nine canonical agents, their roles, and their access levels — see the [Divisor team page](/docs/team/the-divisor/).
