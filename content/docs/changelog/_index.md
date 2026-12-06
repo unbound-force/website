@@ -10,6 +10,18 @@ toc: true
 
 Each entry summarizes the user-facing changes in a `uf` release. The full notes, including internal and dependency changes, are on the [releases page](https://github.com/unbound-force/unbound-force/releases).
 
+## v0.24.0 — 2026-12-06
+
+Re-run `uf init` in each repo to pick up the patched OpenCode plugin dependencies.
+
+### Added
+
+- **Stale model pin warning** -- `uf init` warns when a `.opencode/agents/*.md` file pins a `model:` that its template no longer sets. Pinned agents fail with "Model not found" on machines without that provider. The warning names each file and model; `uf init` never edits agent files, so remove the pin by hand or keep it on purpose. `uf doctor` reports the same drift as a warning in its "Scaffolded Files" group.
+
+### Security
+
+- The scaffolded `.opencode/package.json` overrides `cross-spawn` to 7.1.2, fixing a Critical and a High advisory in the 7.0.6 copy pulled in by the OpenCode plugin SDK.
+
 ## v0.23.0 — 2026-11-26
 
 ### Added
