@@ -40,11 +40,8 @@ uf init [flags]
 | `--divisor`           | Deploy only Divisor review agents and convention packs                                                                                                                    |
 | `--force`             | Overwrite all existing files and re-index Dewey workspace (with `--no-embeddings` — embedding generation is deferred)                                                     |
 | `--lang <string>`     | Project language for convention pack selection: `go`, `python`, or `typescript` (auto-detected from `go.mod`, `pyproject.toml`, `setup.py`, `package.json`, etc. if omitted) |
-| `--platform <string>` | Target AI coding platform: `opencode` (default) or `cursor`. Repeatable for dual-platform scaffolding (e.g., `--platform opencode --platform cursor`)                     |
 
 If any sub-tool fails during initialization, `uf init` displays the actual error output from the failing command so you can diagnose the issue directly.
-
-See [Multi-Platform Support](/docs/getting-started/multi-platform/) for platform comparison and dual-platform setup.
 
 ## setup
 
