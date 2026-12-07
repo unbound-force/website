@@ -10,7 +10,7 @@ toc: true
 
 ## The AI Agent Swarm for Software Engineering
 
-Unbound Force is a set of purpose-built agent personas designed to work as a coordinated software engineering team. Themed as a superhero squad, each persona fills a distinct role — Product Owner, Developer, Tester, PR Reviewer, and Manager — and operates inside your development environment as an AI-powered collaborator.
+Unbound Force is a set of purpose-built agent personas designed to work as a coordinated software engineering team. Themed as a superhero squad, each persona fills a distinct role — Product Owner, Developer, Tester, and PR Reviewer — and operates inside your development environment as an AI-powered collaborator.
 
 But these are not just instruction files. Each hero can include LSP servers, MCP servers, tooling, tasks, commands, plugins, and other technologies that enable them to do their job. They are designed to be the pinnacle archetype of their role.
 
@@ -29,14 +29,14 @@ Each tool is independently useful, but they compose into the full Unbound Force 
 
 ## The Heroes
 
-The swarm consists of five personas, each representing the pinnacle archetype of their role:
+The swarm consists of four personas, each representing the pinnacle archetype of their role:
 
 - **[Muti-Mind](/docs/team/muti-mind/)** — Product Owner. The Vision Keeper and Prioritization Engine.
 - **[Cobalt-Crush](/docs/team/cobalt-crush/)** — Developer. The Engineering Core and Adaptive Implementation Engine.
 - **[Gaze](/docs/team/gaze-tester/)** — Tester. The Quality Sentinel and Predictive Validation Engine.
 - **[The Divisor](/docs/team/the-divisor/)** — PR Reviewer Council. The Architectural Conscience and Code Integrity Guardian.
 
-Together, they cover the full software development lifecycle -- from requirements and planning through implementation, testing, review, acceptance, and reflection. With [Dewey](/docs/getting-started/knowledge/) configured, the swarm runs autonomously from define through review -- the human provides a short seed (1-2 sentences of intent) and reviews the completed increment. Without Dewey, the human drives the define stage and the swarm runs implementation through review.
+Together, they cover the full software development lifecycle -- from requirements and planning through implementation, testing, review, and acceptance. With [Dewey](/docs/getting-started/knowledge/) configured, the swarm runs autonomously from define through review -- the human provides a short seed (1-2 sentences of intent) and reviews the completed increment. Without Dewey, the human drives the define stage and the swarm runs implementation through review.
 
 ## Get Started
 
