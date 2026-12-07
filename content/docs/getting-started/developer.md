@@ -168,7 +168,7 @@ When `/uf.unleash` encounters `[P]`-marked tasks, Replicator spawns parallel wor
 
 ### Autonomous Delegation
 
-The hero lifecycle supports **autonomous swarm delegation**. After the Product Owner completes the define stage (specify + clarify), the swarm takes over and runs the implement, validate, and review stages without human intervention. The workflow pauses automatically before the accept stage, returning control to the Product Owner. After acceptance, the swarm runs the final reflect stage (Mx F) autonomously. This means the developer's work -- planning, implementation, and quality validation -- runs as part of the swarm's autonomous stages.
+The hero lifecycle supports **autonomous swarm delegation**. After the Product Owner completes the define stage (specify + clarify), the swarm takes over and runs the implement, validate, and review stages without human intervention. The workflow pauses automatically before the accept stage, returning control to the Product Owner. This means the developer's work -- planning, implementation, and quality validation -- runs as part of the swarm's autonomous stages.
 
 ### Knowledge Retrieval with Dewey
 
@@ -320,14 +320,14 @@ uf init [--divisor] [--lang go|python|typescript] [--force]
 
 | Category         | Files   | Examples                                                                                                     |
 | ---------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
-| Agents           | ~12     | 9 Divisor personas (6 review + 3 content), Cobalt-Crush, Constitution Check, Mx F Coach                     |
+| Agents           | ~11     | 9 Divisor personas (6 review + 3 content), Cobalt-Crush, Constitution Check                                  |
 | Commands         | ~8      | review-council, review-pr, constitution-check, cobalt-crush, unleash, uf-init, agent-brief, finale           |
 | Convention Packs | 11      | default, go, python, typescript, content (each with tool-owned and user-owned variants) + severity           |
 | OpenSpec         | ~5      | config, schema, templates (design, proposal, spec, tasks)                                                    |
 | Skills           | 1       | speckit-workflow                                                                                             |
 | `.gitignore`     | Managed | UF runtime and legacy tool ignore patterns                                                                   |
 
-`uf init` also manages `.gitignore` entries. It appends a standard Unbound Force ignore block (marked with `# Unbound Force — managed by uf init`) that covers `.uf/` runtime data (databases, caches, locks, logs) and legacy tool directories (`.dewey/`, `.hive/`, `.unbound-force/`, `.muti-mind/`, `.mx-f/`). The behavior is append-only — existing `.gitignore` content is never modified or removed. If `.gitignore` does not exist, it is created. The operation is idempotent: running `uf init` multiple times does not duplicate the ignore block.
+`uf init` also manages `.gitignore` entries. It appends a standard Unbound Force ignore block (marked with `# Unbound Force — managed by uf init`) that covers `.uf/` runtime data (databases, caches, locks, logs) and legacy tool directories (`.dewey/`, `.hive/`, `.unbound-force/`). The behavior is append-only — existing `.gitignore` content is never modified or removed. If `.gitignore` does not exist, it is created. The operation is idempotent: running `uf init` multiple times does not duplicate the ignore block.
 
 File counts are approximate and may change between versions.
 

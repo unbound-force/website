@@ -33,39 +33,34 @@ The envelope format ensures that every artifact is machine-parseable (Constituti
 
 ## Artifact Types
 
-The swarm defines 7 artifact types. Each has a designated producer hero and one or more consumer heroes:
+The swarm defines 5 artifact types. Each has a designated producer hero and one or more consumer heroes:
 
-| Type                  | Producer                               | Consumers                     | Description                                                                                      |
-| --------------------- | -------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `quality-report`      | Gaze                                   | Mx F, Muti-Mind, Cobalt-Crush | Test results, contract coverage data, CRAP scores, and risk analysis from quality validation     |
-| `review-verdict`      | [The Divisor](/docs/team/the-divisor/) | Mx F, Cobalt-Crush, Muti-Mind | APPROVE or REQUEST CHANGES verdict with per-persona findings from the review council             |
-| `backlog-item`        | Muti-Mind                              | Mx F, Cobalt-Crush            | Feature or bug descriptions with priority scores (5-dimension composite) and acceptance criteria |
-| `acceptance-decision` | Muti-Mind                              | Mx F, Cobalt-Crush            | ACCEPT, REJECT, or CONDITIONAL decision with rationale after reviewing the completed increment   |
-| `metrics-snapshot`    | Mx F                                   | Muti-Mind                     | Velocity, quality trends, review efficiency, and CI health metrics for the current period        |
-| `coaching-record`     | Mx F                                   | All heroes                    | Learning feedback, actionable recommendations, and convention pack update suggestions            |
-| `workflow-record`     | Swarm Orchestration                    | Mx F, Muti-Mind               | Complete workflow trace with per-stage timings, artifacts produced, and iteration history        |
+| Type                  | Producer                               | Consumers               | Description                                                                                      |
+| --------------------- | -------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ |
+| `quality-report`      | Gaze                                   | Muti-Mind, Cobalt-Crush | Test results, contract coverage data, CRAP scores, and risk analysis from quality validation     |
+| `review-verdict`      | [The Divisor](/docs/team/the-divisor/) | Cobalt-Crush, Muti-Mind | APPROVE or REQUEST CHANGES verdict with per-persona findings from the review council             |
+| `backlog-item`        | Muti-Mind                              | Cobalt-Crush            | Feature or bug descriptions with priority scores (5-dimension composite) and acceptance criteria |
+| `acceptance-decision` | Muti-Mind                              | Cobalt-Crush            | ACCEPT, REJECT, or CONDITIONAL decision with rationale after reviewing the completed increment   |
+| `workflow-record`     | Swarm Orchestration                    | Muti-Mind               | Complete workflow trace with per-stage timings, artifacts produced, and iteration history        |
 
 Each artifact type has a registered JSON schema that defines the structure of its `payload` field. Schemas are versioned independently (the `schema_version` envelope field), allowing artifact formats to evolve without breaking consumers.
 
 ## Lifecycle Stage Mapping
 
-Artifacts flow through the [6-stage hero lifecycle](/docs/getting-started/common-workflows/#new-feature-end-to-end). Each stage produces specific artifact types:
+Artifacts flow through the [5-stage hero lifecycle](/docs/getting-started/common-workflows/#new-feature-end-to-end). Each stage produces specific artifact types:
 
-| Stage         | Hero                 | Artifacts Produced                                       |
-| ------------- | -------------------- | -------------------------------------------------------- |
-| **Define**    | Muti-Mind            | `backlog-item`                                           |
-| **Implement** | Cobalt-Crush         | Code and tests (not envelope-formatted artifacts)        |
-| **Validate**  | Gaze                 | `quality-report`                                         |
-| **Review**    | The Divisor          | `review-verdict`                                         |
-| **Accept**    | Muti-Mind            | `acceptance-decision`                                    |
-| **Reflect**   | Mx F / Orchestration | `metrics-snapshot`, `coaching-record`, `workflow-record` |
+| Stage         | Hero         | Artifacts Produced                                |
+| ------------- | ------------ | ------------------------------------------------- |
+| **Define**    | Muti-Mind    | `backlog-item`                                    |
+| **Implement** | Cobalt-Crush | Code and tests (not envelope-formatted artifacts) |
+| **Validate**  | Gaze         | `quality-report`                                  |
+| **Review**    | The Divisor  | `review-verdict`                                  |
+| **Accept**    | Muti-Mind    | `acceptance-decision`                             |
 
-The implement stage produces code rather than envelope-formatted artifacts. All other stages produce at least one artifact that feeds into subsequent stages or into [Mx F's](/docs/team/mx-f/) cross-hero analysis.
-
-After a complete lifecycle, the reflect stage produces three artifacts that capture what happened (workflow-record), how it went (metrics-snapshot), and what to improve (coaching-record). These feed back into the next cycle's define stage through Muti-Mind's data-driven prioritization.
+The implement stage produces code rather than envelope-formatted artifacts. All other stages produce at least one artifact that feeds into subsequent stages.
 
 ## Next Steps
 
 - Read the [Constitution](/docs/getting-started/constitution/) to understand the principles that govern artifact communication
-- See [Common Workflows](/docs/getting-started/common-workflows/) for the full 6-stage hero lifecycle
+- See [Common Workflows](/docs/getting-started/common-workflows/) for the full 5-stage hero lifecycle
 - Explore the [Team](/docs/team/) pages to see how each hero produces and consumes artifacts

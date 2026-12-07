@@ -314,5 +314,5 @@ Upgrade a draft to complete by running `/onboard` and finishing the remaining ph
 
 ## Further Reading
 
-- [The Team](/docs/team/) — meet the five heroes and understand their roles
+- [The Team](/docs/team/) — meet the four heroes and understand their roles
 - [Getting Started](/docs/getting-started/) — installation, setup, and common workflows

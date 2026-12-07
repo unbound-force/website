@@ -35,7 +35,6 @@ The swarm consists of five personas, each representing the pinnacle archetype of
 - **[Cobalt-Crush](/docs/team/cobalt-crush/)** — Developer. The Engineering Core and Adaptive Implementation Engine.
 - **[Gaze](/docs/team/gaze-tester/)** — Tester. The Quality Sentinel and Predictive Validation Engine.
 - **[The Divisor](/docs/team/the-divisor/)** — PR Reviewer Council. The Architectural Conscience and Code Integrity Guardian.
-- **[Mx F](/docs/team/mx-f/)** — Manager. The Flow Facilitator and Continuous Improvement Coach.
 
 Together, they cover the full software development lifecycle -- from requirements and planning through implementation, testing, review, acceptance, and reflection. With [Dewey](/docs/getting-started/knowledge/) configured, the swarm runs autonomously from define through review -- the human provides a short seed (1-2 sentences of intent) and reviews the completed increment. Without Dewey, the human drives the define stage and the swarm runs implementation through review.
 
@@ -46,7 +45,6 @@ Ready to dive in? Start with the [Quick Start](/docs/getting-started/quick-start
 - **[Developer / Engineer](/docs/getting-started/developer/)** -- Daily workflow, Speckit pipeline, Replicator coordination, convention packs
 - **[Tester](/docs/getting-started/tester/)** -- Gaze quality analysis, CRAP scores, coverage ratchets, CI integration
 - **[Product Owner](/docs/getting-started/product-owner/)** -- Muti-Mind backlog management, priority scoring, acceptance decisions
-- **[Product Manager](/docs/getting-started/product-manager/)** -- Mx F metrics, dashboards, coaching, retrospectives
 - **[Common Workflows](/docs/getting-started/common-workflows/)** -- The `/uf.unleash` autonomous pipeline, `/uf.finale` shipping workflow, manual feature flows, bug fixes, and code reviews
 - **[Hero Artifacts](/docs/getting-started/artifacts/)** -- Inter-hero communication: envelope format, artifact types, and lifecycle data flow
 - **[Knowledge Retrieval with Dewey](/docs/getting-started/knowledge/)** -- Install and configure Dewey for semantic search across your repositories

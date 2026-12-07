@@ -1,7 +1,7 @@
 ---
 title: "Common Workflows"
 description: "Slash command reference and end-to-end workflows — /uf.unleash, /uf.finale, /uf.review-council, /uf.review-pr, /agent-brief, and more."
-lead: "End-to-end workflows that show how all five heroes collaborate across the development lifecycle."
+lead: "End-to-end workflows that show how all four heroes collaborate across the development lifecycle."
 date: 2026-03-22T00:00:00+00:00
 draft: false
 weight: 70
@@ -141,7 +141,7 @@ The AI-assisted option (5) spawns a `cobalt-crush-dev` sub-agent that merges the
 
 > For autonomous execution of this entire workflow in one command, use [`/uf.unleash`](#autonomous-pipeline-unleash). The manual flow below gives you step-by-step control over each stage.
 
-The full hero lifecycle for a new feature follows six stages. Each stage is owned by a specific hero, and each produces artifacts consumed by the next. Every stage has an **execution mode** -- either `[human]` (driven by the operator) or `[swarm]` (run autonomously by the agent swarm).
+The full hero lifecycle for a new feature follows five stages. Each stage is owned by a specific hero, and each produces artifacts consumed by the next. Every stage has an **execution mode** -- either `[human]` (driven by the operator) or `[swarm]` (run autonomously by the agent swarm).
 
 ### 1. Define (Product Owner) `[swarm]`
 
@@ -236,21 +236,9 @@ The Product Owner evaluates the completed increment against acceptance criteria.
 
 **Output**: Acceptance decision
 
-### 6. Reflect (Manager) `[swarm]`
-
-[Mx F](/docs/getting-started/product-manager/) runs a retrospective analysis with empirical data from all heroes.
-
-- Collects a metrics snapshot: velocity, quality trends, review efficiency, and CI health
-- Consumes Gaze's quality report and the Divisor's review verdict
-- Runs cross-hero learning analysis to detect recurring patterns across workflows
-- Produces learning feedback with actionable recommendations (e.g., convention pack updates for repeated review findings)
-- Updates the team dashboard and identifies improvements for the next retrospective
-
-**Output**: Metrics snapshot + learning feedback + retrospective summary
-
 ### Swarm Delegation
 
-The workflow is designed for **autonomous swarm delegation**. When [Dewey](/docs/getting-started/knowledge/) is configured, the swarm runs the entire lifecycle from define through review without human intervention. The workflow pauses automatically before the accept stage, returning control to the human for an acceptance decision. After acceptance, the swarm runs the final reflect stage autonomously.
+The workflow is designed for **autonomous swarm delegation**. When [Dewey](/docs/getting-started/knowledge/) is configured, the swarm runs the entire lifecycle from define through review without human intervention. The workflow pauses automatically before the accept stage, returning control to the human for an acceptance decision.
 
 With Dewey, a complete feature workflow requires only **one human decision point**:
 
@@ -757,7 +745,7 @@ This installs the full toolchain in one command:
 
 Setup detects your platform and version managers (goenv, nvm, fnm, Homebrew, dnf) and installs through them. On Fedora/RHEL without Homebrew, tools like Podman install via `dnf` and tools without native packages (Ollama, DevPod) fall back to their official curl installers with an interactive confirmation prompt. Use `--dry-run` to preview what would be installed without making changes.
 
-If you previously ran `uf setup` before v0.5.0, re-run it to pick up the new tools (Mx F, GitHub CLI, OpenSpec CLI, Ollama, and Dewey). Existing installations are detected and skipped.
+If you previously ran `uf setup` before v0.5.0, re-run it to pick up the new tools (GitHub CLI, OpenSpec CLI, Ollama, and Dewey). Existing installations are detected and skipped.
 
 After setup completes, add these environment variables to your shell profile (e.g., `~/.zshrc` or `~/.bashrc`) for embedding model alignment between the swarm and Dewey:
 
@@ -883,4 +871,3 @@ After the `uf.*` namespace migration, running `uf init` on an existing project s
 - [Developer Guide](/docs/getting-started/developer/) -- Daily workflow, Speckit, Replicator, and Cobalt-Crush
 - [Tester Guide](/docs/getting-started/tester/) -- Gaze quality analysis and CI integration
 - [Product Owner Guide](/docs/getting-started/product-owner/) -- Muti-Mind and backlog management
-- [Product Manager Guide](/docs/getting-started/product-manager/) -- Mx F metrics and coaching

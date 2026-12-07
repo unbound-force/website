@@ -1,7 +1,7 @@
 ---
 title: "The Team"
-description: "Meet the Unbound Force heroes — five AI agent personas that form a superhero-themed software engineering swarm."
-lead: "Meet the five hero personas and the infrastructure that powers the swarm."
+description: "Meet the Unbound Force heroes — four AI agent personas that form a superhero-themed software engineering swarm."
+lead: "Meet the four hero personas and the infrastructure that powers the swarm."
 date: 2026-02-23T00:00:00+00:00
 draft: false
 weight: 10
@@ -30,13 +30,13 @@ _The Quality Sentinel and Predictive Validation Engine._ Gaze protects the produ
 
 _The Architectural Conscience and Code Integrity Guardian._ The Divisor operates as a council of nine canonical sub-personas — six for code review (The Guard, The Architect, The Adversary, The Operator (SRE), The Tester, and The Curator) and three for content creation (The Scribe, The Herald, and The Envoy) — providing comprehensive, multi-faceted validation of every code and content submission.
 
-### [Mx F](/docs/team/mx-f/) — Manager
+### Retired: Mx F — Manager
 
-_The Flow Facilitator and Continuous Improvement Coach._ Mx F serves as a servant leader and coach, maximizing the team's flow and self-organization. They guide through reflective questions rather than direct solutions, making the swarm a learning organization.
+Mx F, the Flow Facilitator, was retired in uf v0.20.0 along with the `mxf` CLI ([unbound-force/unbound-force#566](https://github.com/unbound-force/unbound-force/issues/566)). Its metrics work belongs to the infrastructure layer, and its coaching and pipeline integration were never built.
 
 ## Infrastructure
 
-Beyond the five hero personas, the swarm relies on infrastructure tools that provide shared capabilities to all heroes.
+Beyond the four hero personas, the swarm relies on infrastructure tools that provide shared capabilities to all heroes.
 
 ### [Dewey](/docs/team/dewey/) — Semantic Knowledge Layer
 

@@ -153,7 +153,6 @@ Every hero in the swarm benefits from Dewey, but in different ways. Dewey is alw
 | [Cobalt-Crush](/docs/getting-started/developer/)  | Developer        | Toolstack API documentation, implementation patterns from other repos, related spec artifacts                                                                  |
 | [Gaze](/docs/getting-started/tester/)             | Tester           | Quality patterns across repos, CRAP score baselines, known failure modes for similar code                                                                      |
 | [The Divisor](/docs/team/the-divisor/)            | Reviewer Council | Convention pack context enriched with framework docs, recurring review findings across the org                                                                 |
-| [Mx F](/docs/getting-started/product-manager/)    | Manager          | Cross-repo velocity trends, retrospective outcomes, coaching pattern discovery                                                                                 |
 
 ## Next Steps
 

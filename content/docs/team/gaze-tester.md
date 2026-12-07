@@ -35,7 +35,7 @@ See the [Gaze project page](/docs/projects/gaze/) for detailed metrics, CLI usag
 
 **For the Product Owner (Muti-Mind):** Muti-Mind uses Gaze's quality reports during acceptance decisions to verify that the delivered increment meets quality standards. Contract coverage and CRAP scores provide objective evidence of test quality beyond simple pass/fail results.
 
-**For the Reviewer and Manager (The Divisor and Mx F):** The Divisor uses Gaze's green light as a prerequisite for review -- the CI pipeline must pass before the review council evaluates the code. Mx F tracks quality trends over time using Gaze's metrics snapshots, identifying patterns that inform process improvements.
+**For the Reviewer (The Divisor):** The Divisor uses Gaze's green light as a prerequisite for review -- the CI pipeline must pass before the review council evaluates the code.
 
 ## Next Steps
 

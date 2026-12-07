@@ -10,7 +10,7 @@ toc: true
 
 ## The Juniors
 
-[Zero Dot Force](https://github.com/zero-dot-force) is Unbound Force's incubator. Where Muti-Mind, Cobalt-Crush, Gaze, The Divisor and Mx F are the senior heroes, Zero Dot Force is the junior team: smaller, newer tools that each do one job and check the quality of AI-written code and tests.
+[Zero Dot Force](https://github.com/zero-dot-force) is Unbound Force's incubator. Where Muti-Mind, Cobalt-Crush, Gaze and The Divisor are the senior heroes, Zero Dot Force is the junior team: smaller, newer tools that each do one job and check the quality of AI-written code and tests.
 
 Each junior project lives in its own repository and installs on its own, the same [composability](/docs/vision/) rule the senior heroes follow. Several of them team up with a senior hero: they extend what that hero can see, or carry a hero's practice into a standalone package.
 

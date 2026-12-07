@@ -67,7 +67,7 @@ Every hero MUST produce machine-parseable output alongside any human-readable ou
 
 - Heroes SHOULD produce artifacts that conform to registered schemas in the shared data model, enabling cross-hero analysis without bespoke parsing.
 
-**Rationale**: Machine-parseable output enables [Mx F](/docs/team/mx-f/) to track trends, [Muti-Mind](/docs/team/muti-mind/) to make data-driven prioritization decisions, and [The Divisor](/docs/team/the-divisor/) to ground reviews in evidence rather than opinion.
+**Rationale**: Machine-parseable output enables [Muti-Mind](/docs/team/muti-mind/) to make data-driven prioritization decisions, and [The Divisor](/docs/team/the-divisor/) to ground reviews in evidence rather than opinion.
 
 ## Principle IV: Testability
 

@@ -42,7 +42,7 @@ The composite score (0-100) maps to priority levels: P1 (highest urgency) throug
 
 When a feature is complete and validated by Gaze, the PO makes a structured acceptance decision:
 
-- **Accept**: The increment meets all acceptance criteria. Work proceeds to the reflect stage.
+- **Accept**: The increment meets all acceptance criteria, and the feature is complete.
 - **Reject**: The increment fails one or more criteria. A new backlog item is created with the rejection rationale.
 - **Conditional**: Partial acceptance with specific conditions that must be met.
 
