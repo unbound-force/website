@@ -1,7 +1,7 @@
 ---
 title: "Hero Artifacts"
 slug: "artifacts"
-description: "The 5 inter-hero artifact types, the standard envelope format, and how artifacts flow through the hero lifecycle."
+description: "The 4 inter-hero artifact types, the standard envelope format, and how artifacts flow between the stages of a feature."
 lead: "How heroes communicate — structured artifacts with a standard envelope format that enables autonomous, auditable collaboration."
 date: 2026-03-29T00:00:00+00:00
 draft: false
@@ -24,7 +24,7 @@ Every inter-hero artifact uses a standard envelope with 7 fields:
 | `hero`           | Name of the producing hero (e.g., `gaze`, `the-divisor`, `muti-mind`)                             |
 | `version`        | Version string of the producing hero                                                              |
 | `timestamp`      | ISO 8601 timestamp of when the artifact was produced                                              |
-| `artifact_type`  | One of the 5 defined types (see [Artifact Types](#artifact-types) below)                          |
+| `artifact_type`  | One of the 4 defined types (see [Artifact Types](#artifact-types) below)                          |
 | `schema_version` | Semantic version of the artifact's schema (e.g., `1.0.0`)                                         |
 | `context`        | Contextual references: current branch, commit SHA, and backlog item reference                     |
 | `payload`        | The artifact-specific data object -- structure varies by type but conforms to a registered schema |
@@ -33,7 +33,7 @@ The envelope format ensures that every artifact is machine-parseable (Constituti
 
 ## Artifact Types
 
-The swarm defines 5 artifact types. Each has a designated producer hero and one or more consumer heroes:
+The swarm defines 4 artifact types. Each has a designated producer hero and one or more consumer heroes:
 
 | Type                  | Producer                               | Consumers               | Description                                                                                      |
 | --------------------- | -------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ |
@@ -41,28 +41,23 @@ The swarm defines 5 artifact types. Each has a designated producer hero and one 
 | `review-verdict`      | [The Divisor](/docs/team/the-divisor/) | Cobalt-Crush, Muti-Mind | APPROVE or REQUEST CHANGES verdict with per-persona findings from the review council             |
 | `backlog-item`        | Muti-Mind                              | Cobalt-Crush            | Feature or bug descriptions with priority scores (5-dimension composite) and acceptance criteria |
 | `acceptance-decision` | Muti-Mind                              | Cobalt-Crush            | ACCEPT, REJECT, or CONDITIONAL decision with rationale after reviewing the completed increment   |
-| `workflow-record`     | Swarm Orchestration                    | Muti-Mind               | Complete workflow trace with per-stage timings, artifacts produced, and iteration history        |
 
 Each artifact type has a registered JSON schema that defines the structure of its `payload` field. Schemas are versioned independently (the `schema_version` envelope field), allowing artifact formats to evolve without breaking consumers.
 
 ## Lifecycle Stage Mapping
 
-Artifacts flow through the [5-stage hero lifecycle](/docs/getting-started/common-workflows/#new-feature-end-to-end). Each stage produces specific artifact types:
+Artifacts flow between the stages of a [new feature](/docs/getting-started/common-workflows/#new-feature-end-to-end):
 
 | Stage         | Hero         | Artifacts Produced                                |
 | ------------- | ------------ | ------------------------------------------------- |
-| **Define**    | Muti-Mind    | `backlog-item`                                    |
 | **Implement** | Cobalt-Crush | Code and tests (not envelope-formatted artifacts) |
 | **Validate**  | Gaze         | `quality-report`                                  |
 | **Review**    | The Divisor  | `review-verdict`                                  |
-| **Accept**    | Muti-Mind    | `acceptance-decision`                             |
 
-The implement stage produces code rather than envelope-formatted artifacts. All other stages produce at least one artifact that feeds into subsequent stages.
-
-The `workflow-record` belongs to no single stage: [swarm orchestration](/docs/getting-started/common-workflows/#workflow-advance) generates it when a workflow completes, with the trace of every stage.
+The implement stage produces code rather than envelope-formatted artifacts. Gaze's quality report feeds the Divisor's review.
 
 ## Next Steps
 
 - Read the [Constitution](/docs/getting-started/constitution/) to understand the principles that govern artifact communication
-- See [Common Workflows](/docs/getting-started/common-workflows/) for the full 5-stage hero lifecycle
+- See [Common Workflows](/docs/getting-started/common-workflows/) for the full feature workflow
 - Explore the [Team](/docs/team/) pages to see how each hero produces and consumes artifacts

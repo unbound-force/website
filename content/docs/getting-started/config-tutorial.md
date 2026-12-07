@@ -51,10 +51,6 @@ Open the file to see the available sections:
 
 # doctor:
 #   skip: []                 # checks to skip
-
-# workflow:
-#   execution_modes:
-#     define: human           # human or swarm
 ```
 
 Each key shows its default. Uncomment and change only what you need.

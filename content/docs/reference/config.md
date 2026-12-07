@@ -1,7 +1,7 @@
 ---
 title: "Configuration"
 description: "Unified configuration for the uf CLI — layered loading, 7 config sections, and common customization examples."
-lead: "The uf config command group manages .uf/config.yaml — a single file that controls setup, scaffolding, embedding, sandbox, gateway, doctor, and workflow behavior."
+lead: "The uf config command group manages .uf/config.yaml — a single file that controls setup, scaffolding, embedding, sandbox, gateway, and doctor behavior."
 date: 2026-05-02T00:00:00+00:00
 draft: false
 weight: 20
@@ -103,7 +103,7 @@ The config file has 7 sections. Each controls a specific part of the `uf` toolch
 | **sandbox**   | Controls `uf sandbox` containerized sessions | `runtime` (auto, podman, docker), `image`, `ide` (none, vscode, cursor, etc.), `resources.memory`  |
 | **gateway**   | Controls `uf gateway` LLM reverse proxy      | `port` (default: 53147), `provider` (auto, anthropic, vertex, bedrock)                             |
 | **doctor**    | Controls `uf doctor` health checks           | `skip` (checks to skip), `tools` (custom tool paths)                                               |
-| **workflow**  | Controls hero lifecycle execution modes      | `execution_modes.define` (human/swarm), `spec_review` (true/false)                                 |
+| **workflow**  | No effect since uf v0.20.0                    | Still accepted, but nothing reads it: the orchestration engine that used it was removed            |
 
 ## Common Customizations
 
@@ -156,6 +156,6 @@ Skip tools you don't need. This speeds up `uf setup` and avoids installing depen
 
 ## See Also
 
-- [Common Workflows](/docs/getting-started/common-workflows/) -- Workflow configuration with `.uf/config.yaml`
+- [Common Workflows](/docs/getting-started/common-workflows/) -- Slash commands and end-to-end workflows
 - [Quick Start](/docs/getting-started/quick-start/) -- Install and verify the toolchain
 - [Developer Guide](/docs/getting-started/developer/) -- Daily workflow with the `uf` CLI

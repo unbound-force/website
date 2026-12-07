@@ -168,7 +168,7 @@ When `/uf.unleash` encounters `[P]`-marked tasks, Replicator spawns parallel wor
 
 ### Autonomous Delegation
 
-The hero lifecycle supports **autonomous swarm delegation**. After the Product Owner completes the define stage (specify + clarify), the swarm takes over and runs the implement, validate, and review stages without human intervention. The workflow pauses automatically before the accept stage, returning control to the Product Owner. This means the developer's work -- planning, implementation, and quality validation -- runs as part of the swarm's autonomous stages.
+To run planning, implementation, validation, and review without stopping between stages, use [`/uf.unleash`](/docs/getting-started/common-workflows/#autonomous-pipeline-unleash). It runs the whole pipeline in one command and exits when it needs a human decision.
 
 ### Knowledge Retrieval with Dewey
 
@@ -342,7 +342,7 @@ Files deployed by `uf init` fall into two ownership categories:
 
 After deploying files, `uf init` performs sub-tool initialization:
 
-- Creates `.uf/config.yaml` for [workflow configuration](/docs/getting-started/common-workflows/#workflow-configuration) (skipped if it already exists)
+- Creates `.uf/config.yaml` for [project configuration](/docs/reference/configuration/) (skipped if it already exists)
 - If [Dewey](/docs/getting-started/knowledge/) is available: creates the `.uf/dewey/` workspace, auto-detects sibling repos and your GitHub org to generate a [multi-repo source config](/docs/getting-started/knowledge/#what-uf-init-creates), and builds the initial index (using `--no-embeddings` for faster initialization — embedding generation is deferred). After setup, you can [extend sources with web crawls](/docs/getting-started/knowledge/#extending-your-sources) for your project's toolstack documentation, and run `dewey index` separately to generate embeddings for semantic search. With `--force`, re-indexes an existing Dewey workspace (also with `--no-embeddings`).
 - If `specify` is available: creates the `.specify/` directory with Speckit configuration targeting the OpenCode integration. Operates offline without network calls and is scoped to the current directory. Skipped if `.specify/` already exists.
 - Configures `opencode.json` with MCP and plugin entries:
@@ -369,6 +369,6 @@ The most important habit: **always end your session properly**. The daily workfl
 
 ## Next Steps
 
-- Read the [Common Workflows](/docs/getting-started/common-workflows/) page to understand how your work flows through the full hero lifecycle
+- Read the [Common Workflows](/docs/getting-started/common-workflows/) page to understand how your work flows from specification to review
 - Explore the [Cobalt-Crush](/docs/team/cobalt-crush/) team page for the full persona details
 - Run `uf doctor` to verify your environment, then try `/uf.unleash` on your first feature
