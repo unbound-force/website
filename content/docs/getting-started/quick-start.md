@@ -17,7 +17,7 @@ brew install unbound-force/tap/unbound-force
 uf setup
 ```
 
-On **Fedora/RHEL** without Homebrew, install `uf` from the RPM package, then run `uf setup`. Setup automatically detects `dnf` and uses it for tools available in Fedora repos (e.g., Podman). Tools without native packages (Ollama, DevPod) fall back to their official curl installers with an interactive confirmation prompt. See the [CLI reference](/docs/reference/cli/#install-cascade) for the full install cascade.
+On **Fedora/RHEL** without Homebrew, install `uf` from the RPM package, then run `uf setup`. Setup automatically detects `dnf` and uses it for tools available in Fedora repos (e.g., Podman). Tools without native packages (Ollama, DevPod) fall back to their official curl installers with an interactive confirmation prompt. See the [CLI reference](/docs/reference/uf-cli-reference/#install-cascade) for the full install cascade.
 
 `uf setup` installs everything in one command:
 
@@ -71,7 +71,7 @@ Unbound Force runs on four tools that form a layered stack. `uf setup` installs 
 
 | Layer            | Tool                                                      | What It Does                                                                                                               |
 | ---------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **CLI**          | [`uf`](/docs/reference/cli/)                              | Project scaffolding, environment setup, health checks, configuration, sandboxed execution, LLM gateway.                    |
+| **CLI**          | [`uf`](/docs/reference/uf-cli-reference/)                 | Project scaffolding, environment setup, health checks, configuration, sandboxed execution, LLM gateway.                    |
 | **Agent**        | [OpenCode](https://opencode.ai)                           | The AI coding environment where you interact, write code, and run commands. The personas run inside OpenCode.              |
 | **Planning**     | [Speckit](https://github.com/github/spec-kit) (spec-kit)  | A specification pipeline that turns ideas into structured specs, plans, and tasks before implementation begins.            |
 | **Coordination** | [Replicator](https://github.com/unbound-force/replicator) | Multi-agent coordination: parallel workers, git-backed tracking, file reservations, and semantic memory. Single Go binary. |

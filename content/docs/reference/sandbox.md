@@ -292,9 +292,9 @@ For developers without a local GPU who need embedding model support (e.g., for D
 
 ## See Also
 
-- [Development Environment Setup](/docs/getting-started/devenv-setup/) -- Step-by-step guide to setting up a DevPod sandbox
+- [Development Environment Setup](/docs/getting-started/development-environment-setup/) -- Step-by-step guide to setting up a DevPod sandbox
 - [Gateway](/docs/reference/gateway/) -- LLM reverse proxy auto-started by the sandbox for cloud provider credential isolation
-- [Configuration](/docs/reference/config/) -- `sandbox.ide`, `sandbox.runtime`, and other sandbox config fields
+- [Configuration](/docs/reference/configuration/) -- `sandbox.ide`, `sandbox.runtime`, and other sandbox config fields
 - [Quick Start](/docs/getting-started/quick-start/) -- Install and verify the toolchain
 - [Developer Guide](/docs/getting-started/developer/) -- Daily workflow with the `uf` CLI
 - [Common Workflows](/docs/getting-started/common-workflows/) -- End-to-end feature and review flows

@@ -1,6 +1,6 @@
 ---
 title: "Setting Up Dewey Knowledge Stores"
-description: "Step-by-step guide to configuring and using Dewey's curated knowledge stores — from configuration to semantic search with quality-scored, source-traced knowledge."
+description: "How to configure and use Dewey's curated knowledge stores, from setup to semantic search over quality-scored, source-traced knowledge."
 lead: "Configure knowledge stores, run automated curation, and search structured knowledge extracted from your indexed sources."
 slug: "dewey-knowledge-stores"
 date: 2026-08-23T00:00:00+00:00

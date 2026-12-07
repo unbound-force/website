@@ -10,7 +10,7 @@ toc: true
 
 ## CLI Reference
 
-- **[uf CLI Reference](/docs/reference/cli/)** -- Complete command reference for the `uf` CLI, including all command groups, subcommands, and flags.
+- **[uf CLI Reference](/docs/reference/uf-cli-reference/)** -- Complete command reference for the `uf` CLI, including all command groups, subcommands, and flags.
 
 ## Gateway
 
@@ -18,7 +18,7 @@ toc: true
 
 ## Configuration
 
-- **[Configuration](/docs/reference/config/)** -- Unified configuration system: layered loading, config sections, and common customizations.
+- **[Configuration](/docs/reference/configuration/)** -- Unified configuration system: layered loading, config sections, and common customizations.
 
 ## Convention Packs
 

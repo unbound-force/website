@@ -170,7 +170,7 @@ The IDE selection follows a priority chain — the first match wins:
 | 3 | Config file | `sandbox.ide: vscode` in `.uf/config.yaml` |
 | 4 | Default | `none` |
 
-Set the environment variable or config file value to avoid passing `--ide` on every command. See the [CLI Reference](/docs/reference/cli/) for the full flag documentation.
+Set the environment variable or config file value to avoid passing `--ide` on every command. See the [CLI Reference](/docs/reference/uf-cli-reference/) for the full flag documentation.
 
 ## Cloud LLM Provider Integration
 
@@ -243,7 +243,7 @@ If `devpod up` fails, the issue is usually with the DevPod provider configuratio
 ## Next Steps
 
 - **[Sandbox Reference](/docs/reference/sandbox/)** — Full command reference with all flags and options
-- **[CLI Reference](/docs/reference/cli/)** — Complete `uf` command documentation
+- **[CLI Reference](/docs/reference/uf-cli-reference/)** — Complete `uf` command documentation
 - **[Gateway](/docs/reference/gateway/)** — LLM reverse proxy and credential isolation details
 - **[Developer Guide](/docs/getting-started/developer/)** — Daily workflow with the `uf` CLI
 - **[Common Workflows](/docs/getting-started/common-workflows/)** — End-to-end feature and review flows

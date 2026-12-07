@@ -70,7 +70,7 @@ setup:
   package_manager: dnf
 ```
 
-With `dnf` set, `uf setup` installs tools like Podman via `dnf install` instead of Homebrew. Tools without dnf packages (Ollama, DevPod) fall back to their official curl installers with an interactive confirmation prompt. See the [CLI reference](/docs/reference/cli/#install-cascade) for the full install cascade.
+With `dnf` set, `uf setup` installs tools like Podman via `dnf install` instead of Homebrew. Tools without dnf packages (Ollama, DevPod) fall back to their official curl installers with an interactive confirmation prompt. See the [CLI reference](/docs/reference/uf-cli-reference/#install-cascade) for the full install cascade.
 
 Verify the setting took effect:
 
@@ -231,7 +231,7 @@ uf config show --format json
 
 ## See Also
 
-- [Configuration Reference](/docs/reference/config/) -- All config sections, fields, and environment variable overrides
+- [Configuration Reference](/docs/reference/configuration/) -- All config sections, fields, and environment variable overrides
 - [Common Workflows](/docs/getting-started/common-workflows/) -- Workflow configuration with `.uf/config.yaml`
 - [Quick Start](/docs/getting-started/quick-start/) -- Install and verify the toolchain
 - [Developer Guide](/docs/getting-started/developer/) -- Daily workflow with the `uf` CLI
