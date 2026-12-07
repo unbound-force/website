@@ -286,10 +286,6 @@ For Vertex AI users, the sandbox supports two credential paths:
 
 When a cloud provider is detected, the sandbox auto-starts the LLM gateway (`uf gateway`) to proxy API requests. The container receives `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` environment variables pointing to the gateway instead of direct credential mounts.
 
-### GPU-less Embedding Support
-
-For developers without a local GPU who need embedding model support (e.g., for Dewey semantic search), the `uf ollama-proxy` command starts a proxy to a remote Ollama instance via the gateway. This allows sandbox sessions to access embedding models without requiring local GPU hardware. See the [CLI Reference](/docs/reference/cli/) for `uf ollama-proxy` subcommands and configuration.
-
 ## See Also
 
 - [Development Environment Setup](/docs/getting-started/devenv-setup/) -- Step-by-step guide to setting up a DevPod sandbox
