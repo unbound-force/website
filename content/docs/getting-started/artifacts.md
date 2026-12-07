@@ -1,7 +1,7 @@
 ---
 title: "Hero Artifacts"
 slug: "artifacts"
-description: "The 7 inter-hero artifact types, the standard envelope format, and how artifacts flow through the hero lifecycle."
+description: "The 5 inter-hero artifact types, the standard envelope format, and how artifacts flow through the hero lifecycle."
 lead: "How heroes communicate — structured artifacts with a standard envelope format that enables autonomous, auditable collaboration."
 date: 2026-03-29T00:00:00+00:00
 draft: false
@@ -24,7 +24,7 @@ Every inter-hero artifact uses a standard envelope with 7 fields:
 | `hero`           | Name of the producing hero (e.g., `gaze`, `the-divisor`, `muti-mind`)                             |
 | `version`        | Version string of the producing hero                                                              |
 | `timestamp`      | ISO 8601 timestamp of when the artifact was produced                                              |
-| `artifact_type`  | One of the 7 defined types (see [Artifact Types](#artifact-types) below)                          |
+| `artifact_type`  | One of the 5 defined types (see [Artifact Types](#artifact-types) below)                          |
 | `schema_version` | Semantic version of the artifact's schema (e.g., `1.0.0`)                                         |
 | `context`        | Contextual references: current branch, commit SHA, and backlog item reference                     |
 | `payload`        | The artifact-specific data object -- structure varies by type but conforms to a registered schema |
@@ -58,6 +58,8 @@ Artifacts flow through the [5-stage hero lifecycle](/docs/getting-started/common
 | **Accept**    | Muti-Mind    | `acceptance-decision`                             |
 
 The implement stage produces code rather than envelope-formatted artifacts. All other stages produce at least one artifact that feeds into subsequent stages.
+
+The `workflow-record` belongs to no single stage: [swarm orchestration](/docs/getting-started/common-workflows/#workflow-advance) generates it when a workflow completes, with the trace of every stage.
 
 ## Next Steps
 

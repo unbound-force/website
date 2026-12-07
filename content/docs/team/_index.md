@@ -32,7 +32,7 @@ _The Architectural Conscience and Code Integrity Guardian._ The Divisor operates
 
 ### Retired: Mx F — Manager
 
-Mx F, the Flow Facilitator, was retired in uf v0.20.0 along with the `mxf` CLI ([unbound-force/unbound-force#566](https://github.com/unbound-force/unbound-force/issues/566)). Its metrics work belongs to the infrastructure layer, and its coaching and pipeline integration were never built.
+Mx F, the Flow Facilitator, was retired in uf v0.20.0 along with the `mxf` CLI ([unbound-force/unbound-force#566](https://github.com/unbound-force/unbound-force/issues/566)). Its metrics work belongs to the infrastructure layer that [FullSend](/docs/roadmap/#fullsend-byoa-integration) provides, and its coaching and pipeline integration were never built.
 
 ## Infrastructure
 
