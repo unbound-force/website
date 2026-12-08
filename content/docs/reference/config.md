@@ -93,7 +93,7 @@ If your user config sets `gateway.port: 8080` and your repo config sets `gateway
 
 ## Configuration Sections
 
-The config file has 7 sections. Each controls a specific part of the `uf` toolchain:
+The config file has 6 sections. Each controls a specific part of the `uf` toolchain:
 
 | Section       | Purpose                                      | Key Settings                                                                                       |
 | ------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -103,7 +103,6 @@ The config file has 7 sections. Each controls a specific part of the `uf` toolch
 | **sandbox**   | Controls `uf sandbox` containerized sessions | `runtime` (auto, podman, docker), `image`, `ide` (none, vscode, cursor, etc.), `resources.memory`  |
 | **gateway**   | Controls `uf gateway` LLM reverse proxy      | `port` (default: 53147), `provider` (auto, anthropic, vertex, bedrock)                             |
 | **doctor**    | Controls `uf doctor` health checks           | `skip` (checks to skip), `tools` (custom tool paths)                                               |
-| **workflow**  | No effect since uf v0.20.0                    | Still accepted, but nothing reads it: the orchestration engine that used it was removed            |
 
 ## Common Customizations
 
