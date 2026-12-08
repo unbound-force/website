@@ -23,7 +23,7 @@ uf setup
 - **Core tools** -- OpenCode (AI coding environment), Gaze (quality analysis), GitHub CLI
 - **Development tools** -- Node.js, OpenSpec CLI, Replicator (multi-agent coordination)
 - **Knowledge layer** -- Ollama (local model runtime), Dewey (semantic search), IBM Granite embedding model
-- **Project scaffolding** -- agents, commands, convention packs, templates, and workflow configuration via `uf init`
+- **Project scaffolding** -- agents, commands, convention packs, templates, and project configuration via `uf init`
 
 After setup, verify everything is working:
 

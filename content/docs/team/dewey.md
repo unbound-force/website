@@ -158,4 +158,4 @@ Every hero in the swarm benefits from Dewey, but in different ways. Dewey is alw
 
 - Follow the [Dewey getting-started guide](/docs/getting-started/knowledge/) for installation and configuration
 - Browse the [Dewey project page](/docs/projects/dewey/) for version history and key features
-- See [Common Workflows](/docs/getting-started/common-workflows/) for how Dewey provides context during the hero lifecycle
+- See [Common Workflows](/docs/getting-started/common-workflows/) for how Dewey provides context during the feature workflow

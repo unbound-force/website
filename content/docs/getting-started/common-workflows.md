@@ -1,7 +1,7 @@
 ---
 title: "Common Workflows"
 description: "Slash command reference and end-to-end workflows — /uf.unleash, /uf.finale, /uf.review-council, /uf.review-pr, /agent-brief, and more."
-lead: "End-to-end workflows that show how all four heroes collaborate across the development lifecycle."
+lead: "End-to-end workflows that show how the heroes collaborate across the development lifecycle."
 date: 2026-03-22T00:00:00+00:00
 draft: false
 weight: 70
@@ -141,9 +141,9 @@ The AI-assisted option (5) spawns a `cobalt-crush-dev` sub-agent that merges the
 
 > For autonomous execution of this entire workflow in one command, use [`/uf.unleash`](#autonomous-pipeline-unleash). The manual flow below gives you step-by-step control over each stage.
 
-A new feature moves through four stages: specify, implement, validate, and review. You run each stage yourself with slash commands, and each hero's output feeds the next.
+A new feature moves through four stages: specify, implement, validate, and review. You run each stage yourself with slash commands, and each stage's output feeds the next.
 
-### 1. Specify
+### 1. Specify (You)
 
 Write the specification and clarify ambiguities before any code is written.
 
@@ -592,7 +592,7 @@ This installs the full toolchain in one command:
 - **Core tools** -- OpenCode (AI coding environment), Gaze (quality analysis), GitHub CLI
 - **Development tools** -- Node.js, OpenSpec CLI, Replicator (multi-agent coordination)
 - **Knowledge layer** -- Ollama (local model runtime), Dewey (semantic search), IBM Granite embedding model, Dewey workspace initialization and index build
-- **Project scaffolding** -- `uf init` to deploy agents, commands, convention packs, templates, and workflow configuration
+- **Project scaffolding** -- `uf init` to deploy agents, commands, convention packs, templates, and project configuration
 
 Setup detects your platform and version managers (goenv, nvm, fnm, Homebrew, dnf) and installs through them. On Fedora/RHEL without Homebrew, tools like Podman install via `dnf` and tools without native packages (Ollama, DevPod) fall back to their official curl installers with an interactive confirmation prompt. Use `--dry-run` to preview what would be installed without making changes.
 

@@ -683,5 +683,5 @@ If `dewey doctor` shows failures, start by addressing the ✗ items — each dia
 ## Next Steps
 
 - Read the [Dewey tool page](/docs/team/dewey/) for architecture details, query capabilities, and how each hero uses Dewey
-- See [Common Workflows](/docs/getting-started/common-workflows/) for how Dewey provides context during the hero lifecycle
+- See [Common Workflows](/docs/getting-started/common-workflows/) for how Dewey provides context during the feature workflow
 - Explore the role-specific guides to see how [developers](/docs/getting-started/developer/), [testers](/docs/getting-started/tester/), and [product owners](/docs/getting-started/product-owner/) each use Dewey

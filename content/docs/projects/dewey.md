@@ -91,11 +91,9 @@ The unattended distill extends this lifecycle — it groups uncited learnings in
 
 ## Workflow Impact
 
-Dewey's semantic context enables a fundamental shift in how the Unbound Force swarm operates. With Dewey configured, the [Product Owner (Muti-Mind)](/docs/getting-started/product-owner/) can draft specifications autonomously -- retrieving related context from across the organization, writing the spec with acceptance criteria, self-clarifying using Dewey instead of asking the human, and validating against historical patterns.
+Dewey's semantic context lets [`/uf.unleash`](/docs/getting-started/common-workflows/#autonomous-pipeline-unleash) resolve most clarification questions on its own. During the clarify step, it searches Dewey for each open question about the specification -- past specifications, GitHub issues from across the organization, and toolstack documentation -- and asks you only the questions Dewey cannot answer. Without Dewey, every clarification question comes to you.
 
-This reduces human checkpoints from two to one. Instead of writing specifications and accepting results, the human provides a short seed (1-2 sentences of intent) and reviews the completed increment. Everything between seed and accept -- specification, planning, implementation, testing, and review -- is handled by the swarm.
-
-See [Common Workflows](/docs/getting-started/common-workflows/#new-feature-end-to-end) for the full hero lifecycle with autonomous define.
+At the end of a run, `/uf.unleash` stores what it learned in Dewey, so later runs start with that context.
 
 ## Architecture
 

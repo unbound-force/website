@@ -45,5 +45,5 @@ While The Divisor sets the architectural blueprint, Cobalt-Crush ensures the cod
 ## Next Steps
 
 - Read the [Developer getting-started guide](/docs/getting-started/developer/) for daily workflow, Speckit pipeline, and Replicator coordination
-- See [Common Workflows](/docs/getting-started/common-workflows/) for how Cobalt-Crush fits into the full hero lifecycle
+- See [Common Workflows](/docs/getting-started/common-workflows/) for how Cobalt-Crush fits into the feature workflow
 - Learn about [convention packs](/docs/getting-started/developer/#convention-packs) that govern coding standards

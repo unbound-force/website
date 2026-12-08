@@ -51,6 +51,11 @@ Open the file to see the available sections:
 
 # doctor:
 #   skip: []                 # checks to skip
+
+# workflow:                  # no effect — see the configuration reference
+#   execution_modes:
+#     define: human
+#   spec_review: false
 ```
 
 Each key shows its default. Uncomment and change only what you need.
@@ -228,6 +233,6 @@ uf config show --format json
 ## See Also
 
 - [Configuration Reference](/docs/reference/configuration/) -- All config sections, fields, and environment variable overrides
-- [Common Workflows](/docs/getting-started/common-workflows/) -- Workflow configuration with `.uf/config.yaml`
+- [Common Workflows](/docs/getting-started/common-workflows/) -- Slash commands and end-to-end workflows
 - [Quick Start](/docs/getting-started/quick-start/) -- Install and verify the toolchain
 - [Developer Guide](/docs/getting-started/developer/) -- Daily workflow with the `uf` CLI

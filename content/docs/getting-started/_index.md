@@ -36,7 +36,7 @@ The swarm consists of four personas, each representing the pinnacle archetype of
 - **[Gaze](/docs/team/gaze-tester/)** — Tester. The Quality Sentinel and Predictive Validation Engine.
 - **[The Divisor](/docs/team/the-divisor/)** — PR Reviewer Council. The Architectural Conscience and Code Integrity Guardian.
 
-Together, they cover the full software development lifecycle -- from requirements and planning through implementation, testing, review, and acceptance. With [Dewey](/docs/getting-started/knowledge/) configured, the swarm runs autonomously from define through review -- the human provides a short seed (1-2 sentences of intent) and reviews the completed increment. Without Dewey, the human drives the define stage and the swarm runs implementation through review.
+Together, they cover the full software development lifecycle -- from requirements and planning through implementation, testing, review, and acceptance. [`/uf.unleash`](/docs/getting-started/common-workflows/#autonomous-pipeline-unleash) runs planning, implementation, validation, and review in one command and exits when it needs a human decision. With [Dewey](/docs/getting-started/knowledge/) configured, it answers most clarification questions from Dewey instead of asking you.
 
 ## Get Started
 

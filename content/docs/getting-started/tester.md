@@ -88,7 +88,7 @@ A function with complexity 5 and 0% coverage scores CRAP 30 (risky). The same fu
 
 ## The Hero Workflow
 
-Gaze is stage 3 (validate) in the [hero lifecycle](/docs/getting-started/common-workflows/#new-feature-end-to-end). After the developer implements a feature, Gaze validates the code quality before review.
+Gaze is stage 3 (validate) in the [new feature workflow](/docs/getting-started/common-workflows/#new-feature-end-to-end). After the developer implements a feature, Gaze validates the code quality before review.
 
 ### How Quality Reports Flow
 
