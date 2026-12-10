@@ -52,13 +52,13 @@ Open the file to see the available sections:
 # doctor:
 #   skip: []                 # checks to skip
 
-# workflow:                  # no effect — see the configuration reference
+# workflow:                  # legacy orchestration block — no effect; safe to delete
 #   execution_modes:
 #     define: human
 #   spec_review: false
 ```
 
-Each key shows its default. Uncomment and change only what you need.
+Each key shows its default. Uncomment and change only what you need. The `workflow` block is left over from older releases and does nothing, so you can delete it.
 
 ## Step 2: Customize for Your Platform
 
