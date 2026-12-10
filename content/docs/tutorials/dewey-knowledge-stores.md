@@ -50,39 +50,31 @@ touch .uf/dewey/knowledge-stores.yaml
 
 ### Step 2: Define a store
 
-Each store has a `name`, a list of `sources` referencing source IDs from your `sources.yaml`, and optional settings that control curation behavior.
+Each store has a `name` and a list of `sources` referencing source IDs from your `sources.yaml`. The other fields are optional, and they sit directly on the store; there is no nested settings block.
 
 ```yaml
 stores:
   - name: team-knowledge
-    description: "Curated knowledge from team docs and design decisions"
     sources:
       - github-design-docs
       - disk-meeting-notes
-    settings:
-      min_confidence: medium
-      extract_decisions: true
-      extract_patterns: true
 
   - name: api-reference
-    description: "Structured API knowledge from code and docs"
     sources:
       - github-api-repo
       - web-api-docs
-    settings:
-      min_confidence: high
-      extract_decisions: false
-      extract_patterns: true
+    curation_interval: 1h
 ```
 
 ### Step 3: Understand the configuration fields
 
-- **`name`** — A unique identifier for the store. Use lowercase with hyphens. This name appears in search filters and output directories.
-- **`description`** — A human-readable summary of what this store contains. Dewey displays this in status output.
-- **`sources`** — A list of source IDs that match entries in your `sources.yaml`. Dewey curates only from these sources when processing this store.
-- **`settings.min_confidence`** — The minimum confidence level for extracted knowledge to be included. Options: `high`, `medium`, `low`, `flagged`. Defaults to `medium`.
-- **`settings.extract_decisions`** — Whether to extract decision records from source content. Defaults to `true`.
-- **`settings.extract_patterns`** — Whether to extract recurring patterns and conventions. Defaults to `true`.
+- **`name`** (required) — A unique identifier for the store. Use lowercase with hyphens. It names the output directory and the `--store` argument.
+- **`sources`** — A list of source IDs that match entries in your `sources.yaml`. Dewey curates only from these sources when processing this store. A store with no sources is skipped.
+- **`path`** — Where curated files are written. Defaults to `.uf/dewey/knowledge/<name>`; a relative path is resolved from the vault root.
+- **`curation_interval`** — How often background curation runs during `dewey serve`. Defaults to `10m`.
+- **`curate_on_index`** — Also curate right after indexing. Defaults to `false`.
+
+Curation needs a synthesis provider. Configure one in the `synthesis:` section of `.uf/dewey/config.yaml` (see [Configuring Dewey Embedding and Synthesis Providers](/docs/tutorials/dewey-provider-configuration/)); without one, `dewey curate` stops with a message telling you to add it.
 
 ## Running Curation
 
@@ -116,7 +108,7 @@ Re-curate all sources regardless of whether they have changed:
 dewey curate --force
 ```
 
-Use this after upgrading Dewey, changing your generation model, or modifying store settings. The `--force` flag bypasses the change-detection cache and reprocesses every source.
+Use this after upgrading Dewey, changing your synthesis model, or modifying store settings. The `--force` flag bypasses the change-detection cache and reprocesses every source.
 
 ### Examine output
 
@@ -186,10 +178,10 @@ Dewey organizes content into trust tiers. Each tier represents a different level
 
 | Tier | Description | Use Case |
 |------|-------------|----------|
-| `authored` | Content you wrote directly (journal entries, manual notes) | Personal knowledge, session notes |
+| `authored` | Human-written content from disk, GitHub, web, and code sources (the default) | Specs, design docs, notes |
 | `curated` | Machine-extracted and quality-scored knowledge from indexed sources | Structured team knowledge, decisions |
-| `validated` | Curated knowledge that has been promoted after human review | High-trust reference material |
-| `draft` | Raw learnings stored via `dewey_store_learning` before compilation | Work-in-progress insights |
+| `validated` | A compiled or curated page whose `dewey promote` change has merged to the default branch | High-trust reference material |
+| `draft` | Raw learnings stored via `dewey_store_learning`, and compiled articles not yet promoted | Work-in-progress insights |
 | `untrusted` | Unverified external content | Background research, third-party docs |
 
 Search a specific tier (MCP tool calls, run in your AI agent session):
@@ -215,8 +207,7 @@ stores:
   - name: team-knowledge
     sources:
       - github-design-docs
-    settings:
-      curation_interval: 10m  # Default: 10 minutes
+    curation_interval: 10m  # Default: 10 minutes
 ```
 
 Dewey checks for source changes at this interval. If no sources have changed, the curation cycle is a no-op. Set a longer interval (e.g., `1h`) for large source sets to reduce CPU usage.
@@ -230,21 +221,22 @@ stores:
   - name: team-knowledge
     sources:
       - github-design-docs
-    settings:
-      curate_on_index: true
+    curate_on_index: true
 ```
 
 This ensures curated knowledge is always up to date with the latest indexed content. It adds latency to the indexing step but eliminates the delay between indexing and curation.
 
-### Generation model
+### Synthesis model
 
-Dewey uses a local LLM for knowledge extraction. Set the model with the `DEWEY_GENERATION_MODEL` environment variable:
+Curation uses the synthesis provider configured in `.uf/dewey/config.yaml`:
 
-```bash
-export DEWEY_GENERATION_MODEL=llama3.2:3b  # Default
+```yaml
+synthesis:
+  provider: ollama
+  model: llama3.2:3b
 ```
 
-Larger models produce higher-quality extractions but require more memory and processing time. The default `llama3.2:3b` balances quality and speed for most workloads. If you have the hardware, `llama3.1:8b` improves extraction accuracy for complex technical content.
+Larger models produce higher-quality extractions but need more memory and time. See [Configuring Dewey Embedding and Synthesis Providers](/docs/tutorials/dewey-provider-configuration/) for Vertex AI and other providers.
 
 ## Monitoring with `dewey lint`
 
@@ -326,7 +318,7 @@ After storing ad-hoc knowledge, verify it appears in search results (MCP tool ca
 dewey_semantic_search(query: "JWT authentication")
 ```
 
-Stored learnings are immediately searchable. They start in the `draft` tier and move to `validated` after human review via `dewey promote`.
+Stored learnings are immediately searchable. Learnings always stay in the `draft` tier; to raise trust, compile them into an article with `dewey compile`, promote the article with `dewey promote`, and merge the resulting pull request.
 
 ## Further Reading
 

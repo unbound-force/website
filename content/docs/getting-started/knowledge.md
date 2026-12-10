@@ -456,27 +456,29 @@ When indexing content from untrusted sources, Dewey applies a 4-layer sanitizati
 | Layer | What It Checks | Severity |
 | ----- | -------------- | -------- |
 | **Injection Pattern Scanning** | 10 regex patterns detecting prompt injection, system prompt overrides, and role manipulation | Critical / High |
-| **Content Hash Drift** | Detects unexpected changes in previously indexed content | Medium |
-| **Markdown Structure Validation** | Validates Markdown structure to catch malformed or adversarial content | Medium |
-| **Size Anomaly Detection** | Flags documents that deviate by more than 3 standard deviations from the source's mean size | Medium |
+| **Content Hash Drift** | Detects unexpected changes in previously indexed content | Info |
+| **Markdown Structure Validation** | Flags invisible Unicode characters, embedded data URIs, invalid heading depth, and suspicious HTML (`<script>`, `<iframe>`, event handlers) | Low / Medium / High |
+| **Size Anomaly Detection** | Flags documents that deviate by more than 3 standard deviations from the source's mean size (needs at least 5 documents in the source) | Medium |
 
-Configure sanitization per-source in `sources.yaml`:
+The 10 injection patterns split into 4 critical, 3 high, and 3 medium.
+
+Configure sanitization per source in `sources.yaml`. Both keys go **inside the source's `config:` block**; Dewey ignores them anywhere else:
 
 ```yaml
 sources:
   - id: web-external-docs
     type: web
     name: external-docs
-    sanitize_mode: strict   # warn | strict | off
-    trust_tier: untrusted   # authored | validated | draft | untrusted
     config:
       urls:
         - https://external-docs.example.com/
+      sanitize_mode: strict   # warn | strict | off
+      trust_tier: untrusted   # authored (default) | curated | validated | draft | untrusted
 ```
 
-- **`sanitize_mode: strict`** — blocks content that triggers critical or high severity patterns
-- **`sanitize_mode: warn`** — logs findings but indexes the content (default)
-- **`sanitize_mode: off`** — skips sanitization entirely
+- **`sanitize_mode: strict`** — rejects documents with critical or high severity findings
+- **`sanitize_mode: warn`** — logs findings but indexes the content (default for `web` and `github` sources)
+- **`sanitize_mode: off`** — skips sanitization entirely (default for `disk` and `code` sources)
 
 > **Security warning**: Setting `sanitize_mode: off` disables all content scanning. Only use this for fully trusted sources where you control the content. Incorrect `trust_tier` assignment (e.g., marking untrusted content as `authored`) can cause unvalidated content to rank higher in search results.
 
@@ -506,18 +508,21 @@ Once configured, all hero agents can use Dewey's MCP tools for knowledge retriev
 
 ### `dewey doctor`
 
-Run `dewey doctor` to check the health of your Dewey installation. It reports on 8 diagnostic sections:
+Run `dewey doctor` to check the health of your Dewey installation. It reports on these diagnostic sections:
 
-| Section                 | What It Checks                                             |
-| ----------------------- | ---------------------------------------------------------- |
-| **Environment**         | Vault path, dewey binary location                          |
-| **Workspace**           | `.uf/dewey/` directory, config files, `sources.yaml`       |
-| **Database**            | `graph.db` health, page/block/embedding counts             |
-| **Sources in Database** | Per-source page counts                                     |
-| **Embedding Layer**     | Ollama availability, model status, legacy model advisory, distill grouping calibration |
-| **Synthesis Layer**     | Provider type (ollama/vertex/unconfigured), resolved endpoint, model name, connectivity status, and (for Ollama) model availability |
-| **MCP Server**          | Lock file, `opencode.json` configuration                   |
-| **Summary**             | Overall health with emoji markers (✓ pass, ⚠ warn, ✗ fail) |
+| Section                  | What It Checks                                             |
+| ------------------------ | ---------------------------------------------------------- |
+| **Environment**          | Vault path, dewey binary location                          |
+| **Workspace**            | `.uf/dewey/` directory, config files, `sources.yaml`       |
+| **Database**             | `graph.db` health, page/block/embedding counts             |
+| **Sources in Database**  | Per-source page counts                                     |
+| **Content Sanitization** | Per-source sanitization findings, flagging any critical ones |
+| **Trust Tiers**          | Whether the default-branch ref resolves, and how many `compiled/`/`knowledge/` files match it (see [Trust Tiers](#trust-tiers)) |
+| **Embedding Layer**      | Depends on the provider: Ollama is probed for availability and model status; Vertex AI is checked for configuration completeness (project, region, model) with no network call; an OpenAI-compatible gateway is checked for configuration, readiness, and credentials. Also shows the distill grouping calibration |
+| **Synthesis Layer**      | Provider, model, and credential presence. Only Ollama is probed; Vertex AI and OpenAI-compatible gateways are checked for configuration completeness |
+| **MCP Server**           | Lock file, `opencode.json` configuration                   |
+
+A summary box at the end counts passed, warning, and failed checks.
 
 ```bash
 dewey doctor
@@ -568,17 +573,28 @@ This means you can run `dewey serve` or `dewey index` immediately after installi
 
 ## Curated Knowledge Stores
 
-The `dewey curate` command synthesizes indexed content into structured knowledge articles, grouped by topic. Configure curation targets in `knowledge-stores.yaml`:
+The `dewey curate` command extracts structured knowledge from indexed sources into named stores. Configure stores in `.uf/dewey/knowledge-stores.yaml`:
 
 ```yaml
 stores:
-  - tag: authentication
-    description: "Authentication patterns and decisions"
-  - tag: deployment
-    description: "Deployment procedures and configuration"
+  - name: team-decisions
+    sources:              # source IDs from sources.yaml
+      - disk-local
+      - github-myorg
+    curation_interval: 10m  # background curation cadence (default 10m)
+    curate_on_index: false  # also curate after each index run (default false)
+    # path: .uf/dewey/knowledge/team-decisions  # default output directory
 ```
 
-Run `dewey curate` to process all configured stores, or `dewey curate --store authentication` to curate a single topic. Curated articles receive the `curated` trust tier — ranking above raw `draft` content but below `validated` and `authored` content in search results.
+| Field               | Required | Default                          |
+| ------------------- | -------- | -------------------------------- |
+| `name`              | Yes      | —                                |
+| `sources`           | No       | none (a store with no sources is skipped) |
+| `path`              | No       | `.uf/dewey/knowledge/<name>`     |
+| `curate_on_index`   | No       | `false`                          |
+| `curation_interval` | No       | `10m`                            |
+
+Run `dewey curate` to process all configured stores, or `dewey curate --store team-decisions` to curate one. `--force` re-curates everything, ignoring checkpoints. Curation uses the `synthesis:` provider from `config.yaml`. Each curated item carries a confidence score (`high`, `medium`, `low`, or `flagged`) and quality flags (`missing_rationale`, `implied_assumption`, `incongruent`, `unsupported_claim`), and traces back to its source documents. Curated articles receive the `curated` trust tier.
 
 Background curation runs automatically during `dewey serve`, keeping curated articles current as new learnings and indexed content arrive. You can also trigger curation manually or from CI pipelines.
 
@@ -596,8 +612,8 @@ Clusters stored learnings by topic and synthesizes them into current-state artic
 # Compile all learnings into articles
 dewey compile
 
-# Compile learnings for a specific tag
-dewey compile --tag authentication
+# Recompile only the articles affected by specific learnings
+dewey compile -i authentication-20260502T143022-alice
 ```
 
 ### `dewey lint`
@@ -614,26 +630,38 @@ dewey lint --fix
 
 ### `dewey promote`
 
-Moves content between trust tiers — from draft to validated, or from validated to authored. Promotion requires human review to ensure machine-generated knowledge is vetted before it influences critical decisions.
+Marks a compiled article or curated page as `validated` by writing `tier: validated` into the page file's frontmatter **on the current branch**. The file diff, carried by a pull request, is what a human reviews: the promotion only takes effect once that pull request merges to the default branch.
 
 ```bash
-# Promote a draft article to validated
-dewey promote --id gotcha-20260502T143022-alice
+# Promote a compiled article, then open a PR with the change
+dewey promote compiled/authentication
 ```
+
+Only pages under `compiled/` or `knowledge/` can be promoted. Learnings are never promotable; they stay `draft`. A batch that fails for any page changes no files, and a bare name that matches more than one page lists the candidates instead of picking one. While `dewey serve` holds the database lock, use the `dewey_promote` MCP tool instead.
 
 ## Trust Tiers
 
-Dewey classifies all stored knowledge into five trust tiers. Tiers affect how content ranks in search results and allow agents to filter by quality level.
+Dewey classifies all indexed content into five trust tiers, so agents can filter by how much to trust it.
 
 | Tier           | Meaning                             | How Content Gets This Tier                                                    |
 | -------------- | ----------------------------------- | ----------------------------------------------------------------------------- |
-| **Authored**   | Human-written content               | Content created directly by humans (specs, READMEs, design docs)              |
-| **Curated**    | Machine-synthesized, topic-grouped  | Articles produced by `dewey curate` from configured knowledge stores          |
-| **Validated**  | Machine-generated, human-reviewed   | Content generated by agents and approved by a human via `dewey promote`       |
-| **Draft**      | Machine-generated, not yet reviewed | Content stored by agents via `store_learning` or generated by `dewey compile` |
-| **Untrusted**  | External or unverified content      | Content from sources configured with `trust_tier: untrusted` in `sources.yaml` |
+| **Authored**   | Human-written content               | Disk, GitHub, web, and code sources (the default)                             |
+| **Curated**    | Machine-extracted, quality-flagged  | Pages produced by `dewey curate` from configured knowledge stores             |
+| **Validated**  | Machine-generated, human-approved   | A promotion that has **merged**: the file says `tier: validated` and matches the default branch |
+| **Draft**      | Machine-generated, not yet reviewed | Learnings from `store_learning`, articles from `dewey compile`, and any `validated` claim that isn't proven |
+| **Untrusted**  | External or unverified content      | Sources configured with `trust_tier: untrusted` (inside `config:` in `sources.yaml`) |
 
-Higher-tier content ranks above lower-tier content in search results. The `dewey_semantic_search_filtered` tool accepts a `tier` parameter, allowing agents to restrict searches to validated or authored content when reliability matters.
+**Git is the source of record.** Each teammate runs their own Dewey server with its own database, so the tier can't live in the database. Dewey re-derives it from git every time it indexes:
+
+- **Validated requires a merged vouch.** A page under `compiled/` or `knowledge/` is `validated` only when its frontmatter says `tier: validated` *and* the file matches the same file on the default branch. A local edit, an unmerged branch, or a stale fetch reads as `draft`, whatever the frontmatter claims.
+- **Lowering works from anywhere.** A `tier: draft` declaration, or a `validity` of `stale-unverified`, `superseded`, or `historical`, lowers trust from any file or branch.
+- **Learnings stay `draft`.** Files under `learning/` are always `draft`.
+- **No git, no ref, no `validated`.** If the vault isn't a git repository or the default-branch ref can't be resolved, every `validated` claim reads as `draft` until you `git fetch` and run `dewey index`.
+- **Recompiling demotes.** `dewey compile` writes regenerated articles as `draft`, so a changed article needs a new reviewed promotion. `store_compiled` refuses to overwrite a `validated` article.
+
+The comparison ref is `origin/main` unless you set `default_branch_ref` (in the vault's `.uf/dewey/config.yaml` or the global config), `DEWEY_DEFAULT_BRANCH_REF`, or the git config key `dewey.defaultBranchRef`; the first one set wins. Comparison is offline: it uses your locally fetched ref. `dewey status` reports the resolved ref and how many files match it, and `dewey doctor` checks it. Upgrading from an older Dewey rewrites nothing: the next `dewey index` re-derives every compiled and curated page from git.
+
+The `dewey_semantic_search_filtered` tool accepts a `tier` parameter, allowing agents to restrict searches to validated or authored content when reliability matters.
 
 ## Storing and Retrieving Learnings
 
@@ -649,7 +677,7 @@ Agents store learnings in Dewey using the `store_learning` MCP tool. Each learni
 
 ### Response
 
-The tool returns a `{tag}-{YYYYMMDDTHHMMSS}-{author}` identity string (e.g., `gotcha-20260502T143022-alice`), which uniquely identifies the stored learning for future reference. The author component comes from the `DEWEY_AUTHOR` environment variable (defaults to the system username).
+The tool returns a `{tag}-{YYYYMMDDTHHMMSS}-{author}` identity string (e.g., `gotcha-20260502T143022-alice`), which uniquely identifies the stored learning for future reference. The author component comes from the `DEWEY_AUTHOR` environment variable, then `git config user.name`, then `anonymous`. It is lowercased, special characters are stripped, spaces become hyphens, and it is cut to 64 characters.
 
 > **Migration note**: Prior to v3.2.0, learning identities used a sequential format (`{tag}-{sequence}`, e.g., `gotcha-003`). Existing learnings in the old format are automatically re-ingested on startup — no manual migration is required. The old `tags` parameter is still accepted for backward compatibility.
 
@@ -674,7 +702,7 @@ Common issues and how to resolve them:
 | MCP server timeout     | OpenCode shows connection timeout                                             | Check `.gitignore` for large directories being indexed; run `dewey reindex`                                                                 |
 | Ollama not running     | `dewey doctor` shows embedding layer ✗                                        | Run `ollama serve` or install Ollama (`brew install --cask ollama`)                                                                         |
 | Model not pulled       | Semantic search returns no results; log shows "embedding model not available" | Run `ollama pull granite-embedding:30m`. Dewey continues in keyword-only mode until the model is available.                                 |
-| Lock file conflicts    | "Another dewey instance is running"                                           | Only one `dewey serve` per vault; check for stale `.uf/dewey/.dewey.lock`                                                                   |
+| Lock file conflicts    | "Another dewey instance is running"                                           | Only one `dewey serve` per vault; check for stale `.uf/dewey/dewey.lock`                                                                   |
 | Low embedding coverage | Semantic search returns few results                                           | Run `dewey index` to generate embeddings for new content                                                                                    |
 | Slow startup           | First `dewey serve` takes minutes                                             | Normal for large repos on first index; subsequent startups are near-instant. Check `.gitignore` to exclude `node_modules/`, `vendor/`, etc. |
 
