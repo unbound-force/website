@@ -170,3 +170,7 @@ pre {
     font-size: 2rem;
   }
 }
+
+// Doks 1.9.x still extends the Bootstrap 4 .form-group selector, which
+// Dart Sass rejects when the selector is undefined. Define it for thulite v3.
+.form-group {}
