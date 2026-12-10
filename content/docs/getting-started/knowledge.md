@@ -143,6 +143,33 @@ Vertex AI requires `gcloud` authentication. Run `gcloud auth application-default
 
 The `region` field accepts either a specific GCP region (e.g., `us-east5`) or `global`. When set to `global`, Dewey uses the `aiplatform.googleapis.com` endpoint without a region prefix, routing requests to the nearest available region.
 
+**OpenAI-compatible gateway (OpenRouter, LiteLLM, vLLM, and similar)**:
+
+```yaml
+embedding:
+  provider: openai-compatible
+  endpoint: https://gateway.example/v1
+  model: text-embedding-3-small
+
+synthesis:
+  provider: openai-compatible
+  endpoint: https://gateway.example/v1
+  model: openai/gpt-4o-mini
+  timeout: 300s # optional, default 300s
+  max_tokens: 16000 # optional, default 16000
+```
+
+`endpoint` is the API base URL; Dewey calls `/embeddings`, `/chat/completions`, and `/models` under it. The `model` is sent exactly as written. There is no Ollama fallback: `OLLAMA_HOST` and the localhost default don't apply, so a missing endpoint is a configuration error. Embedding takes `DEWEY_EMBEDDING_ENDPOINT` over `config.yaml`; synthesis takes `config.yaml` over `DEWEY_SYNTHESIS_ENDPOINT`.
+
+Credentials come from environment variables, with one exception for synthesis:
+
+| Capability | Key, in order of precedence                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| Embedding  | `DEWEY_EMBEDDING_API_KEY`, then `DEWEY_API_KEY`, then `OPENROUTER_API_KEY` (only when the host is exactly `openrouter.ai`) |
+| Synthesis  | `DEWEY_SYNTHESIS_API_KEY`, then `synthesis.api_key` in `config.yaml`                                                |
+
+An embedding `api_key` in `config.yaml` is ignored, with a warning. Embedding needs no key for an unauthenticated self-hosted gateway; synthesis requires one. Because the per-vault `config.yaml` can be committed, keep keys in the environment or the global config. Configuring a gateway sends learning and source content to it, so keep Ollama or Vertex AI if content must not leave your network.
+
 The same `config.yaml` also accepts a `distill:` section for the distill pipeline. Two of its fields, `similarity_threshold` and `tie_margin`, depend on the configured embedding model; see [Distill Grouping Calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration). All six fields are listed in [Distilling Knowledge with Dewey](/docs/getting-started/knowledge-distill/#configuration).
 
 ### Global Configuration
@@ -168,7 +195,14 @@ dewey index
 dewey status
 ```
 
-The `dewey status` command reports index health: page count, block count, embedding coverage, and source status. A healthy output shows all configured sources indexed with recent timestamps.
+The `dewey status` command reports index health: page count, block count, embedding count and coverage, the embedding model, which Dewey built the index, trust-tier derivation, and source status. A healthy output shows all configured sources indexed with recent timestamps.
+
+- **`Model:`** is the configured embedding model (from `DEWEY_EMBEDDING_MODEL`, then the per-vault config, then the global config).
+- **`Indexed by:`** names the Dewey version that built the index and its index format, or `not recorded` for an index built before Dewey tracked it.
+- **`Reindex:`** appears only when a rebuild is recommended, with the reason, for example `index format 0, this Dewey writes 1`. An index whose stored format is older than the running binary's, or missing, gets the recommendation. `dewey status` only reports it; run [`dewey reindex`](#dewey-reindex) yourself.
+- **`Trust Tiers`** shows the default-branch ref and how many `compiled/`/`knowledge/` files match it (see [Trust Tiers](#trust-tiers)).
+
+`dewey status --json` returns the same data with the keys `path`, `pages`, `blocks`, `embeddings`, `embeddingModel`, `embeddingAvailable`, `embeddingCoverage`, `deweyVersion`, `indexFormat`, `reindexRecommended`, `reindexReasons` (always an array), `sources`, and `trust`. `embeddingAvailable` is a live probe of the embedding provider; it never starts Ollama for you.
 
 After initialization, Dewey persists its indexes to `.uf/dewey/graph.db` (SQLite). Subsequent sessions load from the persistent index and only re-process changed files — startup is near-instant after the first index.
 
@@ -552,13 +586,13 @@ The Embedding Layer section also reports the [distill configuration](/docs/getti
 
 ### `dewey reindex`
 
-Deletes `graph.db` and re-indexes from scratch. Use when the index is corrupted or stale:
+Deletes `graph.db` (with its WAL/SHM files and the lock file) and re-indexes from scratch. Use it when the index is corrupted, or when [`dewey status`](#initialize-your-repository) recommends a reindex after a Dewey upgrade. Stop `dewey serve` first.
 
 ```bash
-dewey reindex
+dewey reindex [--no-embeddings]
 ```
 
-This is a destructive operation — the existing index is deleted before rebuilding. For incremental updates, use `dewey index` instead.
+The index is rebuilt, but your knowledge isn't lost: after indexing the configured sources, `reindex` re-ingests the learnings in `.uf/dewey/learnings/` and re-indexes the configured knowledge stores from their files, the same pass `dewey serve` runs at startup. So `dewey status`, `dewey search`, and CI jobs see every learning and curated page before any server starts. If that restore step fails, `reindex` warns rather than failing, and the next `dewey serve` recovers the pages. For incremental updates, use `dewey index` instead.
 
 ### Global CLI Flags
 
@@ -626,6 +660,8 @@ Dewey provides three commands that manage the quality and evolution of stored kn
 
 Clusters stored learnings by topic and synthesizes them into current-state articles using an LLM. Raw learnings are treated as an append-only event log — they are never deleted. Compiled articles are materialized views, rebuilt from the underlying learnings whenever new information arrives.
 
+Articles cite their source learnings claim by claim. Contradictions are never settled by recency: the article presents both positions with their citations, and supersession is always explicit, either declared when a learning is stored or proposed for a human to confirm. The compile result lists `proposed_supersessions` (pairs with a rationale), `dropped_proposals` (ones naming unknown learnings, never applied), and per-article citation `coverage`. Confirm a proposed pair with the `supersede_learning` tool; unconfirmed proposals show up again on the next lint.
+
 ```bash
 # Compile all learnings into articles
 dewey compile
@@ -636,7 +672,16 @@ dewey compile -i authentication-20260502T143022-alice
 
 ### `dewey lint`
 
-Scans the knowledge base for quality issues: stale decisions, uncompiled learnings, embedding gaps, and contradictions between sources. Mechanical issues (like missing embeddings) can be fixed automatically with the `--fix` flag; semantic issues require compilation or human judgment.
+Scans the knowledge base for quality issues: stale decisions, uncompiled learnings, embedding gaps, contradictions between sources, knowledge store quality, citation coverage, and anchor drift. Mechanical issues (like missing embeddings) can be fixed automatically with the `--fix` flag; semantic issues require compilation or human judgment.
+
+**Anchor checks** catch learnings that went stale because the code moved, not because time passed. For a learning pinned with `as_of` to the vault's own repository, lint checks each `<repo>:<path>` evidence locator against local git:
+
+- `anchor_missing`: the path doesn't exist at the `as_of` commit, or that commit isn't in the repository.
+- `anchor_drift`: the path changed, or was removed, between the `as_of` commit and `HEAD`.
+
+`--fix` marks drifted learnings `validity: stale-unverified`, in the store and in the markdown file. It never changes tiers, and a learning superseded in the meantime stays `superseded`. Every result reports `anchor_checks` as `checked`, `skipped`, or `failed`, with a reason, so a skipped pass is never mistaken for a clean one. The checks are skipped outside a git repository and don't cover `<repo>#<n>` locators, other repositories, or learnings already `superseded` or `historical`. The 30-day stale-decision check still runs alongside.
+
+**Citation coverage** checks compiled articles both ways: citations naming learnings missing from the article's `sources` (`unresolved`), and sources the article never cites (`uncited`). `--fix` never touches these; recompile the article or correct its citations.
 
 ```bash
 # Check for quality issues
@@ -685,6 +730,8 @@ The `dewey_semantic_search_filtered` tool accepts a `tier` parameter, allowing a
 
 Agents store learnings in Dewey using the `store_learning` MCP tool. Each learning is a natural language paragraph tagged for retrieval and classification.
 
+Stored pages are readable right away, not just through semantic search. The read tools (`get_page`, `get_block`, `list_pages`, `search`, `find_by_tag`) see one live view of your vault files plus the learnings and compiled articles in Dewey's store, including pages stored this session with no restart. A vault file wins over a store page with the same name, and `reload` keeps store pages. Read store pages by their canonical names (`learning/<identity>`, `compiled/<tag>`) or by the bare name: `get_page` tries the exact name, then `compiled/<name>`, then `learning/<name>`. Other name-based reads (`get_links`, `traverse`, `get_whiteboard`, `bulk_update_properties`, `journal_range`) resolve names the same way; `similar` and `find_connections` still need the canonical name.
+
 ### Parameters
 
 | Parameter     | Type     | Required | Description                                                                |
@@ -692,6 +739,20 @@ Agents store learnings in Dewey using the `store_learning` MCP tool. Each learni
 | `information` | `string` | Yes      | The learning text — a natural language paragraph describing the insight    |
 | `tag`         | `string` | Yes      | A topic tag for grouping and retrieval (e.g., `authentication`, `gotcha`)  |
 | `category`    | `string` | No       | Classification: `decision`, `pattern`, `gotcha`, `context`, or `reference` |
+| `evidence`    | `string[]` | No     | Locators backing the learning: `<repo>:<path>`, `<repo>#<n>`, `learning/<identity>`, `session:<id>` (max 50, each max 512 characters) |
+| `validity`    | `string` | No       | `current`, `stale-unverified`, `superseded`, or `historical`. Leave it out when unknown |
+| `supersedes`  | `string` | No       | Identity of an existing learning this one replaces                         |
+| `as_of`       | `string` | No       | Pin to the code the learning was observed in, as `owner/repo@<sha>` or `repo@<sha>` (7-64 hex SHA). Defaults to the vault's git `HEAD` |
+
+### Temporal Validity
+
+Learnings record what code they were true against, so agents can tell a current fact from a stale one. These fields are stored in the learning's properties and markdown frontmatter and returned by every read tool:
+
+- **`as_of`** is set automatically to `<repo>@<sha>`, the vault's repository and `HEAD` commit at storage time (uncommitted changes aren't represented). It's omitted when the vault isn't a git repository. A caller can pass its own `as_of` to pin the learning to the source it was observed in; a malformed value stores nothing. [Anchor checks](#dewey-lint) only run for pins to the vault's own repository.
+- **`validity`** says whether the learning still holds. It is separate from the [trust tier](#trust-tiers): the tier says who vouched for a learning, validity says whether it is still true.
+- **`supersedes` / `superseded_by`** link a learning to the one it replaces, both ways. Storing a learning with `supersedes` marks the target `superseded_by` the new one and `validity: superseded`. The target is never deleted, its tier doesn't change, and a learning can be superseded only once. To link two existing learnings after the fact, use the `supersede_learning` tool.
+
+If two calls try to supersede the same learning at once, exactly one wins. The loser keeps its own learning and its `supersedes` claim, and its result carries a `supersedes_warning` naming the winning successor.
 
 ### Response
 
@@ -708,8 +769,31 @@ When retrieving learnings via `dewey_semantic_search` or `dewey_semantic_search_
 | `created_at` | Timestamp when the learning was stored                   |
 | `category`   | The learning's classification (if provided at storage)   |
 | `tier`       | The trust tier of the content (authored/curated/validated/draft/untrusted) |
+| `validity`   | The learning's validity, when it has one                 |
+| `as_of`      | The commit the learning was pinned to, when it has one   |
+
+By default, `dewey_semantic_search` and `dewey_semantic_search_filtered` rank `superseded` results lower (similarity ×0.6) and `stale-unverified` results a little lower (×0.85). The similarity they report stays the raw value. Pass `ignore_validity: true` to rank by raw similarity alone. `dewey_semantic_search_filtered` also takes a `validity` filter; pages without a validity are excluded when it's set. `dewey_similar` returns `validity` and `as_of` but doesn't re-rank by them.
 
 Use the `tier` parameter on `dewey_semantic_search_filtered` to filter results by trust level — for example, restricting to `authored` or `validated` content when making critical decisions.
+
+## Publishing Knowledge Artifacts
+
+`graph.db` can be rebuilt from your files, but the knowledge directories can't: `.uf/dewey/learnings/`, `compiled/`, and `knowledge/` hold the only copy of what agents learned. Keep runtime state (`graph.db` and its sidecars, `dewey.log`, `dewey.lock`, `cache/`) out of git, but don't ignore the knowledge directories. Publish them instead.
+
+Knowledge tends to get stranded: in a working tree, a stash, or an unpushed commit. `dewey artifacts` (or the `/dewey-publish` command, which wraps it) collects it into a pull request behind a human approval gate:
+
+```bash
+# Find stranded artifacts: working tree, stashes, unpushed commits
+dewey artifacts plan [--json]
+
+# Publish an approved plan to a chore branch
+dewey artifacts sync --plan FILE --approve [--approved-by ID] [--resolutions FILE]
+```
+
+- **`plan`** sweeps the working tree, git stashes, and unpushed commits without changing anything, drops identical copies, screens for credential-like content, and reports whether `.gitignore` needs a fix. It writes the plan to a private temp file and prints its path; `--json` also prints the plan.
+- **`sync`** refuses to run without `--approve`. It writes the approved artifacts in a separate worktree on a `chore/dewey-artifacts-…` branch, commits them grouped by tag, and renders a PR body. `--approved-by` records the approver (default: `git config user.name`), and `--resolutions` picks between conflicting variants of the same artifact. Your own working tree is never touched; remove the worktree with `git worktree remove` once the PR is open.
+
+When the plan finds `.uf/dewey/` ignored wholesale, `sync` also commits a narrow `.gitignore` fix that keeps runtime state ignored but lets the knowledge directories be committed. The credential screen catches common key formats and private keys before anything leaves your machine, but it's a heuristic: secret scanning on the PR is the second line of defence.
 
 ## Troubleshooting
 
