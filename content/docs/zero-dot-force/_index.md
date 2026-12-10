@@ -10,7 +10,7 @@ toc: true
 
 ## The Juniors
 
-[Zero Dot Force](https://github.com/zero-dot-force) is Unbound Force's incubator. Where Cobalt-Crush, Gaze and The Divisor are the senior heroes, Zero Dot Force is the junior team: smaller, newer tools that each do one job and check the quality of AI-written code and tests.
+[Zero Dot Force](https://github.com/zero-dot-force) is Unbound Force's incubator. Where Cobalt-Crush, Gaze and The Divisor are the senior heroes, Zero Dot Force is the junior team: smaller, newer tools that each do one job. Most of them check the quality of AI-written code and tests; bump-bot reviews dependency updates.
 
 Each junior project lives in its own repository and installs on its own, the same [composability](/docs/vision/) rule the senior heroes follow. Several of them team up with a senior hero: they extend what that hero can see, or carry a hero's practice into a standalone package.
 
@@ -22,6 +22,7 @@ Each junior project lives in its own repository and installs on its own, the sam
 | [reading-stone](https://github.com/zero-dot-force/reading-stone)   | TypeScript analyzer for Gaze: side effects, coverage and test-to-assertion mapping.                                             | [Gaze](/docs/team/gaze-tester/)        | [npm](https://www.npmjs.com/package/reading-stone)                     |
 | [snake-eyes](https://github.com/zero-dot-force/snake-eyes)         | Python analyzer for Gaze: side effects, coverage and test-to-assertion mapping.                                                 | [Gaze](/docs/team/gaze-tester/)        | [PyPI](https://pypi.org/project/snake-eyes-analyzer/)                  |
 | [review-council](https://github.com/zero-dot-force/review-council) | Six specialist AI reviewers (security, architecture, testing and more) that review a change in parallel and return one verdict. | [The Divisor](/docs/team/the-divisor/) | [Lola module](https://github.com/zero-dot-force/review-council#readme) |
+| [bump-bot](https://github.com/zero-dot-force/bump-bot)             | Reviews Dependabot PRs by reading the published package, and gates auto-merge on that review.                                   | [The Divisor](/docs/team/the-divisor/) | [GitHub Actions](https://github.com/zero-dot-force/bump-bot#readme)    |
 
 ### vibe-check
 
@@ -58,6 +59,43 @@ Review-council is a standalone take on [The Divisor's](/docs/team/the-divisor/) 
 lola mod add https://github.com/zero-dot-force/review-council.git
 lola install review-council
 ```
+
+### bump-bot
+
+Bump-bot reviews Dependabot updates and decides when they can merge on their own. It reads the published package rather than the release notes, and checks the change against how your repository uses the dependency. Two pieces are built: a **reviewer** that judges each update, and a **merge gate** that turns on auto-merge. The rest of the design, in [unbound-force/unbound-force#1237](https://github.com/unbound-force/unbound-force/issues/1237), adds agents that fix breaking updates and contain a bad version after it merges; those aren't built yet. Bump-bot ships as GitHub Actions that you pin by commit SHA; it has no tagged releases yet.
+
+#### The reviewer
+
+The reviewer is a composite action that reviews the open Dependabot PRs in one repository, once per head commit. It supports the `github_actions` and `go_modules` ecosystems and skips other PRs.
+
+1. **Evidence, with no model.** It reads Dependabot's metadata and the PR diff, downloads the old and new published package and diffs them, checks that each new action pin is the commit of the tag it names, and finds where the repository uses the dependency. Each section has a size budget, and any cut is marked.
+2. **Verdict.** An opencode agent reads only that evidence. It runs in an empty directory with every tool denied and no GitHub token, and must answer with a [Divisor](/docs/team/the-divisor/) persona verdict (`review-verdict` schema). An invalid answer gets one retry.
+3. **Post.** The verdict goes on the PR as a review of the head commit, in the mode you choose.
+
+#### Shadow and live mode
+
+| Mode               | APPROVED verdict                                                       | CHANGES_REQUESTED verdict                                |
+| ------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------- |
+| `shadow` (default) | A COMMENT review. The merge gate ignores it.                           | A COMMENT review. The merge gate ignores it.             |
+| `live`             | An APPROVE review. The merge gate turns on auto-merge once it's clear. | A REQUEST_CHANGES review. The PR won't merge on its own. |
+
+Start a repository in `shadow`, read the reviewer's verdicts on real updates for a while, and switch it to `live` once you trust them. A PR reviewed only in shadow mode gets a fresh review when its repository switches to live. The reviewer's evals run nightly against the same agent and command, with fixtures for clean updates, breaking changes, prompt injection and exfiltration attempts.
+
+To override a live verdict, dismiss the review. The reviewer treats a dismissed review of the head commit as done and won't review that commit again; Dependabot's next push gets a fresh review.
+
+#### The merge gate
+
+The merge gate is a reusable workflow with no model in it, and it is the only thing that turns on auto-merge. It turns auto-merge on for a Dependabot PR when all of these hold, and off again when one stops holding:
+
+- Dependabot opened the PR, and every commit on it is Dependabot's own, verified.
+- The PR has been open longer than the cooldown for its update type (by default 3 days for a patch, 7 for a minor, 14 for a major or a GitHub Actions update).
+- The reviewer's latest review approves the current head commit, which only happens in live mode.
+- The circuit breaker is off.
+- The repository requires at least one status check, and `dependency-review-action` finds no known vulnerabilities.
+
+Auto-merge is pinned to the head commit, so a later push can't merge on an old approval. The circuit breaker is an Actions variable, `BUMP_BOT_BREAKER`: set it to anything but `off` on the org or a repository and merges stop wherever it reaches.
+
+The [bump-bot README](https://github.com/zero-dot-force/bump-bot#readme) has the caller workflows for both pieces, the GitHub App permissions the reviewer needs, and every gate input.
 
 ## Next Steps
 
