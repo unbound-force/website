@@ -8,7 +8,7 @@ weight: 10
 toc: true
 ---
 
-> This page reflects `uf` v0.16.0. Run `uf --help` for the latest.
+> This page reflects `uf` v0.24.0. Run `uf --help` for the latest.
 
 ## Overview
 
@@ -181,9 +181,37 @@ uf config validate [flags]
 | `--dir <string>`    | Target directory (default `.`)                   |
 | `--format <string>` | Output format: `text` or `json` (default `text`) |
 
+## gate
+
+Run the constitution checks for one workflow phase. It is built for headless use: CI pipelines, validation loops, and pre-commit or pre-PR hooks. The model cannot skip it, because it runs outside the agent.
+
+```bash
+uf gate --phase <phase> [flags]
+```
+
+| Flag                | Description                                                         |
+| ------------------- | ------------------------------------------------------------------- |
+| `--phase <string>`  | Phase to check: `specify`, `plan`, `implement`, `review`, or `pr`   |
+| `--dir <string>`    | Project root to check (default `.`)                                 |
+| `--format <string>` | Output format: `text` or `json` (default `text`)                    |
+
+What each phase checks:
+
+| Phase       | Passes when                                                  |
+| ----------- | ------------------------------------------------------------ |
+| `specify`   | A spec artifact exists                                       |
+| `plan`      | Spec and plan/design artifacts exist                         |
+| `implement` | Spec, plan, and tasks exist, and a coverage strategy is set  |
+| `review`    | Every task is checked off and a review marker is present     |
+| `pr`        | Code review passed and the branch is not `main`              |
+
+Checks read the change the branch names: `opsx/<name>` resolves to `openspec/changes/<name>/` and `NNN-<name>` to `specs/<name>/`. `quick/<name>` branches carry no spec artifacts, so their checks always fail. In CI, on a detached HEAD, the branch comes from `GITHUB_HEAD_REF` or `GITHUB_REF_NAME`.
+
+Exit codes are `0` when every check passes, `1` when a check fails or the arguments are invalid, and `2` on an internal error. `--format json` adds provenance metadata: schema version, producer, tool version, timestamp, branch, and commit.
+
 ## sandbox
 
-Launch, manage, and extract changes from containerized OpenCode development sessions. Supports Podman (local) and Eclipse Che / Dev Spaces (CDE) backends.
+Launch, manage, and extract changes from containerized OpenCode development sessions. Supports Podman (local) and DevPod (persistent workspace) backends.
 
 ```bash
 uf sandbox [command] [flags]
@@ -193,6 +221,7 @@ uf sandbox [command] [flags]
 
 | Subcommand | Description                                     |
 | ---------- | ----------------------------------------------- |
+| `init`     | Scaffold `.devcontainer/devcontainer.json`      |
 | `create`   | Provision a persistent sandbox workspace        |
 | `start`    | Launch or resume a sandbox                      |
 | `stop`     | Stop a sandbox (preserves persistent state)     |
@@ -206,7 +235,7 @@ Key flags available on sandbox subcommands:
 | Flag | Description |
 |------|-------------|
 | `--ide <string>` | IDE for DevPod to open: `none` (default), `vscode`, `openvscode`, `fleet`, `jupyternotebook`, `cursor` |
-| `--provider <string>` | DevPod provider name (default `podman`) |
+| `--backend <string>` | Backend: `auto` (default), `podman`, or `devpod` |
 
 See [Sandbox Reference](/docs/reference/sandbox/) for complete flag tables and mount mode details.
 
@@ -239,14 +268,14 @@ uf gateway [flags]
 
 ## OpenCode Slash Commands
 
-Slash commands are typed within an [OpenCode](https://opencode.ai/) coding session, not in a terminal. They extend the `uf` toolchain with AI-assisted workflows for code review, project briefing, and feedback resolution. Each command is invoked by typing its name (e.g., `/review-pr`) in the OpenCode chat.
+Slash commands are typed within an [OpenCode](https://opencode.ai/) coding session, not in a terminal. They extend the `uf` toolchain with AI-assisted workflows for code review, project briefing, and feedback resolution. Each command is invoked by typing its name (e.g., `/uf.review-pr`) in the OpenCode chat.
 
-### /agent-brief
+### /uf.agent-brief
 
 Manage the AGENTS.md lifecycle — create, audit, and improve the project briefing that AI coding agents read at session start. Auto-detects mode based on whether AGENTS.md exists.
 
 ```text
-/agent-brief [create | audit]
+/uf.agent-brief [create | audit]
 ```
 
 | Mode | Trigger | Purpose |
@@ -258,12 +287,12 @@ Manage the AGENTS.md lifecycle — create, audit, and improve the project briefi
 
 **Audit mode** evaluates the existing AGENTS.md against a section taxonomy covering essential sections (project overview, build commands, code style, project structure), context-sensitive sections (CI/CD, testing, behavioral constraints), and advanced sections (convention packs, knowledge retrieval). Produces a score from 1 (Missing) to 5 (Excellent).
 
-### /review-pr
+### /uf.review-pr
 
 Review a pull request on GitHub with CI causality analysis. Auto-detects the open PR for the current branch, or accepts a PR number as an argument.
 
 ```text
-/review-pr [PR_NUMBER]
+/uf.review-pr [PR_NUMBER]
 ```
 
 | Argument | Required | Description |
@@ -281,18 +310,18 @@ Review a pull request on GitHub with CI causality analysis. Auto-detects the ope
 
 **CI causality analysis** distinguishes your regressions from pre-existing failures. A check that fails on both the base branch and your PR is pre-existing — not your fault. A check that passes on the base branch but fails on your PR is a regression.
 
-Unlike `/review-council` (which runs locally before pushing), `/review-pr` operates on an existing GitHub PR and incorporates CI results.
+Unlike `/uf.review-council` (which runs locally before pushing), `/uf.review-pr` operates on an existing GitHub PR and incorporates CI results.
 
-**Re-reviews**: before planning reviewers, `/review-pr` calls the `resolve_review_mode` tool. When you already reviewed an earlier commit of the PR and the push since then is small and contained (at most 200 changed lines, no added, removed, renamed, or copied files, no sensitive paths such as workflows and settings under `.github/`, `AGENTS.md`, the constitution, or convention packs, no CRITICAL finding in the earlier review, and no failing check), it runs a **light check** instead of the full council. The light check verifies that the earlier CRITICAL, HIGH, and unlabeled findings are fixed, reads only the new commits, and can approve. If it finds a new CRITICAL or HIGH problem, it hands over to the full council. Any input the tool cannot read decides the full council.
+**Re-reviews**: before planning reviewers, `/uf.review-pr` calls the `resolve_review_mode` tool. When you already reviewed an earlier commit of the PR and the push since then is small and contained (at most 200 changed lines, no added, removed, renamed, or copied files, no sensitive paths such as workflows and settings under `.github/`, `AGENTS.md`, the constitution, or convention packs, no CRITICAL finding in the earlier review, and no failing check), it runs a **light check** instead of the full council. The light check verifies that the earlier CRITICAL, HIGH, and unlabeled findings are fixed, reads only the new commits, and can approve. If it finds a new CRITICAL or HIGH problem, it hands over to the full council. Any input the tool cannot read decides the full council.
 
 See the [Code Review Tutorial](/docs/getting-started/code-review-tutorial/) for a hands-on walkthrough of both commands in practice.
 
-### /address-feedback
+### /uf.address-feedback
 
 Triage and address PR review feedback with a structured four-phase workflow. Fetches all unresolved review comments from GitHub, classifies each item, presents a triage plan, then executes approved changes as a batch. Code changes are limited to CRITICAL and HIGH findings; MEDIUM and LOW findings are filed as issues or answered.
 
 ```text
-/address-feedback [PR_NUMBER]
+/uf.address-feedback [PR_NUMBER]
 ```
 
 | Argument | Required | Description |
@@ -310,11 +339,11 @@ Triage and address PR review feedback with a structured four-phase workflow. Fet
 
 **Severity scope**: an item's severity comes from the label the reviewer gave it. An item with no label, such as most human comments, counts as HIGH. MEDIUM and LOW items never change code in this run; their File issue and Reply threads are resolved so they do not start another feedback run. Reject and Ask threads stay open.
 
-**One council per cycle**: `/address-feedback` does not run `/review-council` before pushing. The re-review that follows (`/review-pr`) is the cycle's council, or a light check when the push qualifies.
+**One council per cycle**: `/uf.address-feedback` does not run `/uf.review-council` before pushing. The re-review that follows (`/uf.review-pr`) is the cycle's council, or a light check when the push qualifies.
 
 **Learnings**: Dewey learnings the command stores stay untracked on the PR branch. They reach `main` through a separate `chore/dewey-learnings-*` PR.
 
-The command integrates with the review lifecycle: after `/review-pr` or the council-review-action posts findings, use `/address-feedback` to systematically work through the feedback rather than manually addressing comments one by one. See [A Converging Review and Feedback Cycle](/docs/tutorials/converging-review-cycle/) for a full walkthrough.
+The command integrates with the review lifecycle: after `/uf.review-pr` or the council-review-action posts findings, use `/uf.address-feedback` to systematically work through the feedback rather than manually addressing comments one by one. See [A Converging Review and Feedback Cycle](/docs/tutorials/converging-review-cycle/) for a full walkthrough.
 
 ## See Also
 

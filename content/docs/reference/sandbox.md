@@ -41,10 +41,9 @@ uf sandbox start --image my-image   # custom container image
 | `--image <string>`    | Container image (default from `UF_SANDBOX_IMAGE` or `quay.io/unbound-force/opencode-dev:latest`)                                      |
 | `--memory <string>`   | Container memory limit (default `8g`)                                                                                                  |
 | `--cpus <string>`     | Container CPU limit (default `4`)                                                                                                      |
-| `--backend <string>`  | Backend: `auto`, `podman`, or `che` (default `auto`)                                                                                   |
+| `--backend <string>`  | Backend: `auto`, `podman`, or `devpod` (default `auto`)                                                                                   |
 | `--ide <string>`      | IDE for DevPod to open after start: `none` (default), `vscode`, `openvscode`, `fleet`, `jupyternotebook`, `cursor`                     |
 | `--uidmap`            | Use explicit UID/GID mapping (macOS escape hatch)                                                                                      |
-| `--provider <string>` | DevPod provider name (default `podman`). References a registered DevPod provider — does not require the binary in PATH. Registered automatically by `uf setup` |
 | `--no-parent`         | Mount only the project directory (disable parent directory mount)                                                                      |
 
 ### sandbox stop
@@ -149,6 +148,22 @@ This is why the devcontainer is generated per-developer rather than committed to
 
 > **Note**: `uf init` does not deploy a devcontainer template. Run `uf sandbox init` to generate the platform-appropriate configuration.
 
+### sandbox init
+
+Write `.devcontainer/devcontainer.json` for DevPod or any other devcontainer-compatible tool. The template includes the OpenCode dev image, the gateway proxy environment variables, and port forwarding for the OpenCode server.
+
+```bash
+uf sandbox init                       # write .devcontainer/devcontainer.json
+uf sandbox init --demo-ports 3000     # also forward port 3000
+uf sandbox init --force               # overwrite an existing file
+```
+
+| Flag                  | Description                                                              |
+| --------------------- | ------------------------------------------------------------------------ |
+| `--demo-ports <ints>` | Additional ports to forward (comma-separated, e.g. `3000,8080`)          |
+| `--force`             | Overwrite an existing `.devcontainer/devcontainer.json`                  |
+| `--image <string>`    | Container image (default `quay.io/unbound-force/opencode-dev:latest`)    |
+
 ## Persistent Workspaces
 
 By default, `uf sandbox start` creates ephemeral containers that are removed on `stop`. For long-running development sessions, create a persistent workspace that survives stop/start cycles.
@@ -166,14 +181,13 @@ uf sandbox create --demo-ports 3000,8080       # expose demo ports
 | Flag                  | Description                                                                                                                            |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `--name <string>`     | Workspace name override (default `uf-sandbox-<project-name>`)                                                                          |
-| `--backend <string>`  | Backend: `auto`, `podman`, or `che` (default `auto`)                                                                                   |
+| `--backend <string>`  | Backend: `auto`, `podman`, or `devpod` (default `auto`)                                                                                   |
 | `--demo-ports <ints>` | Additional ports to expose for demos (comma-separated)                                                                                 |
 | `--image <string>`    | Container image (Podman only)                                                                                                          |
 | `--memory <string>`   | Memory limit (default `8g`)                                                                                                            |
 | `--cpus <string>`     | CPU limit (default `4`)                                                                                                                |
 | `--detach`            | Start without attaching the TUI                                                                                                        |
 | `--ide <string>`      | IDE for DevPod to open after creation: `none` (default), `vscode`, `openvscode`, `fleet`, `jupyternotebook`, `cursor`                  |
-| `--provider <string>` | DevPod provider name (default `podman`). References a registered DevPod provider — does not require the binary in PATH. Registered automatically by `uf setup` |
 | `--uidmap`            | Use explicit UID/GID mapping                                                                                                           |
 
 ### sandbox destroy
@@ -213,32 +227,27 @@ Ports specified with `--demo-ports` during `create` are forwarded from the conta
 
 ## CDE Backend
 
-DevPod with Podman is the primary and recommended CDE backend. The sandbox defaults to DevPod for all workspace operations.
+DevPod with Podman is the primary and recommended CDE backend. Auto-detection picks DevPod when `devpod` is installed and the project has a `.devcontainer/devcontainer.json`, which `uf sandbox init` writes.
 
 ### Backend Selection
 
 ```bash
-uf sandbox create --backend podman  # force Podman/DevPod backend (default)
+uf sandbox create --backend devpod  # force the DevPod backend
+uf sandbox create --backend podman  # force plain Podman
 ```
 
 Backend resolution follows a priority chain:
 
 | Priority | Source               | Example                                           |
 | -------- | -------------------- | ------------------------------------------------- |
-| 1        | CLI flag             | `--backend podman`                                |
-| 2        | Environment variable | `UF_SANDBOX_BACKEND=podman`                       |
-| 3        | Config file          | `sandbox.backend: podman` in `.uf/config.yaml`    |
-| 4        | Auto-detect          | Podman (default)                                  |
+| 1        | CLI flag             | `--backend devpod`                                |
+| 2        | Environment variable | `UF_SANDBOX_BACKEND=devpod`                       |
+| 3        | Config file          | `sandbox.backend: devpod` in `.uf/config.yaml`    |
+| 4        | Auto-detect          | DevPod when `devpod` is in `PATH` and `.devcontainer/devcontainer.json` exists, otherwise Podman |
 
-### Eclipse Che / Dev Spaces (Legacy — Deprecated)
+### Eclipse Che / Dev Spaces (Removed)
 
-> **Deprecated**: The Eclipse Che / Dev Spaces backend is deprecated. Using `--backend che` returns a migration error directing you to use DevPod instead. The Che backend had API coverage and mocked tests but was never validated end-to-end with a production Eclipse Che instance.
-
-```bash
-uf sandbox create --backend che     # returns migration error
-```
-
-If you encounter a migration error when using `--backend che`, switch to the default DevPod backend by removing the `--backend che` flag (or setting `--backend podman`). Run `uf setup` to install DevPod and configure the Podman provider if not already set up.
+The Eclipse Che / Dev Spaces backend has been removed. `--backend che` now fails with a migration error that points you to DevPod. Use `--backend devpod`, or drop the flag and let auto-detection pick DevPod. Run `uf setup` to install DevPod and configure its Podman provider if you have not already.
 
 ## IDE Integration
 

@@ -58,7 +58,7 @@ Each persona has exclusive ownership boundaries -- a finding like "missing error
 
 ### What Happens
 
-The `uf init --divisor` command creates the `.opencode/agents/` directory (if it does not exist) and writes the persona files. These are the same agents used by the local `/review-council` command. The council-review-action discovers them at runtime by scanning for files matching the `divisor-*.md` pattern.
+The `uf init --divisor` command creates the `.opencode/agents/` directory (if it does not exist) and writes the persona files. These are the same agents used by the local `/uf.review-council` command. The council-review-action discovers them at runtime by scanning for files matching the `divisor-*.md` pattern.
 
 You can customize the review scope by adding, removing, or editing persona files. The action picks up changes on the next PR.
 
@@ -449,6 +449,6 @@ The council-review-action adds AI-assisted review context to your pull requests.
 
 ## See Also
 
-- [Code Review Tutorial](/docs/getting-started/code-review-tutorial/) -- interactive review workflow with `/review-council` and `/review-pr`
+- [Code Review Tutorial](/docs/getting-started/code-review-tutorial/) -- interactive review workflow with `/uf.review-council` and `/uf.review-pr`
 - [Council Review Action Reference](/docs/reference/council-review-action/) -- full configuration options and architecture details
 - [Convention Packs](/docs/reference/convention-packs/) -- the coding standards the review personas enforce

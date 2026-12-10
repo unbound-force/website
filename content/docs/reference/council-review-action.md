@@ -10,7 +10,7 @@ toc: true
 
 ## What the Council Review Action Does
 
-The council-review-action is a composite GitHub Action that adds multi-perspective AI code review to pull requests. It runs the same Divisor review council used locally by `/review-council`, but in a CI environment where reviews happen automatically on every PR.
+The council-review-action is a composite GitHub Action that adds multi-perspective AI code review to pull requests. It runs the same Divisor review council used locally by `/uf.review-council`, but in a CI environment where reviews happen automatically on every PR.
 
 Nine Divisor personas are discovered and invoked in parallel -- six focused on code review and three on content. Each evaluates through a different lens:
 
@@ -95,7 +95,7 @@ The default personas ship with `uf init --divisor`: nine agents total (Guard, Ar
 - **Remove a persona**: Delete the corresponding `divisor-<name>.md` file. The action stops running that persona.
 - **Modify a persona**: Edit the persona's frontmatter to change its focus area or ownership boundaries.
 
-This is the same discovery mechanism used by the local `/review-council` command, ensuring consistency between local and CI reviews.
+This is the same discovery mechanism used by the local `/uf.review-council` command, ensuring consistency between local and CI reviews.
 
 ## Configuration
 
@@ -170,22 +170,22 @@ Beyond the LLM provider credentials, the action respects these environment varia
 
 ## Integration with the Review Lifecycle
 
-The council-review-action is the CI counterpart to the local `/review-council` command. Together with `/review-pr`, they form a complete review lifecycle:
+The council-review-action is the CI counterpart to the local `/uf.review-council` command. Together with `/uf.review-pr`, they form a complete review lifecycle:
 
 | Stage | Tool | When It Runs | What It Does |
 |-------|------|-------------|--------------|
-| Pre-PR (local) | `/review-council` | Before pushing | Multi-persona review of local changes with CI gate |
+| Pre-PR (local) | `/uf.review-council` | Before pushing | Multi-persona review of local changes with CI gate |
 | Post-PR (CI) | council-review-action | After PR is created | Automated multi-persona review in CI |
-| Post-PR (local) | `/review-pr` | After PR is created | Single-agent review with CI causality analysis |
+| Post-PR (local) | `/uf.review-pr` | After PR is created | Single-agent review with CI causality analysis |
 
 The typical workflow:
 
 1. **Develop locally** -- write code, run tests
-2. **Run `/review-council`** -- catch issues before pushing. The council runs a CI gate first, then launches the Divisor personas. Address any REQUEST CHANGES findings.
+2. **Run `/uf.review-council`** -- catch issues before pushing. The council runs a CI gate first, then launches the Divisor personas. Address any REQUEST CHANGES findings.
 3. **Push and create PR** -- the council-review-action fires automatically in CI, providing a second review pass
-4. **Optionally run `/review-pr`** -- for CI causality analysis (classifying failures as PR-caused vs. pre-existing) and fix-branch offers for pre-existing issues
+4. **Optionally run `/uf.review-pr`** -- for CI causality analysis (classifying failures as PR-caused vs. pre-existing) and fix-branch offers for pre-existing issues
 
-The local `/review-council` and the CI council-review-action use the same persona discovery mechanism and the same Divisor agents. The difference is context: the local command has access to your working tree and can run the CI gate against local changes, while the CI action reviews the PR diff in a clean environment.
+The local `/uf.review-council` and the CI council-review-action use the same persona discovery mechanism and the same Divisor agents. The difference is context: the local command has access to your working tree and can run the CI gate against local changes, while the CI action reviews the PR diff in a clean environment.
 
 See the [Code Review Tutorial](/docs/getting-started/code-review-tutorial/) for a step-by-step walkthrough of the complete review lifecycle.
 
@@ -198,5 +198,5 @@ For step-by-step setup instructions, see the [Council Review Action Tutorial](/d
 ## See Also
 
 - [Council Review Action Tutorial](/docs/getting-started/council-review-action-tutorial/) -- step-by-step setup guide for adding the action to your repository
-- [Code Review Tutorial](/docs/getting-started/code-review-tutorial/) -- local review workflow with `/review-council` and `/review-pr`
+- [Code Review Tutorial](/docs/getting-started/code-review-tutorial/) -- local review workflow with `/uf.review-council` and `/uf.review-pr`
 - [Convention Packs](/docs/reference/convention-packs/) -- the coding standards that review personas enforce
