@@ -38,44 +38,48 @@ Dewey exposes 55 MCP tools across 17 categories. For knowledge retrieval, agents
 
 Inherited from graphthulhu, these tools provide precise, deterministic retrieval:
 
-| Tool               | What It Does                                                                      |
-| ------------------ | --------------------------------------------------------------------------------- |
-| `search`           | Full-text keyword search across all indexed content                               |
-| `find_by_tag`      | Find pages by tag values with child tag hierarchy support                         |
-| `query_properties` | Structured queries against YAML frontmatter properties (eq, contains, gt, lt)     |
-| `get_page`         | Retrieve the full block tree of a specific document                               |
-| `traverse`         | Follow wikilinks to discover relationships between documents via BFS path-finding |
-| `find_connections` | Discover direct links, shortest paths, and shared connections between pages       |
+| Tool               | What It Does                                                                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `search`           | Full-text keyword search across all indexed content. Hyphenated and snake_case terms also match by component (`KB-REVIEW-ADJUD` finds `KB REVIEW ADJUD 01`), after exact matches. Optional `source_id` / `has_tag` scope the results |
+| `find_by_tag`      | Find pages by tag values with child tag hierarchy support. Optional `source_id` keeps one source's pages                                                                                                                             |
+| `query_properties` | Structured queries against YAML frontmatter properties (eq, contains, gt, lt)                                                                                                                                                        |
+| `get_page`         | Retrieve the full block tree of a specific document. A bare name also finds `compiled/<name>` and `learning/<name>`                                                                                                                  |
+| `traverse`         | Follow wikilinks to discover relationships between documents via BFS path-finding                                                                                                                                                    |
+| `find_connections` | Discover direct links, shortest paths, and shared connections between pages                                                                                                                                                          |
+
+The `source_id` and `has_tag` scopes have the same meaning as in `dewey_semantic_search_filtered`. They need Dewey's persistent store; without one, the tool returns an error rather than unscoped results.
 
 ### Semantic Queries
 
 New in Dewey, these tools use vector embeddings for conceptual similarity:
 
-| Tool                             | What It Does                                                                                 |
-| -------------------------------- | -------------------------------------------------------------------------------------------- |
-| `dewey_semantic_search`          | Find documents semantically similar to a natural language query, ranked by cosine similarity |
-| `dewey_similar`                  | Given a document ID, find the most similar documents in the index                            |
-| `dewey_semantic_search_filtered` | Semantic search constrained by source type, repository, or property values                   |
+| Tool                             | What It Does                                                                                                                                                                                   |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dewey_semantic_search`          | Find documents semantically similar to a natural language query. Superseded and stale-unverified learnings rank lower unless `ignore_validity: true`; optional `source_id` / `has_tag` filters |
+| `dewey_similar`                  | Given a document ID, find the most similar documents in the index; optional `source_id` / `has_tag` scope the results                                                                          |
+| `dewey_semantic_search_filtered` | Semantic search filtered by source, properties, tier, or validity, with the same validity ranking                                                                                              |
 
 ### Knowledge Management
 
 New in Dewey v3.0.0, these tools manage the knowledge lifecycle:
 
-| Tool             | What It Does                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------- |
-| `compile`        | Cluster stored learnings by topic and synthesize them into current-state articles via LLM         |
-| `curate`         | Synthesize indexed content into compiled knowledge articles for configured knowledge stores       |
-| `lint`           | Detect quality issues: stale decisions, uncompiled learnings, embedding gaps, contradictions      |
-| `promote`        | Mark a compiled or curated page `validated` via a frontmatter edit that counts once its PR merges |
-| `store_compiled` | Persist a compiled article synthesized by an agent, with provenance tracking and embeddings       |
+| Tool                | What It Does                                                                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `compile`           | Cluster stored learnings by topic and synthesize them into current-state articles via LLM                                         |
+| `curate`            | Synthesize indexed content into compiled knowledge articles for configured knowledge stores                                       |
+| `lint`              | Detect quality issues: stale decisions, uncompiled learnings, embedding gaps, contradictions, citation coverage, and anchor drift |
+| `promote`           | Mark a compiled or curated page `validated` via a frontmatter edit that counts once its PR merges                                 |
+| `store_compiled`    | Persist a compiled article synthesized by an agent, with provenance tracking and embeddings                                       |
+| `verify_candidates` | Check the promotion queue's evidence against git before a human decides; read-only                                                |
 
 ### Learning
 
 These tools manage individual learnings and the index:
 
-| Tool             | What It Does                                                              |
-| ---------------- | ------------------------------------------------------------------------- |
-| `store_learning` | Store a learning with a required tag and optional category classification |
+| Tool                 | What It Does                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `store_learning`     | Store a learning with a required tag and optional category, evidence, validity, `supersedes`, and `as_of` pin |
+| `supersede_learning` | Record a confirmed supersession between two existing learnings, in both directions                            |
 
 ### Combined Queries
 
@@ -125,7 +129,7 @@ Dewey uses [IBM Granite Embedding](https://www.ibm.com/granite/docs/models/embed
 
 Enterprise licensing provenance matters. Granite's training data is fully disclosed and permissibly licensed — there are no questions about whether the model was trained on proprietary or restricted content. This is a deliberate choice for organizations where licensing provenance is a compliance requirement.
 
-The embedding model is configurable. Dewey supports pluggable providers — **Ollama** for local execution and **Vertex AI** for cloud-hosted inference. While Granite via Ollama is the recommended default, teams can swap to any compatible embedding model. See the [provider configuration guide](/docs/getting-started/knowledge/#provider-configuration) for setup details.
+The embedding model is configurable. Dewey supports pluggable providers — **Ollama** for local execution, **Vertex AI** for cloud-hosted inference, and any **OpenAI-compatible gateway**. While Granite via Ollama is the recommended default, teams can swap to any compatible embedding model. See the [provider configuration guide](/docs/getting-started/knowledge/#provider-configuration) for setup details.
 
 To configure the default Ollama provider, edit `.uf/dewey/config.yaml`:
 

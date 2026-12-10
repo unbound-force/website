@@ -59,7 +59,7 @@ Vector-based similarity search using IBM Granite embeddings (30M parameters, 63 
 
 ### Pluggable Embedding and Synthesis Providers
 
-Dewey supports multiple AI providers for both embedding and synthesis operations. Choose between Ollama (local, privacy-preserving) and Vertex AI (cloud, Google Cloud Platform) depending on your requirements. Provider configuration is per-vault in `config.yaml`, with a global configuration fallback at `~/.config/dewey/config.yaml`. See the [getting-started guide](/docs/getting-started/knowledge/) for setup instructions.
+Dewey supports multiple AI providers for both embedding and synthesis operations. Choose between Ollama (local, privacy-preserving), Vertex AI (cloud, Google Cloud Platform), and any OpenAI-compatible gateway such as OpenRouter, LiteLLM, or vLLM, depending on your requirements. Provider configuration is per-vault in `config.yaml`, with a global configuration fallback at `~/.config/dewey/config.yaml`. See the [getting-started guide](/docs/getting-started/knowledge/) for setup instructions.
 
 ### Persistent SQLite Index
 
@@ -101,7 +101,7 @@ Dewey runs as an MCP server alongside your AI coding environment. It combines:
 
 - **Knowledge graph** — in-memory graph built from Markdown files with wikilink, tag, and property relationships
 - **SQLite persistence** — pages, blocks, links, and embeddings stored in `.uf/dewey/graph.db`
-- **Pluggable embedding providers** — IBM Granite model generates vector embeddings for semantic similarity search. Dewey supports both Ollama (local, privacy-preserving) and Vertex AI (cloud) as embedding and synthesis providers
+- **Pluggable embedding providers** — IBM Granite model generates vector embeddings for semantic similarity search. Dewey supports Ollama (local, privacy-preserving), Vertex AI (cloud), and OpenAI-compatible gateways as embedding and synthesis providers
 - **Pluggable sources** — content source interface supports disk, GitHub, web crawl, and code with configurable refresh intervals
 
 ## Learn More
