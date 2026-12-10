@@ -11,12 +11,13 @@ same release tag) actually ship against what the site documents:
                  has but its flag table leaves out are warnings
   config         the sections `uf config init` writes match the
                  Configuration Sections table
-  slash          every slash command named in the docs is one that `uf init`
+  slash          every slash command named in the docs or blog is one that `uf init`
                  or the uf repository's own .opencode/commands provides
   changelog      the release's version has a changelog entry, and any "This
                  page reflects `uf` vX" banner names that release
 
-No LLM, no network. Exit status is 1 when any check reports an error.
+No LLM, no network. Exit status is 1 when any check reports an error, and 2
+when uf itself fails (the failing command and its output are printed).
 
 Usage:
   python3 -I scripts/check-reference.py --uf PATH/TO/uf --uf-repo PATH/TO/uf-checkout [--site .]
@@ -75,9 +76,20 @@ class Command:
 # ---------------------------------------------------------------- uf release
 
 
+class UfFailed(Exception):
+    pass
+
+
+# uf runs with a throwaway HOME, so it neither reads nor writes the
+# caller's user config; main() sets it.
+UF_HOME = ""
+
+
 def run(argv: list[str], cwd: str | None = None) -> str:
-    env = {"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp"), "NO_COLOR": "1"}
+    env = {"PATH": "/usr/bin:/bin", "HOME": UF_HOME or tempfile.gettempdir(), "NO_COLOR": "1"}
     out = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True, timeout=60)
+    if out.returncode != 0:
+        raise UfFailed(f"`{' '.join(argv)}` exited {out.returncode}:\n{(out.stderr or out.stdout).strip()}")
     return out.stdout + out.stderr
 
 
@@ -122,7 +134,7 @@ def uf_version(uf: str) -> str | None:
 def shipped_slash_commands(uf: str, uf_repo: Path) -> set[str]:
     names = set()
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["git", "init", "-q", tmp], check=True)
+        run(["git", "init", "-q", tmp])
         run([uf, "init"], cwd=tmp)
         names |= {p.stem for p in Path(tmp, ".opencode/commands").glob("*.md")}
     names |= {p.stem for p in (uf_repo / ".opencode/commands").glob("*.md")}
@@ -348,7 +360,8 @@ SLASH_RE = re.compile(r"(?:^|(?<=[\s`(]))/([a-z][a-z0-9._:-]*[a-z0-9])(?=[`\s\]\
 
 def check_slash(site: Path, shipped: set[str]) -> list[Finding]:
     findings = []
-    files = sorted(site.glob("content/docs/**/*.md")) + sorted(site.glob("layouts/**/*.html"))
+    files = (sorted(site.glob("content/docs/**/*.md")) + sorted(site.glob("content/blog/**/*.md"))
+             + sorted(site.glob("layouts/**/*.html")))
     for f in files:
         rel = f.relative_to(site).as_posix()
         if rel.startswith(SLASH_SKIP_DIRS):
@@ -366,7 +379,9 @@ def check_slash(site: Path, shipped: set[str]) -> list[Finding]:
 
 def check_changelog(site: Path, version: str | None) -> list[Finding]:
     if not version:
-        return [Finding("changelog", "warn", CHANGELOG_DOC, "could not read the release version from `uf --version`")]
+        # Without a version the changelog and banner checks cannot gate, so
+        # this is an error: the build likely lost its `-X main.version`.
+        return [Finding("changelog", "error", CHANGELOG_DOC, "could not read the release version from `uf --version`")]
     findings = []
     text = (site / CHANGELOG_DOC).read_text()
     if not re.search(rf"^## v?{re.escape(version)}\b", text, re.M):
@@ -391,13 +406,22 @@ def main() -> int:
     ap.add_argument("--site", default=".", type=Path, help="website checkout (default: .)")
     args = ap.parse_args()
 
-    version = uf_version(args.uf)
-    root = load_command(args.uf, ())
+    global UF_HOME
+    with tempfile.TemporaryDirectory() as home:
+        UF_HOME = home
+        try:
+            version = uf_version(args.uf)
+            root = load_command(args.uf, ())
+            config = shipped_config_sections(args.uf)
+            slash = shipped_slash_commands(args.uf, args.uf_repo)
+        except (UfFailed, OSError) as e:
+            print(f"Reference check could not read the release: {e}", file=sys.stderr)
+            return 2
     findings = (
         check_cli(args.site, root)
         + check_command_pages(args.site, root)
-        + check_config(args.site, shipped_config_sections(args.uf))
-        + check_slash(args.site, shipped_slash_commands(args.uf, args.uf_repo))
+        + check_config(args.site, config)
+        + check_slash(args.site, slash)
         + check_changelog(args.site, version)
     )
 

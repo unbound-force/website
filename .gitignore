@@ -46,3 +46,6 @@ Thumbs.db
 .uf/replicator/*.log
 .uf/feedback/
 .uf/mx-f/data/
+
+# The reference check's uf checkout (.github/workflows/reference-check.yml)
+.uf-release/

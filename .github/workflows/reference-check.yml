@@ -5,20 +5,25 @@
 # sections, slash command names, the changelog entry, and version banners.
 #
 # Not a required check: a new uf release can make the docs stale without
-# any website change, and that should not block unrelated PRs. The weekly
-# run catches drift from a release even when no PR touches the docs.
+# any website change, and that should not block unrelated PRs. PRs run it
+# only when they touch what it reads; the weekly run catches drift from a
+# release even when no PR touches the docs.
 name: Reference check
 
 on:
   pull_request:
     branches:
       - main
+    paths:
+      - 'content/**'
+      - 'layouts/**'
+      - 'scripts/check-reference.py'
+      - '.github/workflows/reference-check.yml'
   schedule:
     - cron: '17 13 * * 1' # Mondays
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -29,24 +34,39 @@ jobs:
     name: Reference check
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - name: Checkout website
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v4
 
+      # Publishes the tag only once it is a plain vX.Y.Z, and the commit it
+      # points at, so the checkout below cannot follow a moved tag.
       - name: Find the latest uf release
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           tag=$(gh release view --repo unbound-force/unbound-force --json tagName -q .tagName)
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::latest uf release tag is not vX.Y.Z: '$tag'"
+            exit 1
+          fi
+          sha=$(gh api "repos/unbound-force/unbound-force/commits/$tag" -q .sha)
+          if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::could not resolve $tag to a commit: '$sha'"
+            exit 1
+          fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "Checking against uf $tag"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Checking against uf $tag ($sha)"
 
       - name: Checkout uf at the release tag
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v4
         with:
           repository: unbound-force/unbound-force
-          ref: ${{ steps.release.outputs.tag }}
+          ref: ${{ steps.release.outputs.sha }}
           path: .uf-release
           persist-credentials: false
 
@@ -60,7 +80,16 @@ jobs:
         working-directory: .uf-release
         env:
           TAG: ${{ steps.release.outputs.tag }}
-        run: go build -ldflags "-X main.version=${TAG#v}" -o "$RUNNER_TEMP/uf" ./cmd/unbound-force
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          go build -ldflags "-X main.version=$version" -o "$RUNNER_TEMP/uf" ./cmd/unbound-force
+          reported=$("$RUNNER_TEMP/uf" --version)
+          echo "$reported"
+          if [[ "$reported" != *"version $version "* ]]; then
+            echo "::error::built uf reports '$reported', want version $version"
+            exit 1
+          fi
 
       - name: Check the docs
         run: python3 -I scripts/check-reference.py --uf "$RUNNER_TEMP/uf" --uf-repo .uf-release
