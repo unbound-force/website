@@ -143,7 +143,7 @@ Vertex AI requires `gcloud` authentication. Run `gcloud auth application-default
 
 The `region` field accepts either a specific GCP region (e.g., `us-east5`) or `global`. When set to `global`, Dewey uses the `aiplatform.googleapis.com` endpoint without a region prefix, routing requests to the nearest available region.
 
-The same `config.yaml` also accepts a `distill:` section that calibrates the unattended distill's grouping thresholds — `similarity_threshold` and `tie_margin` — both of which depend on the configured embedding model. See [Distill Grouping Calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration) for defaults, valid ranges, and the per-field resolution order.
+The same `config.yaml` also accepts a `distill:` section for the distill pipeline. Two of its fields, `similarity_threshold` and `tie_margin`, depend on the configured embedding model; see [Distill Grouping Calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration). All six fields are listed in [Distilling Knowledge with Dewey](/docs/getting-started/knowledge-distill/#configuration).
 
 ### Global Configuration
 
@@ -171,6 +171,24 @@ dewey status
 The `dewey status` command reports index health: page count, block count, embedding coverage, and source status. A healthy output shows all configured sources indexed with recent timestamps.
 
 After initialization, Dewey persists its indexes to `.uf/dewey/graph.db` (SQLite). Subsequent sessions load from the persistent index and only re-process changed files — startup is near-instant after the first index.
+
+### Scaffolded Commands and Agents
+
+When `.opencode/` already exists, `dewey init` also writes Dewey's OpenCode files:
+
+- **Nine slash commands** in `.opencode/commands/`: `dewey-store`, `dewey-index`, `dewey-reindex`, `dewey-compile`, `dewey-curate`, `dewey-lint`, `dewey-publish`, `dewey-distill`, and `dewey-distill-auto`.
+- **Two agents** in `.opencode/agents/`: `curator`, which runs `/dewey-distill`, and `distiller`, which runs `/dewey-distill-auto`. Both are least-privilege; see [Distilling Knowledge with Dewey](/docs/getting-started/knowledge-distill/).
+
+These files are **tool-owned**, so re-running `dewey init` keeps them current without overwriting your edits. Each file ends with a marker line, `<!-- dewey:scaffold <version> sha256:<hex> -->`, whose digest covers the content Dewey wrote. On re-init:
+
+| File state                                                                                                                 | What `dewey init` does                     | Logged              |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------- |
+| Missing                                                                                                                    | Creates it                                 | `scaffolded`        |
+| Marker digest matches the file (unedited)                                                                                  | Refreshes it to the current version, if it changed | `updated`           |
+| Edited: digest mismatch, malformed marker, marker-less content that differs from the current version, or a symlinked path | Leaves it byte-for-byte                    | `skip (customized)` |
+| Created by another `dewey init` running at the same time                                                                    | Leaves it                                  | `skip (concurrent)` |
+
+Files scaffolded before markers existed look the same as user edits once they drift, so they are preserved. To bring one current, delete it and run `dewey init` again; from then on it is marker-managed. The configuration files in `.uf/dewey/`, `.opencode/dcp.jsonc`, and the `.gitignore` entries stay write-once: `dewey init` creates them but never rewrites them. A scaffold that can't be written, for example in a read-only checkout, makes `dewey init` fail with the path, and a failed update leaves the original file intact.
 
 ## What `uf init` Creates
 
@@ -530,7 +548,7 @@ dewey doctor
 
 When `granite-embedding:30m` is configured, `dewey doctor` displays an informational advisory suggesting an upgrade to the Granite Embedding R2 model. This is not a warning or error — Dewey functions normally with the current model. A future Dewey release will update the default embedding model to Granite Embedding R2 once it is available on Ollama.
 
-The Embedding Layer section also reports the [distill grouping calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration): a `distill grouping` line shows the resolved `similarity_threshold` and `tie_margin` with the source of each (the `config.yaml` path it came from, or `default`), followed by a note to recalibrate both when `embedding.model` changes. A configured value outside its valid range surfaces as a WARN line naming the file, and the run falls back to the default.
+The Embedding Layer section also reports the [distill configuration](/docs/getting-started/knowledge-distill/#configuration) in two lines, each value followed by its source (the `config.yaml` path it came from, or `default`): `distill grouping` shows `similarity_threshold`, `tie_margin`, `min_theme_size`, and `max_new_per_theme`, and `distill merge` shows `merge` and `audit_sample`. A note follows to recalibrate the threshold and margin when `embedding.model` changes. A configured value outside its valid range surfaces as a WARN line naming the file, and the run falls back to the default.
 
 ### `dewey reindex`
 
@@ -602,7 +620,7 @@ When using Vertex AI as the synthesis provider, note that curation of large vaul
 
 ## Knowledge Lifecycle
 
-Dewey provides three commands that manage the quality and evolution of stored knowledge over time.
+Dewey provides three commands that manage the quality and evolution of stored knowledge over time. To run them as one reviewed pipeline, interactively or on a schedule, see [Distilling Knowledge with Dewey](/docs/getting-started/knowledge-distill/).
 
 ### `dewey compile`
 

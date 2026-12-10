@@ -237,11 +237,13 @@ distill:
   tie_margin: 0.05           # optional, default 0.05 — top two candidates within this margin tie, in [0,0.5)
 ```
 
+The `distill:` section has four more fields (`min_theme_size`, `max_new_per_theme`, `merge`, and `audit_sample`); they don't depend on the embedding model and are covered in [Distilling Knowledge with Dewey](/docs/getting-started/knowledge-distill/#configuration).
+
 `similarity_threshold` is the minimum cosine similarity an assignment must clear. `tie_margin` is the similarity window within which the top two candidate articles count as a tie; a `tie_margin` of `0` makes only identical similarities tie.
 
 Each field resolves on its own: the per-vault `.uf/dewey/config.yaml` first, then the global `~/.config/dewey/config.yaml` (or `$XDG_CONFIG_HOME/dewey/config.yaml`), then the default — so a vault can override one value and inherit the other. A value outside its range is logged as a warning and falls back to the default; it does not fall through to the global file.
 
-Both values depend on how the [embedding model](/docs/team/dewey/#embedding-model) spreads similarities, so **recalibrate them whenever `embedding.model` changes**. A threshold below the model's typical best match means every learning lands on an existing article and no new themes open. `group_learners` records the values it used, and where each came from, in its result's `grouping` field, and `dewey doctor` reports both values with their sources in the Embedding Layer section (see [`dewey doctor`](/docs/getting-started/knowledge/#dewey-doctor)).
+Both values depend on how the [embedding model](/docs/team/dewey/#embedding-model) spreads similarities, so **recalibrate them whenever `embedding.model` changes**. A threshold below the model's typical best match means every learning lands on an existing article and no new themes open. `group_learners` records the values it used, and where each came from, in its result's `grouping` field, and `dewey doctor` reports them with their sources in the Embedding Layer section (see [`dewey doctor`](/docs/getting-started/knowledge/#dewey-doctor)).
 
 ## Troubleshooting
 

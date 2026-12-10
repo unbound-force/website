@@ -87,7 +87,7 @@ Dewey does not just store knowledge — it actively curates it. Three commands m
 
 This lifecycle means Dewey's knowledge base improves over time. Each session adds raw learnings; compilation distills them into coherent articles; linting catches quality issues before they propagate; and promotion marks reviewed content so agents can filter for it.
 
-The unattended distill extends this lifecycle — it groups uncited learnings into themes for compiled articles. Its grouping thresholds are configurable per embedding model: `similarity_threshold` and `tie_margin` in a `distill:` section of `config.yaml`. See [Distill Grouping Calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration).
+Two commands run this lifecycle as a pipeline. `/dewey-distill` walks through lint, compile, curate, verify, and promote interactively, stopping for a human to choose the scope and the pages to promote. `/dewey-distill-auto` runs unattended from any scheduler: it groups uncited learnings into themes and opens a rolling review PR per theme, which a human merges. See [Distilling Knowledge with Dewey](/docs/getting-started/knowledge-distill/).
 
 ## Workflow Impact
 
