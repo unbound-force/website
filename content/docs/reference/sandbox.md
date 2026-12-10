@@ -227,7 +227,7 @@ Ports specified with `--demo-ports` during `create` are forwarded from the conta
 
 ## CDE Backend
 
-DevPod with Podman is the primary and recommended CDE backend. Auto-detection picks DevPod when `devpod` is installed and the project has a `.devcontainer/devcontainer.json`, which `uf sandbox init` writes.
+DevPod with Podman is the primary and recommended CDE (cloud development environment) backend. Auto-detection picks DevPod when `devpod` is installed and the project has a `.devcontainer/devcontainer.json`, which `uf sandbox init` writes.
 
 ### Backend Selection
 

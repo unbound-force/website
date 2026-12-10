@@ -1,7 +1,7 @@
 ---
 title: "Your AI Agent's First Read — Why AGENTS.md Quality Determines Code Quality"
 description: "AGENTS.md is the first file every AI coding agent reads. A weak or missing AGENTS.md means wrong assumptions about conventions, build commands, and project structure — leading to code that compiles but doesn't fit."
-lead: "Garbage in, garbage out. Your AGENTS.md is the prompt that shapes all agent output. /agent-brief tells you exactly where your project context is weak."
+lead: "Garbage in, garbage out. Your AGENTS.md is the prompt that shapes all agent output. /uf.agent-brief tells you exactly where your project context is weak."
 slug: "agents-md-quality"
 date: 2026-08-23T00:00:00+00:00
 draft: false
@@ -47,7 +47,7 @@ Each missing section is a gap the agent fills with assumptions. Some assumptions
 
 The problem with `AGENTS.md` quality is that it is invisible until something goes wrong. You do not know your build commands section is missing until an agent runs `make build` on a project that uses `npm run build`. You do not know your testing conventions are vague until an agent writes table-driven tests in a project that uses behavior-driven specs.
 
-`/agent-brief` makes this visible. It audits your `AGENTS.md` against 12 structural checks — section headers, code blocks, line count, bridge file references — and scores the result on a 5-tier rubric:
+`/uf.agent-brief` makes this visible. It audits your `AGENTS.md` against 12 structural checks — section headers, code blocks, line count, bridge file references — and scores the result on a 5-tier rubric:
 
 | Tier | Score | Meaning |
 |------|-------|---------|
@@ -57,21 +57,21 @@ The problem with `AGENTS.md` quality is that it is invisible until something goe
 | **Weak** | 25–49 | Significant gaps, expect frequent context failures |
 | **Missing** | 0–24 | Agents are guessing on nearly everything |
 
-Before `/agent-brief`, the check was binary: does `AGENTS.md` exist or not? That distinction is almost useless. A 10-line `AGENTS.md` that says "this is a Go project, run `go test`" exists, but it leaves the agent blind to your package structure, naming conventions, CI requirements, and architectural boundaries. The granular scoring replaces a yes/no gate with actionable diagnostics.
+Before `/uf.agent-brief`, the check was binary: does `AGENTS.md` exist or not? That distinction is almost useless. A 10-line `AGENTS.md` that says "this is a Go project, run `go test`" exists, but it leaves the agent blind to your package structure, naming conventions, CI requirements, and architectural boundaries. The granular scoring replaces a yes/no gate with actionable diagnostics.
 
 Each check that fails comes with a specific recommendation. Not "improve your AGENTS.md" but "add a Project Structure section with a directory tree" or "include fenced code blocks for build commands so agents can execute them directly."
 
 ## Context-Sensitive, Not One-Size-Fits-All
 
-Not every project uses the same tools. A solo developer's weekend project does not need a constitution section. A team running the full Speckit pipeline does. `/agent-brief` adapts its checks to what your project actually uses.
+Not every project uses the same tools. A solo developer's weekend project does not need a constitution section. A team running the full Speckit pipeline does. `/uf.agent-brief` adapts its checks to what your project actually uses.
 
-When `/agent-brief` detects a `.specify/memory/constitution.md` file, it checks whether your `AGENTS.md` references the constitution and explains its authority. When it detects a `specs/` directory, it checks for spec workflow documentation. When neither exists, those checks are skipped entirely — no false negatives for tools you have not adopted.
+When `/uf.agent-brief` detects a `.specify/memory/constitution.md` file, it checks whether your `AGENTS.md` references the constitution and explains its authority. When it detects a `specs/` directory, it checks for spec workflow documentation. When neither exists, those checks are skipped entirely — no false negatives for tools you have not adopted.
 
 This context sensitivity matters because prescriptive checklists create noise. If every project gets flagged for missing constitution documentation, teams without constitutions learn to ignore the audit. By scoping checks to detected project signals — `go.mod`, `Makefile`, `.github/workflows/`, `package.json` — the audit stays relevant regardless of project size or tooling choices.
 
 ## The 12 Structural Checks
 
-`/agent-brief` evaluates your `AGENTS.md` across 12 dimensions that map to the questions agents ask most frequently:
+`/uf.agent-brief` evaluates your `AGENTS.md` across 12 dimensions that map to the questions agents ask most frequently:
 
 ```text
 1.  Project Overview          — What does this project do?
@@ -100,8 +100,8 @@ The pattern extends beyond `AGENTS.md` itself. Any file that shapes agent behavi
 
 ## Get Started
 
-Run `/agent-brief` in your project to see where your context stands. The audit takes seconds and produces a scored report with specific recommendations for each gap it finds.
+Run `/uf.agent-brief` in your project to see where your context stands. The audit takes seconds and produces a scored report with specific recommendations for each gap it finds.
 
-If you do not have an `AGENTS.md` yet, `/agent-brief` generates one from your project's existing signals — `go.mod`, `package.json`, `Makefile`, CI workflows, and README. The generated file is a starting point, not a finished product. Review it, refine the conventions to match your team's actual practices, and commit it alongside your code.
+If you do not have an `AGENTS.md` yet, `/uf.agent-brief` generates one from your project's existing signals — `go.mod`, `package.json`, `Makefile`, CI workflows, and README. The generated file is a starting point, not a finished product. Review it, refine the conventions to match your team's actual practices, and commit it alongside your code.
 
 Your agents are reading `AGENTS.md` whether you wrote a good one or not. Make sure what they read is worth following.
