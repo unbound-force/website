@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+"""Check the website's reference docs against a uf release.
+
+Compares what a built `uf` binary and the uf repository (checked out at the
+same release tag) actually ship against what the site documents:
+
+  commands       every `uf` command and subcommand has a section or table row
+                 in the CLI reference, and every documented one still exists
+  flags          every flag in the CLI reference, and in the per-command pages
+                 (sandbox, gateway), exists on that command; flags the command
+                 has but its flag table leaves out are warnings
+  config         the sections `uf config init` writes match the
+                 Configuration Sections table
+  slash          every slash command named in the docs is one that `uf init`
+                 or the uf repository's own .opencode/commands provides
+  changelog      the release's version has a changelog entry, and any "This
+                 page reflects `uf` vX" banner names that release
+
+No LLM, no network. Exit status is 1 when any check reports an error.
+
+Usage:
+  python3 -I scripts/check-reference.py --uf PATH/TO/uf --uf-repo PATH/TO/uf-checkout [--site .]
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+CLI_DOC = "content/docs/reference/cli.md"
+CONFIG_DOC = "content/docs/reference/config.md"
+CHANGELOG_DOC = "content/docs/changelog/_index.md"
+
+# Pages that document one command in depth, by `### <cmd> <sub>` heading.
+COMMAND_PAGES = {
+    "content/docs/reference/sandbox.md": "sandbox",
+    "content/docs/reference/gateway.md": "gateway",
+}
+# Cobra's own commands, and `version` (the Overview covers `--version`); not
+# held to having a section.
+SKIP_COMMANDS = {"help", "completion"}
+UNSECTIONED_OK = {"version"}
+# Config sections the latest release still writes but uf has already
+# removed on main, so the site leaves them out. Each entry says why; the
+# check warns once a release no longer writes it, so the entry can go.
+CONFIG_RETIRED = {
+    "workflow": "removed by unbound-force/unbound-force#1426, not yet released",
+}
+# Docs folders where command names are historical or forward-looking, not
+# claims about the current release.
+SLASH_SKIP_DIRS = ("content/docs/changelog/", "content/docs/roadmap/")
+
+
+@dataclass
+class Finding:
+    check: str
+    level: str  # "error" or "warn"
+    where: str
+    message: str
+
+
+@dataclass
+class Command:
+    path: tuple[str, ...]
+    flags: set[str] = field(default_factory=set)
+    children: list["Command"] = field(default_factory=list)
+
+
+# ---------------------------------------------------------------- uf release
+
+
+def run(argv: list[str], cwd: str | None = None) -> str:
+    env = {"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp"), "NO_COLOR": "1"}
+    out = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True, timeout=60)
+    return out.stdout + out.stderr
+
+
+def help_section(text: str, title: str) -> list[str]:
+    lines, inside = [], False
+    for line in text.splitlines():
+        if line.strip() == title:
+            inside = True
+            continue
+        if inside:
+            if not line.strip():
+                break
+            lines.append(line)
+    return lines
+
+
+def load_command(uf: str, path: tuple[str, ...]) -> Command:
+    text = run([uf, *path, "--help"])
+    cmd = Command(path)
+    for line in help_section(text, "Flags:"):
+        m = re.match(r"\s+(?:-\w, )?--([\w-]+)", line)
+        if m and m.group(1) != "help":
+            cmd.flags.add(m.group(1))
+    for line in help_section(text, "Available Commands:"):
+        name = line.split()[0]
+        if name not in SKIP_COMMANDS:
+            cmd.children.append(load_command(uf, path + (name,)))
+    return cmd
+
+
+def walk(cmd: Command):
+    yield cmd
+    for child in cmd.children:
+        yield from walk(child)
+
+
+def uf_version(uf: str) -> str | None:
+    m = re.search(r"version v?(\d+\.\d+\.\d+)", run([uf, "--version"]))
+    return m.group(1) if m else None
+
+
+def shipped_slash_commands(uf: str, uf_repo: Path) -> set[str]:
+    names = set()
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["git", "init", "-q", tmp], check=True)
+        run([uf, "init"], cwd=tmp)
+        names |= {p.stem for p in Path(tmp, ".opencode/commands").glob("*.md")}
+    names |= {p.stem for p in (uf_repo / ".opencode/commands").glob("*.md")}
+    return names
+
+
+def shipped_config_sections(uf: str) -> list[str]:
+    with tempfile.TemporaryDirectory() as tmp:
+        run([uf, "config", "init", "--dir", tmp])
+        text = Path(tmp, ".uf/config.yaml").read_text()
+    return re.findall(r"^#? ?([a-z_]+):\s*$", text, re.M)
+
+
+# ---------------------------------------------------------------- markdown
+
+
+@dataclass
+class Section:
+    level: int
+    title: str
+    start: int  # 1-based line of the heading
+    lines: list[str]
+
+
+def sections(text: str) -> list[Section]:
+    out: list[Section] = []
+    fence = False
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.startswith("```"):
+            fence = not fence
+        m = None if fence else re.match(r"(#{2,4}) (.+?)\s*$", line)
+        if m:
+            out.append(Section(len(m.group(1)), m.group(2), n, []))
+        elif out:
+            out[-1].lines.append(line)
+    return out
+
+
+def table_rows(lines: list[str]) -> list[list[str]]:
+    rows = []
+    for line in lines:
+        if line.startswith("|") and not re.match(r"\|\s*-", line):
+            rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+    return rows
+
+
+def code_names(cell: str) -> list[str]:
+    return re.findall(r"`([^`]+)`", cell)
+
+
+# ---------------------------------------------------------------- checks
+
+
+def check_cli(site: Path, root: Command) -> list[Finding]:
+    findings: list[Finding] = []
+    doc = site / CLI_DOC
+    secs = sections(doc.read_text())
+    # The CLI part ends where the slash-command reference begins.
+    cut = next((i for i, s in enumerate(secs) if s.title.startswith("OpenCode Slash")), len(secs))
+    secs = secs[:cut]
+
+    commands = {c.path: c for c in walk(root) if c.path}
+    top = {c.path[0]: c for c in root.children}
+
+    # Group every section under its top-level command (## heading).
+    groups: dict[str, list[Section]] = {}
+    current = None
+    for s in secs:
+        if s.level == 2:
+            current = s.title.strip("`")
+            groups[current] = []
+        if current is not None:
+            groups[current].append(s)
+
+    for name in groups:
+        if name in ("Overview", "See Also"):
+            continue
+        if name not in top:
+            findings.append(Finding("commands", "error", f"{CLI_DOC}:{groups[name][0].start}",
+                                    f"documents `uf {name}`, which the release does not have"))
+    for name in top:
+        if name not in groups and name not in UNSECTIONED_OK:
+            findings.append(Finding("commands", "error", CLI_DOC,
+                                    f"`uf {name}` ({' '.join(sorted(top[name].flags)) or 'no flags'}) has no section"))
+
+    for name, group in groups.items():
+        cmd = top.get(name)
+        if cmd is None:
+            continue
+        subtree = list(walk(cmd))
+        documented_subs: set[str] = set()
+        for s in group:
+            title = s.title.strip("`")
+            if title.startswith(name + " "):
+                documented_subs.add(title[len(name) + 1:])
+            for row in table_rows(s.lines):
+                if row and row[0].lower().strip("*") in ("subcommand", "command"):
+                    continue
+                first = code_names(row[0]) if row else []
+                if first and not first[0].startswith("-") and s.title in ("Subcommands", "Commands"):
+                    documented_subs.add(first[0].split()[0])
+        for child in cmd.children:
+            sub = child.path[-1]
+            if sub not in documented_subs:
+                findings.append(Finding("commands", "error", f"{CLI_DOC}:{group[0].start}",
+                                        f"`uf {name} {sub}` is not listed in the `{name}` section"))
+        for sub in sorted(documented_subs):
+            if (name, sub) not in commands:
+                findings.append(Finding("commands", "error", f"{CLI_DOC}:{group[0].start}",
+                                        f"lists `uf {name} {sub}`, which the release does not have"))
+
+        # A leaf command with flags but no flag table anywhere in its section.
+        if not cmd.children and cmd.flags and not any(
+            re.search(r"`-", row[0]) for s in group for row in table_rows(s.lines) if row
+        ):
+            findings.append(Finding("flags", "warn", f"{CLI_DOC}:{group[0].start}",
+                                    f"`uf {name}` has flags ({', '.join('--' + f for f in sorted(cmd.flags))}) but its section has no flag table"))
+
+        # Flags: a flag table belongs to the command its section names; under
+        # the top-level heading or a non-command subsection it covers the
+        # whole subtree.
+        for s in group:
+            title = s.title.strip("`")
+            owner = cmd
+            if title.startswith(name + " ") and (name, title[len(name) + 1:]) in commands:
+                owner = commands[(name, title[len(name) + 1:])]
+            scope = [owner] if owner is not cmd else subtree
+            known = set().union(*(c.flags for c in scope))
+            table_flags = []
+            for n, line in enumerate(s.lines, s.start + 1):
+                row = table_rows([line])
+                if not row:
+                    continue
+                for token in code_names(row[0][0]):
+                    for flag in re.findall(r"--([\w-]+)", token):
+                        table_flags.append(flag)
+                        if flag != "help" and flag not in known:
+                            findings.append(Finding("flags", "error", f"{CLI_DOC}:{n}",
+                                                    f"documents `--{flag}` for `uf {' '.join(owner.path)}`, which does not have it"))
+            # Missing flags only where this section owns a flag table for
+            # exactly one command, so subtree summaries are not held to it.
+            if table_flags and len(scope) == 1:
+                for flag in sorted(owner.flags - set(table_flags) - {"version"}):
+                    findings.append(Finding("flags", "warn", f"{CLI_DOC}:{s.start}",
+                                            f"`uf {' '.join(owner.path)} --{flag}` is not in the flag table"))
+    return findings
+
+
+def check_command_pages(site: Path, root: Command) -> list[Finding]:
+    """Check the flag tables on a command's own reference page.
+
+    Each `### <cmd> <sub>` heading owns the flag table under it, and
+    `### <cmd> (...)` owns the bare command's table.
+    """
+    findings: list[Finding] = []
+    commands = {c.path: c for c in walk(root) if c.path}
+    for rel, name in COMMAND_PAGES.items():
+        cmd = commands.get((name,))
+        if cmd is None:
+            findings.append(Finding("flags", "error", rel, f"is the page for `uf {name}`, which the release does not have"))
+            continue
+        headed: set[str] = set()
+        for s in sections((site / rel).read_text()):
+            m = re.match(rf"`?{re.escape(name)}(?: ([a-z][\w-]*)| \(.*\))?`?$", s.title)
+            if not m or s.level < 3:
+                continue
+            owner = cmd
+            if m.group(1):
+                headed.add(m.group(1))
+                owner = commands.get((name, m.group(1)))
+                if owner is None:
+                    findings.append(Finding("commands", "error", f"{rel}:{s.start}",
+                                            f"documents `uf {name} {m.group(1)}`, which the release does not have"))
+                    continue
+            table_flags = []
+            for n, line in enumerate(s.lines, s.start + 1):
+                row = table_rows([line])
+                if not row:
+                    continue
+                for flag in re.findall(r"--([\w-]+)", " ".join(code_names(row[0][0]))):
+                    table_flags.append(flag)
+                    if flag != "help" and flag not in owner.flags:
+                        findings.append(Finding("flags", "error", f"{rel}:{n}",
+                                                f"documents `--{flag}` for `uf {' '.join(owner.path)}`, which does not have it"))
+            if table_flags:
+                for flag in sorted(owner.flags - set(table_flags)):
+                    findings.append(Finding("flags", "warn", f"{rel}:{s.start}",
+                                            f"`uf {' '.join(owner.path)} --{flag}` is not in the flag table"))
+        for child in cmd.children:
+            if child.path[-1] not in headed:
+                findings.append(Finding("commands", "warn", rel,
+                                        f"has no `### {name} {child.path[-1]}` section"))
+    return findings
+
+
+def check_config(site: Path, shipped: list[str]) -> list[Finding]:
+    findings = []
+    text = (site / CONFIG_DOC).read_text()
+    documented = {}
+    for n, line in enumerate(text.splitlines(), 1):
+        m = re.match(r"\|\s*\*\*([a-z_]+)\*\*\s*\|", line)
+        if m:
+            documented[m.group(1)] = n
+    for name, why in CONFIG_RETIRED.items():
+        if name not in shipped:
+            findings.append(Finding("config", "warn", "scripts/check-reference.py",
+                                    f"CONFIG_RETIRED lists `{name}` ({why}), but the release no longer writes it; drop the entry"))
+    for name in shipped:
+        if name not in documented and name not in CONFIG_RETIRED:
+            findings.append(Finding("config", "error", CONFIG_DOC,
+                                    f"`uf config init` writes a `{name}` section that the sections table leaves out"))
+    for name, n in documented.items():
+        if name not in shipped:
+            findings.append(Finding("config", "error", f"{CONFIG_DOC}:{n}",
+                                    f"documents a `{name}` section that `uf config init` does not write"))
+    return findings
+
+
+# A slash command starts a line, a code span, or a word, and is not part
+# of a path (`/docs/foo`) or a URL.
+SLASH_RE = re.compile(r"(?:^|(?<=[\s`(]))/([a-z][a-z0-9._:-]*[a-z0-9])(?=[`\s\]\[<()\",;]|[.:](?:\s|$)|$)")
+
+
+def check_slash(site: Path, shipped: set[str]) -> list[Finding]:
+    findings = []
+    files = sorted(site.glob("content/docs/**/*.md")) + sorted(site.glob("layouts/**/*.html"))
+    for f in files:
+        rel = f.relative_to(site).as_posix()
+        if rel.startswith(SLASH_SKIP_DIRS):
+            continue
+        for n, line in enumerate(f.read_text().splitlines(), 1):
+            for m in SLASH_RE.finditer(line):
+                name = m.group(1)
+                if "/" in name or name in shipped or name.replace(":", "-") in shipped:
+                    continue
+                hint = f"; did you mean `/uf.{name}`?" if f"uf.{name}" in shipped else ""
+                findings.append(Finding("slash", "error", f"{rel}:{n}",
+                                        f"`/{name}` is not a shipped slash command{hint}"))
+    return findings
+
+
+def check_changelog(site: Path, version: str | None) -> list[Finding]:
+    if not version:
+        return [Finding("changelog", "warn", CHANGELOG_DOC, "could not read the release version from `uf --version`")]
+    findings = []
+    text = (site / CHANGELOG_DOC).read_text()
+    if not re.search(rf"^## v?{re.escape(version)}\b", text, re.M):
+        findings.append(Finding("changelog", "error", CHANGELOG_DOC, f"has no entry for v{version}"))
+    # A "This page reflects `uf` vX" banner must name the release.
+    for f in sorted(site.glob("content/docs/**/*.md")):
+        for n, line in enumerate(f.read_text().splitlines(), 1):
+            m = re.search(r"reflects `uf` v(\d+\.\d+\.\d+)", line)
+            if m and m.group(1) != version:
+                findings.append(Finding("changelog", "error", f"{f.relative_to(site).as_posix()}:{n}",
+                                        f"says it reflects uf v{m.group(1)}, not v{version}"))
+    return findings
+
+
+# ---------------------------------------------------------------- main
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--uf", required=True, help="built uf binary for the release under test")
+    ap.add_argument("--uf-repo", required=True, type=Path, help="uf checkout at the same release tag")
+    ap.add_argument("--site", default=".", type=Path, help="website checkout (default: .)")
+    args = ap.parse_args()
+
+    version = uf_version(args.uf)
+    root = load_command(args.uf, ())
+    findings = (
+        check_cli(args.site, root)
+        + check_command_pages(args.site, root)
+        + check_config(args.site, shipped_config_sections(args.uf))
+        + check_slash(args.site, shipped_slash_commands(args.uf, args.uf_repo))
+        + check_changelog(args.site, version)
+    )
+
+    print(f"Reference check against uf v{version or '?'}")
+    for check in ("commands", "flags", "config", "slash", "changelog"):
+        group = [f for f in findings if f.check == check]
+        errors = sum(f.level == "error" for f in group)
+        print(f"\n{check}: {errors} error(s), {len(group) - errors} warning(s)")
+        for f in group:
+            print(f"  {f.level.upper():5} {f.where}: {f.message}")
+    return 1 if any(f.level == "error" for f in findings) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
