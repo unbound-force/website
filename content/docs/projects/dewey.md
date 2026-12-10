@@ -14,7 +14,7 @@ AI agents make better decisions when they have better context. Dewey is an MCP s
 
 A search for "authentication timeout" finds an issue titled "login session expiry" because Dewey understands meaning, not just keywords. Agents start with a vague concept and refine their understanding through structured navigation, discovering related specifications, past decisions, and connected documentation they did not know to ask for.
 
-Dewey is a hard fork of graphthulhu, building on its knowledge graph foundation and adding persistent storage, semantic search, and pluggable content sources. Dewey now provides 50 MCP tools across 12 categories.
+Dewey is a hard fork of graphthulhu, building on its knowledge graph foundation and adding persistent storage, semantic search, and pluggable content sources. Dewey now provides 55 MCP tools across 17 categories.
 
 ## Installation
 
@@ -42,9 +42,9 @@ go install github.com/unbound-force/dewey/v3@latest
 
 ## Key Features
 
-### 50 MCP Tools Across 12 Categories
+### 55 MCP Tools Across 17 Categories
 
-Dewey exposes 50 MCP tools for navigate, search, analyze, write, decision, journal, flashcard, whiteboard, semantic search, health, knowledge management, and learning. Agents use these tools through the standard MCP protocol — no custom integrations required.
+Dewey exposes 55 MCP tools, covering navigation, search, analysis, writing, decisions, journals, flashcards, whiteboards, semantic search, indexing, learning, and the knowledge lifecycle (compile, lint, promote, curate, verify). Agents use these tools through the standard MCP protocol — no custom integrations required.
 
 ### Semantic Search
 
@@ -75,7 +75,7 @@ Dewey is an enhancement, not a requirement. Every hero in the swarm functions wi
 
 ### Curated Knowledge Stores
 
-The `dewey curate` command synthesizes indexed content into structured knowledge articles. Configure knowledge stores in `knowledge-stores.yaml` to define which topics to curate, and Dewey produces focused articles ranked at the `curated` trust tier — higher than raw indexed content but below human-validated knowledge. Background curation runs automatically during `dewey serve`, keeping curated articles current as new content arrives.
+The `dewey curate` command synthesizes indexed content into structured knowledge articles. Configure knowledge stores in `.uf/dewey/knowledge-stores.yaml` to name which indexed sources to curate, and Dewey writes the results at the `curated` trust tier. Background curation runs automatically during `dewey serve`, keeping curated articles current as new content arrives.
 
 ### Knowledge Lifecycle
 
@@ -83,9 +83,9 @@ Dewey does not just store knowledge — it actively curates it. Three commands m
 
 - **Compile** (`dewey compile`) — clusters stored learnings by topic and synthesizes them into current-state articles using an LLM. Raw learnings are an append-only event log; compiled articles are materialized views rebuilt from those learnings whenever new information arrives.
 - **Lint** (`dewey lint`) — scans the knowledge base for quality issues: stale decisions, uncompiled learnings, embedding gaps, and contradictions between sources. Some issues are mechanically fixable; others require compilation or human judgment.
-- **Promote** (`dewey promote`) — moves content between trust tiers (draft to validated to authored). Promotion requires human review, ensuring that machine-generated knowledge is vetted before it influences critical decisions.
+- **Promote** (`dewey promote`) — marks a compiled article or curated page `validated` by editing its frontmatter on the current branch. The change counts only after its pull request merges to the default branch, so a human reviews every promotion. Learnings are never promotable. See [Trust Tiers](/docs/getting-started/knowledge/#trust-tiers).
 
-This lifecycle means Dewey's knowledge base improves over time. Each session adds raw learnings; compilation distills them into coherent articles; linting catches quality issues before they propagate; and promotion ensures reviewed content ranks higher in search results.
+This lifecycle means Dewey's knowledge base improves over time. Each session adds raw learnings; compilation distills them into coherent articles; linting catches quality issues before they propagate; and promotion marks reviewed content so agents can filter for it.
 
 The unattended distill extends this lifecycle — it groups uncited learnings into themes for compiled articles. Its grouping thresholds are configurable per embedding model: `similarity_threshold` and `tie_margin` in a `distill:` section of `config.yaml`. See [Distill Grouping Calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration).
 

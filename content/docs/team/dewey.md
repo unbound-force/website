@@ -32,7 +32,7 @@ Existing agent configurations that use graphthulhu can migrate to Dewey by chang
 
 ## Query Capabilities
 
-Dewey exposes 50 MCP tools across 12 categories. For knowledge retrieval, agents primarily use 9 query tools across two search modes.
+Dewey exposes 55 MCP tools across 17 categories. For knowledge retrieval, agents primarily use 9 query tools across two search modes.
 
 ### Structured Queries
 
@@ -61,13 +61,13 @@ New in Dewey, these tools use vector embeddings for conceptual similarity:
 
 New in Dewey v3.0.0, these tools manage the knowledge lifecycle:
 
-| Tool             | What It Does                                                                                 |
-| ---------------- | -------------------------------------------------------------------------------------------- |
-| `compile`        | Cluster stored learnings by topic and synthesize them into current-state articles via LLM    |
-| `curate`         | Synthesize indexed content into compiled knowledge articles for configured knowledge stores  |
-| `lint`           | Detect quality issues: stale decisions, uncompiled learnings, embedding gaps, contradictions |
-| `promote`        | Move content between trust tiers (draft to validated to authored) after human review         |
-| `store_compiled` | Persist a compiled article synthesized by an agent, with provenance tracking and embeddings  |
+| Tool             | What It Does                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `compile`        | Cluster stored learnings by topic and synthesize them into current-state articles via LLM         |
+| `curate`         | Synthesize indexed content into compiled knowledge articles for configured knowledge stores       |
+| `lint`           | Detect quality issues: stale decisions, uncompiled learnings, embedding gaps, contradictions      |
+| `promote`        | Mark a compiled or curated page `validated` via a frontmatter edit that counts once its PR merges |
+| `store_compiled` | Persist a compiled article synthesized by an agent, with provenance tracking and embeddings       |
 
 ### Learning
 
