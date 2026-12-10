@@ -19,15 +19,15 @@ Every artifact is self-describing. A consumer hero can interpret any artifact wi
 
 Every inter-hero artifact uses a standard envelope with 7 fields:
 
-| Field            | Description                                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------------------- |
-| `hero`           | Name of the producing hero (e.g., `gaze`, `the-divisor`)                                          |
-| `version`        | Version string of the producing hero                                                              |
-| `timestamp`      | ISO 8601 timestamp of when the artifact was produced                                              |
-| `artifact_type`  | One of the 2 defined types (see [Artifact Types](#artifact-types) below)                          |
-| `schema_version` | Semantic version of the artifact's schema (e.g., `1.0.0`)                                         |
-| `context`        | Contextual references: current branch, commit SHA, and a linked issue or backlog item reference   |
-| `payload`        | The artifact-specific data object -- structure varies by type but conforms to a registered schema |
+| Field            | Description                                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hero`           | Name of the producing hero (e.g., `gaze`, `the-divisor`)                                                                                     |
+| `version`        | Version string of the producing hero                                                                                                         |
+| `timestamp`      | ISO 8601 timestamp of when the artifact was produced                                                                                         |
+| `artifact_type`  | One of the 2 defined types (see [Artifact Types](#artifact-types) below)                                                                     |
+| `schema_version` | Semantic version of the artifact's schema (e.g., `1.0.0`)                                                                                    |
+| `context`        | Contextual references: current branch, commit SHA, and a linked issue or backlog item reference (the GitHub issue or PR the work belongs to) |
+| `payload`        | The artifact-specific data object -- structure varies by type but conforms to a registered schema                                            |
 
 The envelope format ensures that every artifact is machine-parseable (Constitution [Principle III: Observable Quality](/docs/getting-started/constitution/#principle-iii-observable-quality)) and includes provenance metadata for traceability.
 
