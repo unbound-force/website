@@ -39,7 +39,7 @@ gaze report ./... --ai=opencode    # or --ai=claude
 | `gaze analyze` | Side effect inventory (dozens of types across 5 priority tiers)                |
 | `gaze quality` | Contract coverage percentage and over-specification score                      |
 | `gaze crap`    | CRAP score (complexity + coverage risk) and GazeCRAP (using contract coverage) |
-| `gaze report`  | Combined analysis formatted as a human-readable markdown report via AI         |
+| `gaze report`  | Combined report: with an AI summary, or deterministic with `--format=markdown` |
 
 Install Gaze via Homebrew:
 
@@ -119,7 +119,7 @@ Coverage ratchets prevent test quality from degrading over time. Once a coverage
 
 ### CI Integration Pattern
 
-The recommended CI pattern uses `--coverprofile` to pass a pre-generated Go coverage profile to Gaze. This eliminates the double-test-run — tests run once for coverage, and Gaze reuses the profile instead of running `go test` internally.
+The quickest start is `gaze init --ci`, which writes a starter GitHub Actions workflow for Go, Node or Python projects that calls Gaze's reusable report workflow; see [Gaze in CI](/docs/projects/gaze/#gaze-in-ci). To wire it up yourself, the recommended pattern uses `--coverprofile` to pass a pre-generated Go coverage profile to Gaze. This eliminates the double-test-run — tests run once for coverage, and Gaze reuses the profile instead of running `go test` internally.
 
 > **Migration note**: Gaze no longer passes `-short` to `go test` during internal coverage runs. Coverage now reflects the full test suite by default, which may change CRAP scores after upgrade. Add `--test-short` to restore the previous behavior. See the [Gaze migration notes](/docs/projects/gaze/#migration-notes) for details.
 

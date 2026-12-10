@@ -111,7 +111,7 @@ jobs:
           go-version: "1.23"
 
       - name: Install Gaze
-        run: go install github.com/unbound-force/gaze/cmd/gaze@latest
+        run: go install github.com/unbound-force/gaze/v2/cmd/gaze@latest
 
       - name: Run tests with coverage
         run: go test -coverprofile=coverage.out ./...
@@ -145,7 +145,7 @@ Set up baseline comparison in your own repository with the companion tutorial: [
 Install Gaze and generate your first baseline:
 
 ```bash
-go install github.com/unbound-force/gaze/cmd/gaze@latest
+go install github.com/unbound-force/gaze/v2/cmd/gaze@latest
 go test -coverprofile=coverage.out ./...
 gaze crap --format=json > .gaze/baseline.json
 git add .gaze/baseline.json
