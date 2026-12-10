@@ -59,15 +59,6 @@ The site MUST include a tutorial at `content/docs/tutorials/gaze-crap-baseline-c
 - **WHEN** a user navigates to `/docs/tutorials/gaze-crap-baseline-ci/`
 - **THEN** the page MUST render with GitHub Actions workflow examples and baseline comparison setup
 
-### Requirement: Onboard Customization Tutorial (#46)
-
-The site MUST include a tutorial at `content/docs/tutorials/onboard-customization.md` covering the `/onboard` command's three interview phases and hero experience customization.
-
-#### Scenario: Tutorial renders at correct URL
-- **GIVEN** the tutorial file exists in the tutorials directory
-- **WHEN** a user navigates to `/docs/tutorials/onboard-customization/`
-- **THEN** the page MUST render with the three interview phases and customization options
-
 ### Requirement: Build Validation
 
 After all content files are created, `npm run build` MUST succeed without errors. All new pages MUST appear in the site output.
@@ -83,4 +74,8 @@ None.
 
 ## REMOVED Requirements
 
-None.
+### Requirement: Onboard Customization Tutorial (#46)
+
+**Reason**: No unbound-force repository ships an `/onboard` command, so the tutorial taught a command users could not run. The reference check flagged it, and PR #574 deleted `content/docs/tutorials/onboard-customization.md`.
+
+**Migration**: None. The tutorials index no longer links it.

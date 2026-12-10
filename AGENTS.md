@@ -64,7 +64,9 @@ website/
 │   └── home.html                  # Custom homepage template
 ├── static/                        # Static assets (favicons, icons)
 ├── .github/workflows/
-│   └── deploy-gh-pages.yml        # CI/CD: build + deploy on push to main
+│   ├── ci.yml                     # PR build; "CI OK" is the required check
+│   ├── deploy-gh-pages.yml        # CI/CD: build + deploy on push to main
+│   └── reference-check.yml        # Docs vs. the latest uf release (not required)
 ├── package.json                   # Node dependencies and npm scripts
 ├── go.mod                         # Hugo module resolution
 └── AGENTS.md
@@ -349,6 +351,14 @@ GitHub Pages deployment via `.github/workflows/deploy-gh-pages.yml`:
 - **Trigger**: Push to `main` branch
 - **Steps**: Install Node.js + Hugo, run `hugo --minify --gc`, deploy to GitHub Pages
 - **Security**: All GitHub Actions must use SHA-pinned versions (not tags)
+
+### Reference check
+
+`.github/workflows/reference-check.yml` runs `scripts/check-reference.py`, which compares the docs against the latest uf release: CLI commands and flags, config sections, slash command names, the changelog entry, and "This page reflects `uf` vX" banners. It builds uf from source at the release tag's commit and runs on PRs that touch `content/`, `layouts/`, or the check itself, weekly, and on demand.
+
+- **Not required**: a new uf release can make the docs stale without any website change, so the check reports drift without blocking unrelated PRs.
+- **Run locally**: build uf at the latest release tag (`go build -ldflags "-X main.version=<version>" -o /tmp/uf ./cmd/unbound-force` in a uf checkout at that tag), then `python3 -I scripts/check-reference.py --uf /tmp/uf --uf-repo <uf-checkout>`.
+- **`CONFIG_RETIRED`**: lists config sections the release still writes but uf main has removed, so the docs leave them out. When the check warns that an entry is no longer written, delete the entry.
 
 ## Knowledge Retrieval
 

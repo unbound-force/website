@@ -183,7 +183,7 @@ uf config validate [flags]
 
 ## gate
 
-Run the constitution checks for one workflow phase. It is built for headless use: CI pipelines, validation loops, and pre-commit or pre-PR hooks. The model cannot skip it, because it runs outside the agent.
+Run the constitution checks for one workflow phase. It is built for headless use: CI pipelines, validation loops, and pre-commit or pre-PR hooks. It runs outside the agent session, where no prompt can bypass it.
 
 ```bash
 uf gate --phase <phase> [flags]
@@ -205,7 +205,7 @@ What each phase checks:
 | `review`    | Every task is checked off and a review marker is present     |
 | `pr`        | Code review passed and the branch is not `main`              |
 
-Checks read the change the branch names: `opsx/<name>` resolves to `openspec/changes/<name>/` and `NNN-<name>` to `specs/<name>/`. `quick/<name>` branches carry no spec artifacts, so their checks always fail. In CI, on a detached HEAD, the branch comes from `GITHUB_HEAD_REF` or `GITHUB_REF_NAME`.
+Each check locates the change by parsing the branch name: `opsx/<name>` resolves to `openspec/changes/<name>/`, and `NNN-<name>` resolves to `specs/NNN-<name>/`. `quick/<name>` branches carry no spec artifacts, so their checks always fail. In CI, on a detached HEAD, the branch comes from `GITHUB_HEAD_REF` or `GITHUB_REF_NAME`.
 
 Exit codes are `0` when every check passes, `1` when a check fails or the arguments are invalid, and `2` on an internal error. `--format json` adds provenance metadata: schema version, producer, tool version, timestamp, branch, and commit.
 
