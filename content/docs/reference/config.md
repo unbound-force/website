@@ -1,6 +1,6 @@
 ---
 title: "Configuration"
-description: "Unified configuration for the uf CLI — layered loading, 7 config sections, and common customization examples."
+description: "Unified configuration for the uf CLI — layered loading, 6 config sections, and common customization examples."
 lead: "The uf config command group manages .uf/config.yaml — a single file that controls setup, scaffolding, embedding, sandbox, gateway, and doctor behavior."
 date: 2026-05-02T00:00:00+00:00
 draft: false

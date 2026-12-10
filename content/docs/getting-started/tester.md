@@ -86,9 +86,9 @@ A function with complexity 5 and 0% coverage scores CRAP 30 (risky). The same fu
 
 **GazeCRAP** replaces line coverage with contract coverage in the formula, providing a more accurate risk assessment. High GazeCRAP means the function is complex _and_ its tests don't verify its obligations.
 
-## The Hero Workflow
+## The Feature Workflow
 
-Gaze is stage 3 (validate) in the [new feature workflow](/docs/getting-started/common-workflows/#new-feature-end-to-end). After the developer implements a feature, Gaze validates the code quality before review.
+Gaze is stage 3 (validate) in the [feature workflow](/docs/getting-started/common-workflows/#new-feature-end-to-end). After the developer implements a feature, Gaze validates the code quality before review.
 
 ### How Quality Reports Flow
 

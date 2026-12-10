@@ -28,7 +28,7 @@ _The Architectural Conscience and Code Integrity Guardian._ The Divisor operates
 
 ### Retired: Muti-Mind — Product Owner
 
-Muti-Mind, the Vision Keeper, was retired in uf v0.20.0 along with the `mutimind` CLI ([unbound-force/unbound-force#565](https://github.com/unbound-force/unbound-force/issues/565)). Requirements intake now belongs to [intake-kit](https://github.com/unbound-force/intake-kit), a CUE-validated PRD authoring and review system described on the [Vision](/docs/vision/#what-unbound-force-is) page. Backlog tracking happens in GitHub issues and in Speckit and OpenSpec.
+Muti-Mind, the Vision Keeper, was retired in uf v0.20.0 along with the `mutimind` CLI ([unbound-force/unbound-force#565](https://github.com/unbound-force/unbound-force/issues/565)). Requirements intake now belongs to [intake-kit](https://github.com/unbound-force/intake-kit), a CUE-validated PRD authoring and review system described on the [Vision](/docs/vision/#what-unbound-force-is) page. Backlog tracking happens in GitHub issues and in [Speckit](https://github.com/github/spec-kit) and [OpenSpec](/docs/getting-started/common-workflows/#bug-fix-tactical) changes.
 
 ### Retired: Mx F — Manager
 
