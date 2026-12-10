@@ -55,7 +55,7 @@ Answer in your own words. Write a sentence or a paragraph — the interview adap
 
 The second phase asks: **What technical areas fascinate you? What do you want to learn more about?**
 
-Heroes use your interests to prioritize explanations and suggest approaches that align with what you care about. If you express interest in observability, Gaze will surface metrics and tracing patterns more prominently. If you mention distributed systems, Muti-Mind will lean toward event-driven architectures when multiple approaches are viable.
+Heroes use your interests to prioritize explanations and suggest approaches that align with what you care about. If you express interest in observability, Gaze will surface metrics and tracing patterns more prominently.
 
 ```text
 Phase 2 of 3: Interests
@@ -162,8 +162,6 @@ tests.
 - **Cobalt-Crush**: Favor deep modules over shallow wrappers.
   Use Go standard library idioms. Inject dependencies for
   testability.
-- **Muti-Mind**: Propose event-driven patterns where applicable.
-  Prioritize observability hooks in architectural decisions.
 - **The Divisor**: Weight code clarity and test coverage in
   reviews. Flag complexity that contradicts the simplicity-first
   principle.
@@ -205,14 +203,6 @@ func ProcessCatalog(r io.Reader, opts ...Option) (*Result, error) {
     // ... processing logic with cfg-driven behavior
 }
 ```
-
-### Muti-Mind: Architecture Proposals
-
-**Without a profile**, Muti-Mind proposes standard layered architecture.
-
-**With your profile** (observability interest, fault tolerance inspiration), Muti-Mind proposes architectures that include tracing hooks and supervision trees:
-
-> "Given your interest in observability and Erlang-style supervision, I recommend structuring the pipeline as a supervisor that spawns worker goroutines per catalog. Each worker emits structured trace spans. If a worker panics, the supervisor logs the failure, restarts processing for that catalog, and continues. This aligns with your 'let it crash' principle while maintaining the observability you care about."
 
 ### The Divisor: Review Focus
 
@@ -314,5 +304,5 @@ Upgrade a draft to complete by running `/onboard` and finishing the remaining ph
 
 ## Further Reading
 
-- [The Team](/docs/team/) — meet the four heroes and understand their roles
+- [The Team](/docs/team/) — meet the three heroes and understand their roles
 - [Getting Started](/docs/getting-started/) — installation, setup, and common workflows

@@ -33,8 +33,6 @@ See the [Gaze project page](/docs/projects/gaze/) for detailed metrics, CLI usag
 
 **For Developers (Cobalt-Crush):** When Cobalt-Crush commits code, Gaze provides immediate feedback on test quality. The quality report identifies functions with high CRAP scores (complex + poorly tested), low contract coverage (side effects not verified), and over-specified tests (assertions on internals rather than behavior). Cobalt-Crush uses this feedback to improve tests before submitting for review.
 
-**For the Product Owner (Muti-Mind):** Muti-Mind uses Gaze's quality reports during acceptance decisions to verify that the delivered increment meets quality standards. Contract coverage and CRAP scores provide objective evidence of test quality beyond simple pass/fail results.
-
 **For the Reviewer (The Divisor):** The Divisor uses Gaze's green light as a prerequisite for review -- the CI pipeline must pass before the review council evaluates the code.
 
 ## Next Steps

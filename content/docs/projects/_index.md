@@ -16,7 +16,7 @@ Test quality analysis via side effect detection — Go-native, with multi-langua
 
 ### [Dewey](/docs/projects/dewey/)
 
-Semantic knowledge retrieval for AI agents. Dewey combines structured graph traversal with vector-based semantic search to give every hero in the swarm cross-repository context -- local files, GitHub issues, and web documentation searchable through a unified MCP interface. Dewey enables autonomous specification drafting, reducing human checkpoints from two to one.
+Semantic knowledge retrieval for AI agents. Dewey combines structured graph traversal with vector-based semantic search to give every hero in the swarm cross-repository context -- local files, GitHub issues, and web documentation searchable through a unified MCP interface. With Dewey configured, `/uf.unleash` answers clarification questions from your project's own history before it asks you.
 
 ### [Replicator](/docs/projects/replicator/)
 

@@ -1,7 +1,7 @@
 ---
 title: "Hero Artifacts"
 slug: "artifacts"
-description: "The 4 inter-hero artifact types, the standard envelope format, and how artifacts flow between the stages of a feature."
+description: "The 2 inter-hero artifact types, the standard envelope format, and how artifacts flow between the stages of a feature."
 lead: "How heroes communicate — structured artifacts with a standard envelope format that enables autonomous, auditable collaboration."
 date: 2026-03-29T00:00:00+00:00
 draft: false
@@ -21,10 +21,10 @@ Every inter-hero artifact uses a standard envelope with 7 fields:
 
 | Field            | Description                                                                                       |
 | ---------------- | ------------------------------------------------------------------------------------------------- |
-| `hero`           | Name of the producing hero (e.g., `gaze`, `the-divisor`, `muti-mind`)                             |
+| `hero`           | Name of the producing hero (e.g., `gaze`, `the-divisor`)                                          |
 | `version`        | Version string of the producing hero                                                              |
 | `timestamp`      | ISO 8601 timestamp of when the artifact was produced                                              |
-| `artifact_type`  | One of the 4 defined types (see [Artifact Types](#artifact-types) below)                          |
+| `artifact_type`  | One of the 2 defined types (see [Artifact Types](#artifact-types) below)                          |
 | `schema_version` | Semantic version of the artifact's schema (e.g., `1.0.0`)                                         |
 | `context`        | Contextual references: current branch, commit SHA, and backlog item reference                     |
 | `payload`        | The artifact-specific data object -- structure varies by type but conforms to a registered schema |
@@ -33,14 +33,12 @@ The envelope format ensures that every artifact is machine-parseable (Constituti
 
 ## Artifact Types
 
-The swarm defines 4 artifact types. Each has a designated producer hero and one or more consumer heroes:
+The swarm defines 2 artifact types. Each has a designated producer hero and one or more consumer heroes:
 
-| Type                  | Producer                               | Consumers               | Description                                                                                      |
-| --------------------- | -------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ |
-| `quality-report`      | Gaze                                   | Muti-Mind, Cobalt-Crush | Test results, contract coverage data, CRAP scores, and risk analysis from quality validation     |
-| `review-verdict`      | [The Divisor](/docs/team/the-divisor/) | Cobalt-Crush, Muti-Mind | APPROVE or REQUEST CHANGES verdict with per-persona findings from the review council             |
-| `backlog-item`        | Muti-Mind                              | Cobalt-Crush            | Feature or bug descriptions with priority scores (5-dimension composite) and acceptance criteria |
-| `acceptance-decision` | Muti-Mind                              | Cobalt-Crush            | ACCEPT, REJECT, or CONDITIONAL decision with rationale after reviewing the completed increment   |
+| Type             | Producer                               | Consumers                 | Description                                                                                  |
+| ---------------- | -------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------- |
+| `quality-report` | Gaze                                   | The Divisor, Cobalt-Crush | Test results, contract coverage data, CRAP scores, and risk analysis from quality validation |
+| `review-verdict` | [The Divisor](/docs/team/the-divisor/) | Cobalt-Crush              | APPROVE or REQUEST CHANGES verdict with per-persona findings from the review council         |
 
 Each artifact type has a registered JSON schema that defines the structure of its `payload` field. Schemas are versioned independently (the `schema_version` envelope field), allowing artifact formats to evolve without breaking consumers.
 

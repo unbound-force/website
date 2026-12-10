@@ -17,7 +17,7 @@ AI agents perform best when given concrete context — real file paths, real dec
 
 Dewey is a semantic knowledge layer that gives AI agents rich, cross-repository context. It combines a structured knowledge graph (page traversal, tag queries, wikilink navigation) with vector-based semantic search — so agents can find conceptually related content even when different terminology is used. A search for "authentication timeout" finds an issue titled "login session expiry" because Dewey understands meaning, not just keywords.
 
-Dewey runs as an MCP (Model Context Protocol) server alongside your AI coding environment. It indexes your local repository, pulls issues and PRs from GitHub, crawls toolstack documentation from the web, and makes all of it searchable through a unified interface. The result: every hero in the swarm makes better decisions because they have better context. Most significantly, Dewey enables [Muti-Mind](/docs/getting-started/product-owner/) to draft specifications autonomously -- reducing human checkpoints from two to one by giving the Product Owner agent sufficient context to define features from a short seed of intent.
+Dewey runs as an MCP (Model Context Protocol) server alongside your AI coding environment. It indexes your local repository, pulls issues and PRs from GitHub, crawls toolstack documentation from the web, and makes all of it searchable through a unified interface. The result: every hero in the swarm makes better decisions because they have better context.
 
 Dewey is a hard fork of graphthulhu, preserving all existing knowledge graph capabilities and adding persistent storage, semantic search, and pluggable content sources. If you were using graphthulhu, Dewey is a drop-in replacement — existing agent configurations work without prompt changes.
 
@@ -251,7 +251,7 @@ Dewey indexes content from four pluggable source types. Configure them in `.uf/d
 
 The foundational source — indexes Markdown files in your repository. This is enabled by default after `dewey init`.
 
-Dewey automatically respects `.gitignore` at the source root — no configuration needed. Directories like `node_modules/`, `vendor/`, and other `.gitignore`-excluded paths are skipped during indexing. Hidden directories used by tools (`.git/`, `.obsidian/`, `.uf/dewey/`) are always skipped regardless of `.gitignore`. Dewey-specific directories (`.opencode/`, `.specify/`, `.uf/muti-mind/`) are indexed normally unless excluded by `.gitignore`.
+Dewey automatically respects `.gitignore` at the source root — no configuration needed. Directories like `node_modules/`, `vendor/`, and other `.gitignore`-excluded paths are skipped during indexing. Hidden directories used by tools (`.git/`, `.obsidian/`, `.uf/dewey/`) are always skipped regardless of `.gitignore`. Dewey-specific directories (`.opencode/`, `.specify/`) are indexed normally unless excluded by `.gitignore`.
 
 You can add additional ignore patterns and control recursion depth via `sources.yaml`:
 
@@ -295,7 +295,7 @@ sources:
     refresh_interval: daily
 ```
 
-Authentication uses your existing `gh` CLI credentials — the same mechanism that `mutimind sync` uses for GitHub issue synchronization.
+Authentication uses your existing `gh` CLI credentials.
 
 ### Web Crawl
 
@@ -684,4 +684,4 @@ If `dewey doctor` shows failures, start by addressing the ✗ items — each dia
 
 - Read the [Dewey tool page](/docs/team/dewey/) for architecture details, query capabilities, and how each hero uses Dewey
 - See [Common Workflows](/docs/getting-started/common-workflows/) for how Dewey provides context during the feature workflow
-- Explore the role-specific guides to see how [developers](/docs/getting-started/developer/), [testers](/docs/getting-started/tester/), and [product owners](/docs/getting-started/product-owner/) each use Dewey
+- Explore the role-specific guides to see how [developers](/docs/getting-started/developer/) and [testers](/docs/getting-started/tester/) each use Dewey

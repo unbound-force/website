@@ -93,7 +93,7 @@ Dewey indexes content from four pluggable source types. Each source implements a
 
 ### Local Disk
 
-The foundational source, inherited from graphthulhu. Indexes all Markdown files in the repository, including hidden directories (`.opencode/`, `.specify/`, `.uf/muti-mind/`). Files are watched for changes in real time via fsnotify — when you save a file, Dewey re-indexes only the changed content using SHA-256 content hashing for change detection.
+The foundational source, inherited from graphthulhu. Indexes all Markdown files in the repository, including hidden directories (`.opencode/`, `.specify/`). Files are watched for changes in real time via fsnotify — when you save a file, Dewey re-indexes only the changed content using SHA-256 content hashing for change detection.
 
 ### GitHub API
 
@@ -147,12 +147,11 @@ Whenever the embedding model changes, recalibrate the distill grouping values to
 
 Every hero in the swarm benefits from Dewey, but in different ways. Dewey is always optional — all heroes function without it, falling back to direct file reads and CLI queries.
 
-| Hero                                              | Role             | How They Use Dewey                                                                                                                                             |
-| ------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Muti-Mind](/docs/getting-started/product-owner/) | Product Owner    | Autonomous specification drafting (retrieve context, draft spec, self-clarify, validate against history), cross-repo issue discovery, backlog pattern analysis |
-| [Cobalt-Crush](/docs/getting-started/developer/)  | Developer        | Toolstack API documentation, implementation patterns from other repos, related spec artifacts                                                                  |
-| [Gaze](/docs/getting-started/tester/)             | Tester           | Quality patterns across repos, CRAP score baselines, known failure modes for similar code                                                                      |
-| [The Divisor](/docs/team/the-divisor/)            | Reviewer Council | Convention pack context enriched with framework docs, recurring review findings across the org                                                                 |
+| Hero                                             | Role             | How They Use Dewey                                                                             |
+| ------------------------------------------------ | ---------------- | ---------------------------------------------------------------------------------------------- |
+| [Cobalt-Crush](/docs/getting-started/developer/) | Developer        | Toolstack API documentation, implementation patterns from other repos, related spec artifacts  |
+| [Gaze](/docs/getting-started/tester/)            | Tester           | Quality patterns across repos, CRAP score baselines, known failure modes for similar code      |
+| [The Divisor](/docs/team/the-divisor/)           | Reviewer Council | Convention pack context enriched with framework docs, recurring review findings across the org |
 
 ## Next Steps
 

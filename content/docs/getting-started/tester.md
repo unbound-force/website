@@ -94,7 +94,6 @@ Gaze is stage 3 (validate) in the [new feature workflow](/docs/getting-started/c
 
 1. **Gaze produces** a quality report with contract coverage, CRAP scores, and over-specification findings
 2. **The Divisor consumes** the report during code review -- the Testing persona uses it as evidence for coverage assessment
-3. **Muti-Mind consumes** the report during acceptance -- the PO compares quality metrics against the backlog item's acceptance criteria
 
 ## Running the Review Council
 
