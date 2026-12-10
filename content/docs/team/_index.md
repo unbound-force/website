@@ -1,7 +1,7 @@
 ---
 title: "The Team"
-description: "Meet the Unbound Force heroes — four AI agent personas that form a superhero-themed software engineering swarm."
-lead: "Meet the four hero personas and the infrastructure that powers the swarm."
+description: "Meet the Unbound Force heroes — three AI agent personas that form a superhero-themed software engineering swarm."
+lead: "Meet the three hero personas and the infrastructure that powers the swarm."
 date: 2026-02-23T00:00:00+00:00
 draft: false
 weight: 10
@@ -14,13 +14,9 @@ toc: true
 
 Unbound Force is a superhero-themed AI agent swarm where each persona represents the pinnacle archetype of their role. These are not just instruction files — they can include LSP servers, MCP servers, tooling, tasks, commands, plugins, and other technologies that enable each hero to do their job.
 
-### [Muti-Mind](/docs/team/muti-mind/) — Product Owner
-
-_The Vision Keeper and Prioritization Engine._ Muti-Mind is the voice of the product and the final arbiter of value. They own the backlog, define goals, and serve as the authorized delegate of user needs — ensuring the swarm is always focused on the highest-leverage work.
-
 ### [Cobalt-Crush](/docs/team/cobalt-crush/) — Developer
 
-_The Engineering Core and Adaptive Implementation Engine._ Cobalt-Crush translates requirements into robust, scalable software. They operate within a tight feedback loop with Gaze and Muti-Mind, turning abstract requirements into concrete, high-quality code with minimal overhead.
+_The Engineering Core and Adaptive Implementation Engine._ Cobalt-Crush translates requirements into robust, scalable software. They operate within a tight feedback loop with Gaze and The Divisor, turning abstract requirements into concrete, high-quality code with minimal overhead.
 
 ### [Gaze](/docs/team/gaze-tester/) — Tester
 
@@ -30,13 +26,17 @@ _The Quality Sentinel and Predictive Validation Engine._ Gaze protects the produ
 
 _The Architectural Conscience and Code Integrity Guardian._ The Divisor operates as a council of nine canonical sub-personas — six for code review (The Guard, The Architect, The Adversary, The Operator (SRE), The Tester, and The Curator) and three for content creation (The Scribe, The Herald, and The Envoy) — providing comprehensive, multi-faceted validation of every code and content submission.
 
+### Retired: Muti-Mind — Product Owner
+
+Muti-Mind, the Vision Keeper, was retired in uf v0.20.0 along with the `mutimind` CLI ([unbound-force/unbound-force#565](https://github.com/unbound-force/unbound-force/issues/565)). Requirements intake now belongs to [intake-kit](https://github.com/unbound-force/intake-kit), a CUE-validated PRD authoring and review system described on the [Vision](/docs/vision/#what-unbound-force-is) page. Backlog tracking happens in GitHub issues and in Speckit and OpenSpec.
+
 ### Retired: Mx F — Manager
 
 Mx F, the Flow Facilitator, was retired in uf v0.20.0 along with the `mxf` CLI ([unbound-force/unbound-force#566](https://github.com/unbound-force/unbound-force/issues/566)). Its metrics work belongs to the infrastructure layer that [FullSend](/docs/roadmap/#fullsend-byoa-integration) provides, and its coaching and pipeline integration were never built.
 
 ## Infrastructure
 
-Beyond the four hero personas, the swarm relies on infrastructure tools that provide shared capabilities to all heroes.
+Beyond the three hero personas, the swarm relies on infrastructure tools that provide shared capabilities to all heroes.
 
 ### [Dewey](/docs/team/dewey/) — Semantic Knowledge Layer
 

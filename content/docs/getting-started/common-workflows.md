@@ -721,4 +721,3 @@ After the `uf.*` namespace migration, running `uf init` on an existing project s
 
 - [Developer Guide](/docs/getting-started/developer/) -- Daily workflow, Speckit, Replicator, and Cobalt-Crush
 - [Tester Guide](/docs/getting-started/tester/) -- Gaze quality analysis and CI integration
-- [Product Owner Guide](/docs/getting-started/product-owner/) -- Muti-Mind and backlog management

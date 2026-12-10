@@ -10,7 +10,7 @@ toc: true
 
 ## The AI Agent Swarm for Software Engineering
 
-Unbound Force is a set of purpose-built agent personas designed to work as a coordinated software engineering team. Themed as a superhero squad, each persona fills a distinct role — Product Owner, Developer, Tester, and PR Reviewer — and operates inside your development environment as an AI-powered collaborator.
+Unbound Force is a set of purpose-built agent personas designed to work as a coordinated software engineering team. Themed as a superhero squad, each persona fills a distinct role — Developer, Tester, and PR Reviewer — and operates inside your development environment as an AI-powered collaborator.
 
 But these are not just instruction files. Each hero can include LSP servers, MCP servers, tooling, tasks, commands, plugins, and other technologies that enable them to do their job. They are designed to be the pinnacle archetype of their role.
 
@@ -29,14 +29,13 @@ Each tool is independently useful, but they compose into the full Unbound Force 
 
 ## The Heroes
 
-The swarm consists of four personas, each representing the pinnacle archetype of their role:
+The swarm consists of three personas, each representing the pinnacle archetype of their role:
 
-- **[Muti-Mind](/docs/team/muti-mind/)** — Product Owner. The Vision Keeper and Prioritization Engine.
 - **[Cobalt-Crush](/docs/team/cobalt-crush/)** — Developer. The Engineering Core and Adaptive Implementation Engine.
 - **[Gaze](/docs/team/gaze-tester/)** — Tester. The Quality Sentinel and Predictive Validation Engine.
 - **[The Divisor](/docs/team/the-divisor/)** — PR Reviewer Council. The Architectural Conscience and Code Integrity Guardian.
 
-Together, they cover the full software development lifecycle -- from requirements and planning through implementation, testing, review, and acceptance. [`/uf.unleash`](/docs/getting-started/common-workflows/#autonomous-pipeline-unleash) runs planning, implementation, validation, and review in one command and exits when it needs a human decision. With [Dewey](/docs/getting-started/knowledge/) configured, it answers most clarification questions from Dewey instead of asking you.
+Together, they cover implementation, testing, and review. [`/uf.unleash`](/docs/getting-started/common-workflows/#autonomous-pipeline-unleash) runs planning, implementation, validation, and review in one command and exits when it needs a human decision. When [Dewey](/docs/getting-started/knowledge/) is configured, `/uf.unleash` searches it for answers to clarification questions about the specification and asks you only the ones Dewey cannot answer.
 
 ## Get Started
 
@@ -44,7 +43,6 @@ Ready to dive in? Start with the [Quick Start](/docs/getting-started/quick-start
 
 - **[Developer / Engineer](/docs/getting-started/developer/)** -- Daily workflow, Speckit pipeline, Replicator coordination, convention packs
 - **[Tester](/docs/getting-started/tester/)** -- Gaze quality analysis, CRAP scores, coverage ratchets, CI integration
-- **[Product Owner](/docs/getting-started/product-owner/)** -- Muti-Mind backlog management, priority scoring, acceptance decisions
 - **[Common Workflows](/docs/getting-started/common-workflows/)** -- The `/uf.unleash` autonomous pipeline, `/uf.finale` shipping workflow, manual feature flows, bug fixes, and code reviews
 - **[Hero Artifacts](/docs/getting-started/artifacts/)** -- Inter-hero communication: envelope format, artifact types, and lifecycle data flow
 - **[Knowledge Retrieval with Dewey](/docs/getting-started/knowledge/)** -- Install and configure Dewey for semantic search across your repositories

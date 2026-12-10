@@ -83,5 +83,4 @@ Each tool is independently useful, but they compose into the full Unbound Force 
 - **[Constitution](/docs/getting-started/constitution/)** -- The core principles that govern all heroes. The constitution must exist before running `/speckit.specify`
 - **[Developer Guide](/docs/getting-started/developer/)** -- Daily workflow, Speckit pipeline, Replicator coordination, convention packs
 - **[Tester Guide](/docs/getting-started/tester/)** -- Gaze quality analysis, CRAP scores, coverage ratchets, CI integration
-- **[Product Owner Guide](/docs/getting-started/product-owner/)** -- Muti-Mind backlog management, priority scoring, acceptance decisions
 - **[Common Workflows](/docs/getting-started/common-workflows/)** -- End-to-end flows for features, bug fixes, code reviews, and setup
