@@ -159,7 +159,7 @@ synthesis:
   max_tokens: 16000 # optional, default 16000
 ```
 
-`endpoint` is the API base URL; Dewey calls `/embeddings`, `/chat/completions`, and `/models` under it. The `model` is sent exactly as written. There is no Ollama fallback: `OLLAMA_HOST` and the localhost default don't apply, so a missing endpoint is a configuration error. Embedding takes `DEWEY_EMBEDDING_ENDPOINT` over `config.yaml`; synthesis takes `config.yaml` over `DEWEY_SYNTHESIS_ENDPOINT`.
+`endpoint` is the API base URL; Dewey calls `{endpoint}/embeddings`, `{endpoint}/chat/completions`, and `{endpoint}/models`. The `model` is sent exactly as written. There is no Ollama fallback: `OLLAMA_HOST` and the localhost default don't apply, so a missing endpoint is a configuration error. Embedding takes `DEWEY_EMBEDDING_ENDPOINT` over `config.yaml`; synthesis takes `config.yaml` over `DEWEY_SYNTHESIS_ENDPOINT`.
 
 Credentials come from environment variables, with one exception for synthesis:
 
