@@ -37,6 +37,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install Dart Sass
+        run: npm install --global sass-embedded@1.100.0
+
       - name: Build
         run: hugo --minify --gc --baseURL "https://unboundforce.dev/"
 
