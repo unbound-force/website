@@ -105,7 +105,7 @@ Or via Go:
 go install github.com/unbound-force/gaze/v2/cmd/gaze@latest
 ```
 
-Gaze v2 is the `/v2` module path and needs Go 1.25 or later. The path without `/v2` installs the old v1 line. `@latest` never selects a prerelease; install one by its tag.
+Gaze v2 ships as the Go module `github.com/unbound-force/gaze/v2` and needs Go 1.25 or later; the module path without the v2 suffix installs the old v1 line. `@latest` never selects a prerelease; install one by its tag.
 
 Then scaffold the OpenCode integration in your project:
 
@@ -127,7 +127,7 @@ Notable scaffolded files:
 - **`divisor-gaze-testing.md`** — The test-quality persona for [The Divisor's](/docs/team/the-divisor/) review council. It evaluates test architecture, coverage strategy, assertion depth, and test isolation, and grounds its findings in Gaze's CRAP scores and contract coverage when they are available.
 - **`speckit.testreview.md`** — A read-only spec testability analysis command (`/speckit.testreview`). Evaluates whether a spec's requirements are testable before implementation begins — checking that acceptance criteria are specific enough to write tests from.
 
-**Gaze owns all nine files.** Running `gaze init` again rewrites any file whose content has changed and reports it as `updated:`, so you never need `--force` to pick up a new version, and local edits to these files are overwritten. To keep a customized `/gaze` command, save it as `.opencode/commands/gaze-local.md`: OpenCode runs it as `/gaze-local`, and Gaze never writes that path, even with `--force`.
+**Gaze owns all nine files.** Running `gaze init` again rewrites any file whose content has changed and reports it as `updated:`, so you never need `--force` to pick up a new version, and local edits to these files are overwritten. To keep a customized `/gaze` command, save it as `.opencode/commands/gaze-local.md`: OpenCode runs it as a command of the same name, and Gaze never writes that path, even with `--force`.
 
 **Review council registration.** In a project that already has a `.uf/` directory, `gaze init` also registers `divisor-gaze-testing` in `.uf/reviewer-capabilities.yaml` and swaps it in for the generic `divisor-testing` advisor in the `code`, `spec`, `triage`, and `feedback` lists of `.uf/review-matrix.yaml`. The merge keeps comments and is safe to repeat. Without `.uf/`, Gaze prints a notice and creates no `.uf` files. It also removes a legacy `.opencode/agents/reviewer-testing.md` that it scaffolded itself, and leaves a hand-edited copy alone.
 
