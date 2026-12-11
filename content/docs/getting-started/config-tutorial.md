@@ -56,7 +56,7 @@ Open the file to see the available sections:
 
 Each key shows its default. Uncomment and change only what you need.
 
-Before v0.25.0, `uf config init` also wrote a commented `workflow` block. It never did anything after v0.20.0. From v0.25.0, re-running `uf config init` removes it from an existing file and keeps a backup in `.uf/config.yaml.bak`, and `uf config validate` warns about an uncommented one.
+Before v0.25.0, `uf config init` also wrote a commented `workflow` block. It never did anything after v0.20.0. From v0.25.0, re-running `uf config init` removes it from an existing file and keeps a backup in `.uf/config.yaml.bak`, and `uf config validate` warns if an uncommented `workflow:` key is left in the file.
 
 ## Step 2: Customize for Your Platform
 

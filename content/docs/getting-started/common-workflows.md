@@ -470,6 +470,8 @@ When you run `/uf.review-pr` again after fixes are pushed, it first calls the `r
 
 Anything else, including any input the tool cannot read, gets the full council. The light check dispatches no reviewers: it verifies each earlier CRITICAL, HIGH, and unlabeled finding against the head code, reads only the new commits, and approves when everything is fixed. A new CRITICAL or HIGH problem in the new commits hands the review over to the full council before anything is posted.
 
+Either way, the re-review resolves the threads of earlier inline findings it now judges fixed, or whose rebuttal it accepts. It only resolves threads its own account opened; threads from human reviewers stay open for `/uf.address-feedback`. It ends with `Unresolved threads (all): N` for the whole PR, or `unknown`.
+
 #### `/uf.review-council` vs `/uf.review-pr`
 
 | Aspect | `/uf.review-council` | `/uf.review-pr` |
@@ -509,7 +511,7 @@ The command changes code only for CRITICAL and HIGH findings. Each item's severi
 | CRITICAL, HIGH, or no label | Accept, Modify, Reject, Ask | Accept and Modify do |
 | MEDIUM or LOW | File issue, Reply, Ask | Never in this run |
 
-**File issue** opens a GitHub issue for the finding and replies with the link. **Reply** acknowledges the finding and says why it is not changed here. After the replies are posted, the command offers to resolve the threads of Accept, Modify, File issue, and Reply items, so they do not start another feedback run. Reject and Ask threads stay open.
+**File issue** opens a GitHub issue for the finding and replies with the link. **Reply** acknowledges the finding and says why it is not changed here. After the replies are posted, the command offers to resolve the threads of Accept, Modify, File issue, and Reply items, so they do not start another feedback run. Reject and Ask threads stay open, with one exception: if the same reviewer approves the PR after your reply, the command points out the thread and asks whether to resolve it (the answer defaults to No). The run ends with `Unresolved threads (all): N` for the whole PR, or `unknown` when the thread state can't be fetched.
 
 #### Pre-flight Instead of a Second Council
 

@@ -16,7 +16,7 @@ The `uf` CLI uses a unified configuration system. All settings live in `.uf/conf
 
 ### config init
 
-Create or update `.uf/config.yaml`. Generates a fully-commented template showing all available settings with their defaults. Existing files are updated with new sections while preserving your customizations. Since v0.25.0 it also removes the retired `workflow` section, and saves the previous file as `.uf/config.yaml.bak` whenever it changes an existing file.
+Create or update `.uf/config.yaml`. Generates a fully-commented template showing all available settings with their defaults. Existing files are updated with new sections while preserving your customizations. Since v0.25.0 it also removes the retired `workflow` section. Whenever it changes an existing file, by adding or removing sections, it first saves the previous version as `.uf/config.yaml.bak`.
 
 ```bash
 uf config init              # current directory

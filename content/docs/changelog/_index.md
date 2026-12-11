@@ -16,7 +16,7 @@ Re-run `uf init` in each repo to pick up the updated review commands and plugin 
 
 ### Added
 
-- **`/uf.review-pr --body-only`** -- Posts every finding, advisories included, as a numbered entry in the review body instead of inline comments. Findings keep stable `UF-<n>` ids across review rounds, and a re-review after a body-only review still qualifies for the light check.
+- **`/uf.review-pr --body-only`** -- Posts every finding, advisories included, as a numbered entry in the review body instead of inline comments. Findings keep stable `UF-<n>` ids across review rounds, and a re-review after a body-only review still qualifies for the [light check](/docs/getting-started/common-workflows/#re-reviews-light-check-or-full-council), the cheaper re-review that skips the full council.
 - **`/uf.review-pr --result <path>`** -- Writes what the run posted, or that it posted nothing, as JSON: the verdict, review event and URL, head SHA, findings, and resolved ids.
 - **Review threads resolve themselves** -- When a `/uf.review-pr` re-review finds one of its earlier inline findings fixed, or accepts the author's rebuttal, it resolves that thread. It only resolves threads posted by the account running it; everyone else's stay open.
 - **Rebuttal backstop in `/uf.address-feedback`** -- When a reviewer approves the PR after you rebutted one of their threads, the command shows the thread and asks whether to resolve it. It never resolves one without your yes.

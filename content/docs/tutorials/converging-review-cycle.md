@@ -81,7 +81,8 @@ After you confirm the execution plan, the command:
 3. Pushes.
 4. Files the GitHub issue for the MEDIUM finding and queues a reply linking it.
 5. Posts the replies, after showing them to you.
-6. Offers to resolve the threads of Accept, Modify, File issue, and Reply items. Reject and Ask threads stay open, because they still need an answer.
+6. Offers to resolve the threads of Accept, Modify, File issue, and Reply items. Reject and Ask threads stay open, because they still need an answer. If the same reviewer later approves the PR after your reply, a later run points out the thread and asks whether to resolve it.
+7. Reports `Unresolved threads (all): N` for the whole PR.
 
 It does not run `/uf.review-council`. The re-review in the next step is the cycle's one council, so the fixes are not reviewed twice.
 
@@ -122,7 +123,7 @@ Both HIGH findings on PR #42 are fixed, so the report replaces the dispatch tabl
 Light check since 9f3c2ab: 2 prior CRITICAL/HIGH findings resolved, 3 files and 46 lines reviewed.
 ```
 
-The command posts the verdict as usual. The cycle took one full council and one light check.
+The command posts the verdict as usual. If you left either HIGH thread open in Step 2, the re-review resolves it now, because the finding is RESOLVED and the review's own account opened the thread; a thread a human reviewer opened would stay open. It ends with the PR's `Unresolved threads (all): N` count. The cycle took one full council and one light check.
 
 ## Step 4: Learnings Leave Through Their Own PR
 
