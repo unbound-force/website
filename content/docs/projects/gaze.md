@@ -74,7 +74,7 @@ Functions are placed in a quadrant based on both scores:
 
 The **Dangerous** quadrant — complex functions whose tests do not verify their contracts — is the highest-priority target for remediation.
 
-**GazeCRAP-CC** is the same formula with cognitive complexity (a SonarSource-style, AST-based measure of how hard a function is to read) in place of cyclomatic complexity. It appears in JSON output as `gaze_crap_cc` per function, and `--max-cognitive-complexity` fails a run when any function's cognitive complexity exceeds N. External analyzers supply it through the optional `cognitive_complexity` protocol method; without it, GazeCRAP-CC is not computed.
+**GazeCRAP-CC** is the same formula with cognitive complexity (a SonarSource-style, AST-based measure of how hard a function is to read) in place of cyclomatic complexity. It appears in JSON output as `gaze_crap_cc` per function, and `--max-cognitive-complexity` fails a run when any function's cognitive complexity exceeds N. Go projects get cognitive complexity from Gaze's built-in AST analysis; external analyzers supply it through the optional `cognitive_complexity` protocol method — without that method, GazeCRAP-CC is not computed for that language.
 
 ### How Coverage Is Matched
 
