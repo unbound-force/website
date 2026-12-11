@@ -295,7 +295,7 @@ Review a pull request on GitHub with CI causality analysis. Auto-detects the ope
 /uf.review-pr [PR_NUMBER] [--body-only] [--result <path>]
 ```
 
-| Argument | Required | Description |
+| Argument or flag | Required | Description |
 |----------|----------|-------------|
 | `PR_NUMBER` | No | PR number to review (e.g., `42`). Auto-detected from current branch if omitted |
 | `--body-only` | No | Post every finding, advisories included, as a numbered entry in the review body instead of as inline comments |
@@ -347,7 +347,7 @@ Triage and address PR review feedback with a structured four-phase workflow. Fet
 
 **Severity scope**: an item's severity comes from the label the reviewer gave it. An item with no label, such as most human comments, counts as HIGH. MEDIUM and LOW items never change code in this run; their File issue and Reply threads are resolved so they do not start another feedback run. Reject and Ask threads stay open.
 
-**Rebuttals the reviewer later approved**: when you rejected or asked about a finding and the same reviewer approved the PR after your reply, `/uf.address-feedback` points this out and asks whether to resolve that thread. The answer defaults to No, and an approval from a different reviewer never counts. The run ends with the same `Unresolved threads (all): N` count as `/uf.review-pr`.
+**Rebuttals the reviewer later approved**: when you rejected or asked about a finding and the same reviewer approved the PR after your reply, `/uf.address-feedback` points this out and asks whether to resolve that thread. The answer defaults to No, and an approval from a different reviewer never counts. The run ends with the same `Unresolved threads (all): N` count as `/uf.review-pr`, or `unknown` when the thread state can't be fetched.
 
 **One council per cycle**: `/uf.address-feedback` does not run `/uf.review-council` before pushing. The re-review that follows (`/uf.review-pr`) is the cycle's council, or a light check when the push qualifies.
 
