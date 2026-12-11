@@ -8,7 +8,7 @@ weight: 10
 toc: true
 ---
 
-> This page reflects `uf` v0.24.0. Run `uf --help` for the latest.
+> This page reflects `uf` v0.25.0. Run `uf --help` for the latest.
 
 ## Overview
 
@@ -292,12 +292,14 @@ Manage the AGENTS.md lifecycle — create, audit, and improve the project briefi
 Review a pull request on GitHub with CI causality analysis. Auto-detects the open PR for the current branch, or accepts a PR number as an argument.
 
 ```text
-/uf.review-pr [PR_NUMBER]
+/uf.review-pr [PR_NUMBER] [--body-only] [--result <path>]
 ```
 
 | Argument | Required | Description |
 |----------|----------|-------------|
 | `PR_NUMBER` | No | PR number to review (e.g., `42`). Auto-detected from current branch if omitted |
+| `--body-only` | No | Post every finding, advisories included, as a numbered entry in the review body, with no inline comments |
+| `--result <path>` | No | Write what the run posted, or that it posted nothing, as JSON to `<path>`: the verdict, review event and URL, head SHA, findings, and resolved ids. Written on every exit |
 
 **What it does**:
 
@@ -313,6 +315,8 @@ Review a pull request on GitHub with CI causality analysis. Auto-detects the ope
 Unlike `/uf.review-council` (which runs locally before pushing), `/uf.review-pr` operates on an existing GitHub PR and incorporates CI results.
 
 **Re-reviews**: before planning reviewers, `/uf.review-pr` calls the `resolve_review_mode` tool. When you already reviewed an earlier commit of the PR and the push since then is small and contained (at most 200 changed lines, no added, removed, renamed, or copied files, no sensitive paths such as workflows and settings under `.github/`, `AGENTS.md`, the constitution, or convention packs, no CRITICAL finding in the earlier review, and no failing check), it runs a **light check** instead of the full council. The light check verifies that the earlier CRITICAL, HIGH, and unlabeled findings are fixed, reads only the new commits, and can approve. If it finds a new CRITICAL or HIGH problem, it hands over to the full council. Any input the tool cannot read decides the full council.
+
+**Thread resolution**: when a re-review, light check or full council, finds an earlier inline finding fixed or accepts the author's rebuttal, it resolves that thread. It only resolves threads posted by the account running the review; threads from anyone else, including human reviewers, stay open. Findings keep stable `UF-<n>` ids across rounds, including body-only reviews. The review ends with `Unresolved threads (all): N` for the whole PR.
 
 See the [Code Review Tutorial](/docs/getting-started/code-review-tutorial/) for a hands-on walkthrough of both commands in practice.
 
@@ -338,6 +342,8 @@ Triage and address PR review feedback with a structured four-phase workflow. Fet
 | 4 | **Execute** | Commit the accepted changes, run the pre-flight checks as a hard gate (up to 3 attempts), push, file issues, post replies, and resolve the addressed threads |
 
 **Severity scope**: an item's severity comes from the label the reviewer gave it. An item with no label, such as most human comments, counts as HIGH. MEDIUM and LOW items never change code in this run; their File issue and Reply threads are resolved so they do not start another feedback run. Reject and Ask threads stay open.
+
+**Rebuttal backstop**: if the reviewer of a thread you rejected or asked about later approves the PR, the command shows that thread and asks whether to resolve it. It defaults to leaving it open. The run ends with `Unresolved threads (all): N` for the whole PR.
 
 **One council per cycle**: `/uf.address-feedback` does not run `/uf.review-council` before pushing. The re-review that follows (`/uf.review-pr`) is the cycle's council, or a light check when the push qualifies.
 

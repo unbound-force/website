@@ -16,7 +16,7 @@ The `uf` CLI uses a unified configuration system. All settings live in `.uf/conf
 
 ### config init
 
-Create or update `.uf/config.yaml`. Generates a fully-commented template showing all available settings with their defaults. Existing files are updated with new sections while preserving your customizations.
+Create or update `.uf/config.yaml`. Generates a fully-commented template showing all available settings with their defaults. Existing files are updated with new sections while preserving your customizations. Since v0.25.0 it also removes the retired `workflow` section, and saves the previous file as `.uf/config.yaml.bak` whenever it changes an existing file.
 
 ```bash
 uf config init              # current directory
@@ -43,7 +43,7 @@ uf config show --format json  # machine-parseable JSON
 
 ### config validate
 
-Validate the config file against known field values. Reports invalid keys, unknown sections, and type mismatches.
+Validate the config file against known field values. Reports invalid keys, unknown sections, and type mismatches. A retired `workflow:` section is reported as a warning (a `warnings` array with `--format json`) and doesn't fail validation.
 
 ```bash
 uf config validate
