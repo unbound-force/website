@@ -50,9 +50,7 @@ UNSECTIONED_OK = {"version"}
 # Config sections the latest release still writes but uf has already
 # removed on main, so the site leaves them out. Each entry says why; the
 # check warns once a release no longer writes it, so the entry can go.
-CONFIG_RETIRED = {
-    "workflow": "removed by unbound-force/unbound-force#1426, not yet released",
-}
+CONFIG_RETIRED: dict[str, str] = {}
 # Docs folders where command names are historical or forward-looking, not
 # claims about the current release.
 SLASH_SKIP_DIRS = ("content/docs/changelog/", "content/docs/roadmap/")

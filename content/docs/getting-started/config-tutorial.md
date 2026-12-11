@@ -23,7 +23,8 @@ uf config init
 This creates `.uf/config.yaml` in your project directory. The file contains every configuration key as a YAML comment with its default value. Nothing is active until you uncomment it.
 
 ```text
-Created .uf/config.yaml (all values commented — defaults apply)
+Created .uf/config.yaml
+All values are commented out — uncomment what you want to change.
 ```
 
 Open the file to see the available sections:
@@ -51,14 +52,11 @@ Open the file to see the available sections:
 
 # doctor:
 #   skip: []                 # checks to skip
-
-# workflow:                  # legacy orchestration block — no effect; safe to delete
-#   execution_modes:
-#     define: human
-#   spec_review: false
 ```
 
-Each key shows its default. Uncomment and change only what you need. The `workflow` block is left over from older releases and does nothing, so you can delete it.
+Each key shows its default. Uncomment and change only what you need.
+
+Before v0.25.0, `uf config init` also wrote a commented `workflow` block. It never did anything after v0.20.0. From v0.25.0, re-running `uf config init` removes it from an existing file and keeps a backup in `.uf/config.yaml.bak`, and `uf config validate` warns about an uncommented one.
 
 ## Step 2: Customize for Your Platform
 
