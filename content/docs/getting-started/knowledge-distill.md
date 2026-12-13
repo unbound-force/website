@@ -43,7 +43,7 @@ Both commands and both agents are scaffolded into `.opencode/` by `dewey init` (
 7. **Review gate.** Asks which draft pages to promote and which proposed supersessions to confirm.
 8. **Apply.** Confirmed supersessions are applied with `supersede_learning` first; if any of them errors or warns, promotion is aborted. Then the chosen pages are promoted, which edits their frontmatter on your current branch. Batch promotion is all-or-nothing, and an ambiguous page name is refused.
 
-Both gate questions carry a `HUMAN_GATE:` marker, which auto-answer plugins that honour the convention leave for a person.
+Both gate questions carry a `HUMAN_GATE:` marker, which auto-answer plugins that honor the convention leave for a person.
 
 Promotion writes `tier: validated` into each page's frontmatter on the current branch. Open a pull request with those changes: the pages read as `validated` once it merges.
 
@@ -59,7 +59,7 @@ The tool globs use the MCP server key `dewey` from `opencode.json`. If you regis
 
 ## Unattended Distill: `/dewey-distill-auto`
 
-`/dewey-distill-auto` takes the learnings no compiled article cites yet, groups them into themes, and opens or updates one rolling pull request per theme. Articles stay at `tier: draft`; the vouch is a human merging the PR.
+`/dewey-distill-auto` takes the learnings no compiled article cites yet, groups them into themes, and opens or updates one rolling pull request per theme. Articles stay at `tier: draft`; by default the vouch is a human merging the PR (with [`merge: auto`](#citation-audit-and-merge-mode), tooling may merge it).
 
 ### Enable It
 
@@ -78,13 +78,15 @@ The tool globs use the MCP server key `dewey` from `opencode.json`. If you regis
    }
    ```
 
-   Profiles in a repository's own config are never honoured, so a repository can't widen the distiller's privileges.
+   Profiles in a repository's own config are never honored, so a repository can't widen the distiller's privileges.
 
 3. **Create the review label** once per repository:
 
    ```bash
    gh label create human-gate --color D93F0B --description "Requires code-owner review"
    ```
+
+   The run creates any distill label it needs (`dewey-distill`, `hold`, and `human-gate`) if it's missing, so this step is optional. Creating `human-gate` up front lets you reference it in rulesets before the first run.
 
 4. **Require code-owner review.** Make `CODEOWNERS` own `.uf/dewey/compiled/**` and have the default branch's ruleset require code-owner review. Without that, the PRs still open, but nothing enforces the human gate.
 
@@ -125,7 +127,7 @@ Learnings with critical or high [sanitization](/docs/getting-started/knowledge/#
 
 ### The Review PRs
 
-Each theme gets one rolling PR, labelled `dewey-distill`:
+Each theme gets one rolling PR, labeled `dewey-distill`:
 
 - **New theme:** a new branch and PR with the article at `tier: draft`.
 - **Existing open PR:** rebased onto the latest default branch, keeping any human commits, then regenerated and force-pushed with a lease. If a human edited a file the run would regenerate, the run leaves that file alone and labels the PR `needs-human-resolution`; so do rebase conflicts.
@@ -186,3 +188,9 @@ distill:
 distill grouping  similarity_threshold=0.5 (default), tie_margin=0.05 (default), min_theme_size=1 (default), max_new_per_theme=40 (default)
 distill merge     merge=human (default), audit_sample=4 (default)
 ```
+
+## Next Steps
+
+- Tune grouping for your embedding model with [Distill Grouping Calibration](/docs/tutorials/dewey-provider-configuration/#distill-grouping-calibration)
+- Review the lifecycle commands the distill runs in [Knowledge Lifecycle](/docs/getting-started/knowledge/#knowledge-lifecycle) and what a promotion means in [Trust Tiers](/docs/getting-started/knowledge/#trust-tiers)
+- Read [How Dewey Became a Knowledge Curator](/blog/dewey-curator/) for the story behind compilation, linting, and trust tiers

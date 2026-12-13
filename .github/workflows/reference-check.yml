@@ -3,6 +3,8 @@
 # Builds uf from source at the latest release tag and runs
 # scripts/check-reference.py, which checks CLI commands and flags, config
 # sections, slash command names, the changelog entry, and version banners.
+# It also passes the latest Dewey release, so pages with a "reflects Dewey
+# vX" banner are flagged for review when Dewey ships.
 #
 # Not a required check: a new uf release can make the docs stale without
 # any website change, and that should not block unrelated PRs. PRs run it
@@ -91,5 +93,21 @@ jobs:
             exit 1
           fi
 
+      - name: Find the latest Dewey release
+        id: dewey
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh release view --repo unbound-force/dewey --json tagName -q .tagName)
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::latest Dewey release tag is not vX.Y.Z: '$tag'"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Checking Dewey banners against $tag"
+
       - name: Check the docs
-        run: python3 -I scripts/check-reference.py --uf "$RUNNER_TEMP/uf" --uf-repo .uf-release
+        env:
+          DEWEY_TAG: ${{ steps.dewey.outputs.tag }}
+        run: python3 -I scripts/check-reference.py --uf "$RUNNER_TEMP/uf" --uf-repo .uf-release --dewey-version "$DEWEY_TAG"

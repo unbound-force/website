@@ -44,7 +44,7 @@ go install github.com/unbound-force/dewey/v3@latest
 
 ### 55 MCP Tools Across 17 Categories
 
-Dewey exposes 55 MCP tools, covering navigation, search, analysis, writing, decisions, journals, flashcards, whiteboards, semantic search, indexing, learning, and the knowledge lifecycle (compile, lint, promote, curate, verify). Agents use these tools through the standard MCP protocol — no custom integrations required.
+Dewey exposes 55 MCP tools, in 17 categories: navigation, search, analysis, writing, decisions, journals, flashcards, whiteboards, semantic search, indexing, learning, compile, lint, promote, curate, verifying promotion candidates (`verify_candidates`), and distill automation. Agents use these tools through the standard MCP protocol — no custom integrations required.
 
 ### Semantic Search
 
@@ -75,7 +75,7 @@ Dewey is an enhancement, not a requirement. Every hero in the swarm functions wi
 
 ### Curated Knowledge Stores
 
-The `dewey curate` command synthesizes indexed content into structured knowledge articles. Configure knowledge stores in `.uf/dewey/knowledge-stores.yaml` to name which indexed sources to curate, and Dewey writes the results at the `curated` trust tier. Background curation runs automatically during `dewey serve`, keeping curated articles current as new content arrives.
+The `dewey curate` command extracts structured knowledge from indexed sources into named knowledge stores. Configure knowledge stores in `.uf/dewey/knowledge-stores.yaml` to name which indexed sources to curate, and Dewey writes the results at the `curated` trust tier. Background curation runs automatically during `dewey serve`, keeping curated articles current as new content arrives.
 
 ### Knowledge Lifecycle
 
@@ -87,7 +87,7 @@ Dewey does not just store knowledge — it actively curates it. Three commands m
 
 This lifecycle means Dewey's knowledge base improves over time. Each session adds raw learnings; compilation distills them into coherent articles; linting catches quality issues before they propagate; and promotion marks reviewed content so agents can filter for it.
 
-Two commands run this lifecycle as a pipeline. `/dewey-distill` walks through lint, compile, curate, verify, and promote interactively, stopping for a human to choose the scope and the pages to promote. `/dewey-distill-auto` runs unattended from any scheduler: it groups uncited learnings into themes and opens a rolling review PR per theme, which a human merges. See [Distilling Knowledge with Dewey](/docs/getting-started/knowledge-distill/).
+Two commands run this lifecycle as a pipeline. `/dewey-distill` walks through lint, compile, curate, verify, and promote interactively, stopping for a human to choose the scope and the pages to promote. `/dewey-distill-auto` runs unattended from any scheduler: it groups uncited learnings into themes and opens a rolling review PR per theme, which a human merges by default. See [Distilling Knowledge with Dewey](/docs/getting-started/knowledge-distill/).
 
 ## Workflow Impact
 

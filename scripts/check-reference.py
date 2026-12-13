@@ -15,12 +15,16 @@ same release tag) actually ship against what the site documents:
                  or the uf repository's own .opencode/commands provides
   changelog      the release's version has a changelog entry, and any "This
                  page reflects `uf` vX" banner names that release
+  dewey          with --dewey-version, any "This page reflects Dewey vX"
+                 banner names that Dewey release, so a new Dewey release flags
+                 the version-specific pages for review
 
 No LLM, no network. Exit status is 1 when any check reports an error, and 2
 when uf itself fails (the failing command and its output are printed).
 
 Usage:
-  python3 -I scripts/check-reference.py --uf PATH/TO/uf --uf-repo PATH/TO/uf-checkout [--site .]
+  python3 -I scripts/check-reference.py --uf PATH/TO/uf --uf-repo PATH/TO/uf-checkout \
+      [--dewey-version X.Y.Z] [--site .]
 """
 
 from __future__ import annotations
@@ -394,6 +398,22 @@ def check_changelog(site: Path, version: str | None) -> list[Finding]:
     return findings
 
 
+def check_dewey(site: Path, version: str | None) -> list[Finding]:
+    # Without a Dewey version there is nothing to compare: skip, not fail,
+    # so local runs need only the uf build.
+    if not version:
+        return []
+    findings = []
+    for f in sorted(site.glob("content/docs/**/*.md")):
+        for n, line in enumerate(f.read_text().splitlines(), 1):
+            m = re.search(r"reflects Dewey v(\d+\.\d+\.\d+)", line)
+            if m and m.group(1) != version:
+                findings.append(Finding("dewey", "error", f"{f.relative_to(site).as_posix()}:{n}",
+                                        f"says it reflects Dewey v{m.group(1)}, not v{version}; "
+                                        "re-check the page's version-specific claims, then update the banner"))
+    return findings
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -401,8 +421,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--uf", required=True, help="built uf binary for the release under test")
     ap.add_argument("--uf-repo", required=True, type=Path, help="uf checkout at the same release tag")
+    ap.add_argument("--dewey-version", help="latest Dewey release, X.Y.Z (enables the dewey check)")
     ap.add_argument("--site", default=".", type=Path, help="website checkout (default: .)")
     args = ap.parse_args()
+    dewey_version = (args.dewey_version or "").removeprefix("v") or None
+    if dewey_version and not re.fullmatch(r"\d+\.\d+\.\d+", dewey_version):
+        ap.error(f"--dewey-version must be X.Y.Z, got {args.dewey_version!r}")
 
     global UF_HOME
     with tempfile.TemporaryDirectory() as home:
@@ -421,10 +445,12 @@ def main() -> int:
         + check_config(args.site, config)
         + check_slash(args.site, slash)
         + check_changelog(args.site, version)
+        + check_dewey(args.site, dewey_version)
     )
 
     print(f"Reference check against uf v{version or '?'}")
-    for check in ("commands", "flags", "config", "slash", "changelog"):
+    checks = ["commands", "flags", "config", "slash", "changelog"] + (["dewey"] if dewey_version else [])
+    for check in checks:
         group = [f for f in findings if f.check == check]
         errors = sum(f.level == "error" for f in group)
         print(f"\n{check}: {errors} error(s), {len(group) - errors} warning(s)")

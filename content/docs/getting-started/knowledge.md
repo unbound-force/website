@@ -76,15 +76,15 @@ export OLLAMA_EMBED_DIM=256
 export DEWEY_CHUNK_MAX_CHARS=12288
 ```
 
-| Variable                     | Default                 | Description                                                                                                                                                                   |
-| ---------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OLLAMA_MODEL`               | `granite-embedding:30m` | Embedding model name passed to Ollama                                                                                                                                         |
-| `OLLAMA_EMBED_DIM`           | `256`                   | Embedding vector dimension                                                                                                                                                    |
-| `DEWEY_CHUNK_MAX_CHARS`      | `12288`                 | Maximum chunk size (in characters) for embedding. Overrides the `embedding.max_chunk_chars` config value when set.                                                            |
-| `DEWEY_EMBEDDING_ENDPOINT`   | —                       | Overrides the Ollama endpoint for embedding requests. Takes highest precedence (see [Endpoint Resolution](#endpoint-resolution) below).                                       |
-| `DEWEY_SYNTHESIS_ENDPOINT`   | —                       | Overrides the Ollama endpoint for synthesis (compilation, curation) requests. Fallback chain: `DEWEY_SYNTHESIS_ENDPOINT` → `OLLAMA_HOST` → `http://localhost:11434`.           |
-| `DEWEY_AUTHOR`               | —                       | Author tag for learning identities (e.g., `alice`). Used in CI or shared environments to attribute learnings to a specific author.                                            |
-| `OLLAMA_HOST`                | —                       | Standard Ollama environment variable. Dewey reads this as a fallback when `DEWEY_EMBEDDING_ENDPOINT` is not set and no `embedding.endpoint` is configured in `config.yaml`.   |
+| Variable                   | Default                 | Description                                                                                                                                                                 |
+| -------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OLLAMA_MODEL`             | `granite-embedding:30m` | Embedding model name passed to Ollama                                                                                                                                       |
+| `OLLAMA_EMBED_DIM`         | `256`                   | Embedding vector dimension                                                                                                                                                  |
+| `DEWEY_CHUNK_MAX_CHARS`    | `12288`                 | Maximum chunk size (in characters) for embedding. Overrides the `embedding.max_chunk_chars` config value when set.                                                          |
+| `DEWEY_EMBEDDING_ENDPOINT` | —                       | Overrides the Ollama endpoint for embedding requests. Takes highest precedence (see [Endpoint Resolution](#endpoint-resolution) below).                                     |
+| `DEWEY_SYNTHESIS_ENDPOINT` | —                       | Overrides the Ollama endpoint for synthesis (compilation, curation) requests. Fallback chain: `DEWEY_SYNTHESIS_ENDPOINT` → `OLLAMA_HOST` → `http://localhost:11434`.        |
+| `DEWEY_AUTHOR`             | —                       | Author tag for learning identities (e.g., `alice`). Used in CI or shared environments to attribute learnings to a specific author.                                          |
+| `OLLAMA_HOST`              | —                       | Standard Ollama environment variable. Dewey reads this as a fallback when `DEWEY_EMBEDDING_ENDPOINT` is not set and no `embedding.endpoint` is configured in `config.yaml`. |
 
 > **Synthesis vs. embedding precedence**: Synthesis endpoint resolution uses an inverted precedence compared to embedding. For synthesis, `config.yaml` settings take highest priority over environment variables (`config.yaml` > `DEWEY_SYNTHESIS_ENDPOINT` > `OLLAMA_HOST` > default). For embedding, environment variables take highest priority (`DEWEY_EMBEDDING_ENDPOINT` > `config.yaml` > `OLLAMA_HOST` > default). This means setting `DEWEY_SYNTHESIS_ENDPOINT` has no effect if `synthesis.endpoint` is set in `config.yaml`.
 
@@ -145,6 +145,8 @@ The `region` field accepts either a specific GCP region (e.g., `us-east5`) or `g
 
 **OpenAI-compatible gateway (OpenRouter, LiteLLM, vLLM, and similar)**:
 
+Here "gateway" means any server that speaks the OpenAI API. It is unrelated to [`uf gateway`](/docs/reference/gateway/), the credential-isolating proxy for coding agents.
+
 ```yaml
 embedding:
   provider: openai-compatible
@@ -163,10 +165,10 @@ synthesis:
 
 Credentials come from environment variables, with one exception for synthesis:
 
-| Capability | Key, in order of precedence                                                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| Capability | Key, in order of precedence                                                                                                |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Embedding  | `DEWEY_EMBEDDING_API_KEY`, then `DEWEY_API_KEY`, then `OPENROUTER_API_KEY` (only when the host is exactly `openrouter.ai`) |
-| Synthesis  | `DEWEY_SYNTHESIS_API_KEY`, then `synthesis.api_key` in `config.yaml`                                                |
+| Synthesis  | `DEWEY_SYNTHESIS_API_KEY`, then `synthesis.api_key` in `config.yaml`                                                       |
 
 An embedding `api_key` in `config.yaml` is ignored, with a warning. Embedding needs no key for an unauthenticated self-hosted gateway; synthesis requires one. Because the per-vault `config.yaml` can be committed, keep keys in the environment or the global config. Configuring a gateway sends learning and source content to it, so keep Ollama or Vertex AI if content must not leave your network.
 
@@ -215,12 +217,12 @@ When `.opencode/` already exists, `dewey init` also writes Dewey's OpenCode file
 
 These files are **tool-owned**, so re-running `dewey init` keeps them current without overwriting your edits. Each file ends with a marker line, `<!-- dewey:scaffold <version> sha256:<hex> -->`, whose digest covers the content Dewey wrote. On re-init:
 
-| File state                                                                                                                 | What `dewey init` does                     | Logged              |
-| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------- |
-| Missing                                                                                                                    | Creates it                                 | `scaffolded`        |
-| Marker digest matches the file (unedited)                                                                                  | Refreshes it to the current version, if it changed | `updated`           |
-| Edited: digest mismatch, malformed marker, marker-less content that differs from the current version, or a symlinked path | Leaves it byte-for-byte                    | `skip (customized)` |
-| Created by another `dewey init` running at the same time                                                                    | Leaves it                                  | `skip (concurrent)` |
+| File state                                                                                                                | What `dewey init` does                             | Logged              |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------- |
+| Missing                                                                                                                   | Creates it                                         | `scaffolded`        |
+| Marker digest matches the file (unedited)                                                                                 | Refreshes it to the current version, if it changed | `updated`           |
+| Edited: digest mismatch, malformed marker, marker-less content that differs from the current version, or a symlinked path | Leaves it byte-for-byte                            | `skip (customized)` |
+| Created by another `dewey init` running at the same time                                                                  | Leaves it                                          | `skip (concurrent)` |
 
 Files scaffolded before markers existed look the same as user edits once they drift, so they are preserved. To bring one current, delete it and run `dewey init` again; from then on it is marker-managed. The configuration files in `.uf/dewey/`, `.opencode/dcp.jsonc`, and the `.gitignore` entries stay write-once: `dewey init` creates them but never rewrites them. A scaffold that can't be written, for example in a read-only checkout, makes `dewey init` fail with the path, and a failed update leaves the original file intact.
 
@@ -505,12 +507,12 @@ After adding web sources, run `dewey index` to fetch and index the new content. 
 
 When indexing content from untrusted sources, Dewey applies a 4-layer sanitization pipeline to protect your knowledge base:
 
-| Layer | What It Checks | Severity |
-| ----- | -------------- | -------- |
-| **Injection Pattern Scanning** | 10 regex patterns detecting prompt injection, system prompt overrides, and role manipulation | Critical / High |
-| **Content Hash Drift** | Detects unexpected changes in previously indexed content | Info |
-| **Markdown Structure Validation** | Flags invisible Unicode characters, embedded data URIs, invalid heading depth, and suspicious HTML (`<script>`, `<iframe>`, event handlers) | Low / Medium / High |
-| **Size Anomaly Detection** | Flags documents that deviate by more than 3 standard deviations from the source's mean size (needs at least 5 documents in the source) | Medium |
+| Layer                             | What It Checks                                                                                                                              | Severity                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| **Injection Pattern Scanning**    | 10 regex patterns detecting prompt injection, system prompt overrides, and role manipulation                                                | Critical / High / Medium |
+| **Content Hash Drift**            | Detects unexpected changes in previously indexed content                                                                                    | Info                     |
+| **Markdown Structure Validation** | Flags invisible Unicode characters, embedded data URIs, invalid heading depth, and suspicious HTML (`<script>`, `<iframe>`, event handlers) | Low / Medium / High      |
+| **Size Anomaly Detection**        | Flags documents that deviate by more than 3 standard deviations from the source's mean size (needs at least 5 documents in the source)      | Medium                   |
 
 The 10 injection patterns split into 4 critical, 3 high, and 3 medium.
 
@@ -524,15 +526,15 @@ sources:
     config:
       urls:
         - https://external-docs.example.com/
-      sanitize_mode: strict   # warn | strict | off
-      trust_tier: untrusted   # authored (default) | curated | validated | draft | untrusted
+      sanitize_mode: strict # warn | strict | off
+      trust_tier: untrusted # authored (default) | curated | validated | draft | untrusted
 ```
 
 - **`sanitize_mode: strict`** — rejects documents with critical or high severity findings
 - **`sanitize_mode: warn`** — logs findings but indexes the content (default for `web` and `github` sources)
 - **`sanitize_mode: off`** — skips sanitization entirely (default for `disk` and `code` sources)
 
-> **Security warning**: Setting `sanitize_mode: off` disables all content scanning. Only use this for fully trusted sources where you control the content. Incorrect `trust_tier` assignment (e.g., marking untrusted content as `authored`) can cause unvalidated content to rank higher in search results.
+> **Security warning**: Setting `sanitize_mode: off` disables all content scanning. Only use this for fully trusted sources where you control the content. Incorrect `trust_tier` assignment (e.g., marking untrusted content as `authored`) lets unvalidated content pass `tier: authored` or `tier: validated` filters, so agents treat it as trusted.
 
 Sanitization findings are surfaced by `dewey doctor` and `dewey lint`, making it easy to audit your content pipeline.
 
@@ -562,17 +564,17 @@ Once configured, all hero agents can use Dewey's MCP tools for knowledge retriev
 
 Run `dewey doctor` to check the health of your Dewey installation. It reports on these diagnostic sections:
 
-| Section                  | What It Checks                                             |
-| ------------------------ | ---------------------------------------------------------- |
-| **Environment**          | Vault path, dewey binary location                          |
-| **Workspace**            | `.uf/dewey/` directory, config files, `sources.yaml`       |
-| **Database**             | `graph.db` health, page/block/embedding counts             |
-| **Sources in Database**  | Per-source page counts                                     |
-| **Content Sanitization** | Per-source sanitization findings, flagging any critical ones |
-| **Trust Tiers**          | Whether the default-branch ref resolves, and how many `compiled/`/`knowledge/` files match it (see [Trust Tiers](#trust-tiers)) |
-| **Embedding Layer**      | Depends on the provider: Ollama is probed for availability and model status; Vertex AI is checked for configuration completeness (project, region, model) with no network call; an OpenAI-compatible gateway is checked for configuration, readiness, and credentials. Also shows the distill grouping calibration |
-| **Synthesis Layer**      | Provider, model, and credential presence. Only Ollama is probed; Vertex AI and OpenAI-compatible gateways are checked for configuration completeness |
-| **MCP Server**           | Lock file, `opencode.json` configuration                   |
+| Section                  | What It Checks                                                                                                                                                                                                                                                                                                                         |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Environment**          | Vault path, dewey binary location                                                                                                                                                                                                                                                                                                      |
+| **Workspace**            | `.uf/dewey/` directory, config files, `sources.yaml`                                                                                                                                                                                                                                                                                   |
+| **Database**             | `graph.db` health, page/block/embedding counts                                                                                                                                                                                                                                                                                         |
+| **Sources in Database**  | Per-source page counts                                                                                                                                                                                                                                                                                                                 |
+| **Content Sanitization** | Per-source sanitization findings, flagging any critical ones                                                                                                                                                                                                                                                                           |
+| **Trust Tiers**          | Whether the default-branch ref resolves, and how many `compiled/`/`knowledge/` files match it (see [Trust Tiers](#trust-tiers))                                                                                                                                                                                                        |
+| **Embedding Layer**      | Depends on the provider: Ollama is probed for availability and model status; Vertex AI is checked for configuration completeness (project, region, model) with no network call; an [OpenAI-compatible gateway](#provider-configuration) is checked for configuration, readiness, and credentials. Also shows the distill configuration |
+| **Synthesis Layer**      | Provider, model, and credential presence. Only Ollama is probed; Vertex AI and OpenAI-compatible gateways are checked for configuration completeness                                                                                                                                                                                   |
+| **MCP Server**           | Lock file, `opencode.json` configuration                                                                                                                                                                                                                                                                                               |
 
 A summary box at the end counts passed, warning, and failed checks.
 
@@ -630,23 +632,23 @@ The `dewey curate` command extracts structured knowledge from indexed sources in
 ```yaml
 stores:
   - name: team-decisions
-    sources:              # source IDs from sources.yaml
+    sources: # source IDs from sources.yaml
       - disk-local
       - github-myorg
-    curation_interval: 10m  # background curation cadence (default 10m)
-    curate_on_index: false  # also curate after each index run (default false)
+    curation_interval: 10m # background curation cadence (default 10m)
+    curate_on_index: false # also curate after each index run (default false)
     # path: .uf/dewey/knowledge/team-decisions  # default output directory
 ```
 
-| Field               | Required | Default                          |
-| ------------------- | -------- | -------------------------------- |
-| `name`              | Yes      | —                                |
+| Field               | Required | Default                                   |
+| ------------------- | -------- | ----------------------------------------- |
+| `name`              | Yes      | —                                         |
 | `sources`           | No       | none (a store with no sources is skipped) |
-| `path`              | No       | `.uf/dewey/knowledge/<name>`     |
-| `curate_on_index`   | No       | `false`                          |
-| `curation_interval` | No       | `10m`                            |
+| `path`              | No       | `.uf/dewey/knowledge/<name>`              |
+| `curate_on_index`   | No       | `false`                                   |
+| `curation_interval` | No       | `10m`                                     |
 
-Run `dewey curate` to process all configured stores, or `dewey curate --store team-decisions` to curate one. `--force` re-curates everything, ignoring checkpoints. Curation uses the `synthesis:` provider from `config.yaml`. Each curated item carries a confidence score (`high`, `medium`, `low`, or `flagged`) and quality flags (`missing_rationale`, `implied_assumption`, `incongruent`, `unsupported_claim`), and traces back to its source documents. Curated articles receive the `curated` trust tier.
+Run `dewey curate` to process all configured stores, or `dewey curate --store team-decisions` to curate one. `--force` re-curates everything, ignoring checkpoints. Curation uses the `synthesis:` provider from `config.yaml`. Each curated item carries a confidence score (`high`, `medium`, `low`, or `flagged`) and quality flags (`missing_rationale`, `implied_assumption`, `incongruent`, `unsupported_claim`), and traces back to its source documents. Curated articles receive the `curated` trust tier. For a step-by-step setup, see [Setting Up Dewey Knowledge Stores](/docs/tutorials/dewey-knowledge-stores/).
 
 Background curation runs automatically during `dewey serve`, keeping curated articles current as new learnings and indexed content arrive. You can also trigger curation manually or from CI pipelines.
 
@@ -706,17 +708,17 @@ Only pages under `compiled/` or `knowledge/` can be promoted. Learnings are neve
 
 Dewey classifies all indexed content into five trust tiers, so agents can filter by how much to trust it.
 
-| Tier           | Meaning                             | How Content Gets This Tier                                                    |
-| -------------- | ----------------------------------- | ----------------------------------------------------------------------------- |
-| **Authored**   | Human-written content               | Disk, GitHub, web, and code sources (the default)                             |
-| **Curated**    | Machine-extracted, quality-flagged  | Pages produced by `dewey curate` from configured knowledge stores             |
-| **Validated**  | Machine-generated, human-approved   | A promotion that has **merged**: the file says `tier: validated` and matches the default branch |
-| **Draft**      | Machine-generated, not yet reviewed | Learnings from `store_learning`, articles from `dewey compile`, and any `validated` claim that isn't proven |
-| **Untrusted**  | External or unverified content      | Sources configured with `trust_tier: untrusted` (inside `config:` in `sources.yaml`) |
+| Tier          | Meaning                             | How Content Gets This Tier                                                                                  |
+| ------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Authored**  | Human-written content               | Disk, GitHub, web, and code sources (the default)                                                           |
+| **Curated**   | Machine-extracted, quality-flagged  | Pages produced by `dewey curate` from configured knowledge stores                                           |
+| **Validated** | Machine-generated, human-approved   | A promotion that has **merged**: the file says `tier: validated` and matches the default branch             |
+| **Draft**     | Machine-generated, not yet reviewed | Learnings from `store_learning`, articles from `dewey compile`, and any `validated` claim that isn't proven |
+| **Untrusted** | External or unverified content      | Sources configured with `trust_tier: untrusted` (inside `config:` in `sources.yaml`)                        |
 
 **Git is the source of record.** Each teammate runs their own Dewey server with its own database, so the tier can't live in the database. Dewey re-derives it from git every time it indexes:
 
-- **Validated requires a merged vouch.** A page under `compiled/` or `knowledge/` is `validated` only when its frontmatter says `tier: validated` *and* the file matches the same file on the default branch. A local edit, an unmerged branch, or a stale fetch reads as `draft`, whatever the frontmatter claims.
+- **Validated requires a merged vouch.** A page under `compiled/` or `knowledge/` is `validated` only when its frontmatter says `tier: validated` _and_ the file matches the same file on the default branch. A local edit, an unmerged branch, or a stale fetch reads as `draft`, whatever the frontmatter claims.
 - **Lowering works from anywhere.** A `tier: draft` declaration, or a `validity` of `stale-unverified`, `superseded`, or `historical`, lowers trust from any file or branch.
 - **Learnings stay `draft`.** Files under `learning/` are always `draft`.
 - **No git, no ref, no `validated`.** If the vault isn't a git repository or the default-branch ref can't be resolved, every `validated` claim reads as `draft` until you `git fetch` and run `dewey index`.
@@ -734,15 +736,15 @@ Stored pages are readable right away, not just through semantic search. The read
 
 ### Parameters
 
-| Parameter     | Type     | Required | Description                                                                |
-| ------------- | -------- | -------- | -------------------------------------------------------------------------- |
-| `information` | `string` | Yes      | The learning text — a natural language paragraph describing the insight    |
-| `tag`         | `string` | Yes      | A topic tag for grouping and retrieval (e.g., `authentication`, `gotcha`)  |
-| `category`    | `string` | No       | Classification: `decision`, `pattern`, `gotcha`, `context`, or `reference` |
-| `evidence`    | `string[]` | No     | Locators backing the learning: `<repo>:<path>`, `<repo>#<n>`, `learning/<identity>`, `session:<id>` (max 50, each max 512 characters) |
-| `validity`    | `string` | No       | `current`, `stale-unverified`, `superseded`, or `historical`. Leave it out when unknown |
-| `supersedes`  | `string` | No       | Identity of an existing learning this one replaces                         |
-| `as_of`       | `string` | No       | Pin to the code the learning was observed in, as `owner/repo@<sha>` or `repo@<sha>` (7-64 hex SHA). Defaults to the vault's git `HEAD` |
+| Parameter     | Type       | Required | Description                                                                                                                            |
+| ------------- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `information` | `string`   | Yes      | The learning text — a natural language paragraph describing the insight                                                                |
+| `tag`         | `string`   | Yes      | A topic tag for grouping and retrieval (e.g., `authentication`, `gotcha`)                                                              |
+| `category`    | `string`   | No       | Classification: `decision`, `pattern`, `gotcha`, `context`, or `reference`                                                             |
+| `evidence`    | `string[]` | No       | Locators backing the learning: `<repo>:<path>`, `<repo>#<n>`, `learning/<identity>`, `session:<id>` (max 50, each max 512 characters)  |
+| `validity`    | `string`   | No       | `current`, `stale-unverified`, `superseded`, or `historical`. Leave it out when unknown                                                |
+| `supersedes`  | `string`   | No       | Identity of an existing learning this one replaces                                                                                     |
+| `as_of`       | `string`   | No       | Pin to the code the learning was observed in, as `owner/repo@<sha>` or `repo@<sha>` (7-64 hex SHA). Defaults to the vault's git `HEAD` |
 
 ### Temporal Validity
 
@@ -764,13 +766,13 @@ The tool returns a `{tag}-{YYYYMMDDTHHMMSS}-{author}` identity string (e.g., `go
 
 When retrieving learnings via `dewey_semantic_search` or `dewey_semantic_search_filtered`, results include additional metadata fields:
 
-| Field        | Description                                              |
-| ------------ | -------------------------------------------------------- |
-| `created_at` | Timestamp when the learning was stored                   |
-| `category`   | The learning's classification (if provided at storage)   |
+| Field        | Description                                                                |
+| ------------ | -------------------------------------------------------------------------- |
+| `created_at` | Timestamp when the learning was stored                                     |
+| `category`   | The learning's classification (if provided at storage)                     |
 | `tier`       | The trust tier of the content (authored/curated/validated/draft/untrusted) |
-| `validity`   | The learning's validity, when it has one                 |
-| `as_of`      | The commit the learning was pinned to, when it has one   |
+| `validity`   | The learning's validity, when it has one                                   |
+| `as_of`      | The commit the learning was pinned to, when it has one                     |
 
 By default, `dewey_semantic_search` and `dewey_semantic_search_filtered` rank `superseded` results lower (similarity ×0.6) and `stale-unverified` results a little lower (×0.85). The similarity they report stays the raw value. Pass `ignore_validity: true` to rank by raw similarity alone. `dewey_semantic_search_filtered` also takes a `validity` filter; pages without a validity are excluded when it's set. `dewey_similar` returns `validity` and `as_of` but doesn't re-rank by them.
 
@@ -804,7 +806,7 @@ Common issues and how to resolve them:
 | MCP server timeout     | OpenCode shows connection timeout                                             | Check `.gitignore` for large directories being indexed; run `dewey reindex`                                                                 |
 | Ollama not running     | `dewey doctor` shows embedding layer ✗                                        | Run `ollama serve` or install Ollama (`brew install --cask ollama`)                                                                         |
 | Model not pulled       | Semantic search returns no results; log shows "embedding model not available" | Run `ollama pull granite-embedding:30m`. Dewey continues in keyword-only mode until the model is available.                                 |
-| Lock file conflicts    | "Another dewey instance is running"                                           | Only one `dewey serve` per vault; check for stale `.uf/dewey/dewey.lock`                                                                   |
+| Lock file conflicts    | "Another dewey instance is running"                                           | Only one `dewey serve` per vault; check for stale `.uf/dewey/dewey.lock`                                                                    |
 | Low embedding coverage | Semantic search returns few results                                           | Run `dewey index` to generate embeddings for new content                                                                                    |
 | Slow startup           | First `dewey serve` takes minutes                                             | Normal for large repos on first index; subsequent startups are near-instant. Check `.gitignore` to exclude `node_modules/`, `vendor/`, etc. |
 

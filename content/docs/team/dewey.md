@@ -66,7 +66,7 @@ New in Dewey v3.0.0, these tools manage the knowledge lifecycle:
 | Tool                | What It Does                                                                                                                      |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `compile`           | Cluster stored learnings by topic and synthesize them into current-state articles via LLM                                         |
-| `curate`            | Synthesize indexed content into compiled knowledge articles for configured knowledge stores                                       |
+| `curate`            | Extract structured knowledge items from indexed sources into configured knowledge stores                                          |
 | `lint`              | Detect quality issues: stale decisions, uncompiled learnings, embedding gaps, contradictions, citation coverage, and anchor drift |
 | `promote`           | Mark a compiled or curated page `validated` via a frontmatter edit that counts once its PR merges                                 |
 | `store_compiled`    | Persist a compiled article synthesized by an agent, with provenance tracking and embeddings                                       |

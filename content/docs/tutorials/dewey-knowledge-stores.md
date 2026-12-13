@@ -20,7 +20,7 @@ Before configuring knowledge stores, verify that you have the following tools in
     dewey --version  # Confirm v3.1.0+
     ```
 
-2. **Start Ollama and pull a generation model.** Dewey uses a local LLM to extract structured knowledge from your indexed sources. The default model is `llama3.2:3b`.
+2. **Start Ollama and pull a generation model.** Dewey uses an LLM to extract structured knowledge from your indexed sources. There is no default model: you name it in the `synthesis:` section of `.uf/dewey/config.yaml` (see [Synthesis model](#synthesis-model)). This tutorial uses `llama3.2:3b`.
 
     ```bash
     ollama pull llama3.2:3b
@@ -174,7 +174,7 @@ This returns only knowledge that has been through the curation pipeline — extr
 
 ### Compare results across tiers
 
-Dewey organizes content into trust tiers. Each tier represents a different level of processing and validation:
+Dewey organizes content into [trust tiers](/docs/getting-started/knowledge/#trust-tiers). Each tier represents a different level of processing and validation:
 
 | Tier | Description | Use Case |
 |------|-------------|----------|

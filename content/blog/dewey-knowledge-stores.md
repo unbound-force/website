@@ -68,7 +68,9 @@ stores:
       extract_patterns: true
 ```
 
-Each store targets a specific knowledge domain. The `sources` field references source IDs from your `sources.yaml` — the same sources you configure for Dewey's index. The `settings` block controls extraction behavior and the minimum confidence threshold for inclusion.
+Each store targets a specific knowledge domain. The `sources` field references source IDs from your `sources.yaml` — the same sources you configure for Dewey's index.
+
+> **Update:** Dewey never read the `settings` block shown above, so leave it out. A store takes `name`, `sources`, `path`, `curate_on_index`, and `curation_interval`; see [Setting Up Dewey Knowledge Stores](/docs/tutorials/dewey-knowledge-stores/#step-3-understand-the-configuration-fields) for the current fields.
 
 ### Step 2: Run Curation
 
