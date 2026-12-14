@@ -14,7 +14,7 @@ AI agents make better decisions when they have better context. Dewey is an MCP s
 
 A search for "authentication timeout" finds an issue titled "login session expiry" because Dewey understands meaning, not just keywords. Agents start with a vague concept and refine their understanding through structured navigation, discovering related specifications, past decisions, and connected documentation they did not know to ask for.
 
-Dewey is a hard fork of graphthulhu, building on its knowledge graph foundation and adding persistent storage, semantic search, and pluggable content sources. Dewey now provides 55 MCP tools across 17 categories.
+Dewey is a hard fork of graphthulhu, building on its knowledge graph foundation and adding persistent storage, semantic search, and pluggable content sources. Dewey now provides 55 MCP tools across 17 categories; 48 of them work with the default Obsidian backend.
 
 ## Installation
 
@@ -44,7 +44,7 @@ go install github.com/unbound-force/dewey/v3@latest
 
 ### 55 MCP Tools Across 17 Categories
 
-Dewey exposes 55 MCP tools, in 17 categories. Seven are Logseq-only (the flashcard and whiteboard tools, `query_datalog`, and `get_references`), so the default Obsidian backend gets 48. The categories: navigation, search, analysis, writing, decisions, journals, flashcards, whiteboards, semantic search, indexing, learning, compile, lint, promote, curate, verifying promotion candidates (`verify_candidates`), and distill automation. Agents use these tools through the standard MCP protocol — no custom integrations required.
+Dewey exposes 55 MCP tools, in 17 categories. Dewey reads one of two backends: an Obsidian vault, which it reads as Markdown files on disk and uses by default, or a running Logseq app, through Logseq's HTTP API (`dewey serve --backend logseq`). Seven tools are Logseq-only: 3 flashcard tools, 2 whiteboard tools, `query_datalog`, and `get_references`. That leaves 48 for the default Obsidian backend. The categories: navigation, search, analysis, writing, decisions, journals, flashcards, whiteboards, semantic search, indexing, learning, compile, lint, promote, curate, verifying promotion candidates (`verify_candidates`), and distill automation. Agents use these tools through the standard MCP protocol — no custom integrations required.
 
 ### Semantic Search
 

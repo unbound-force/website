@@ -78,7 +78,13 @@ jobs:
             echo "tag=$tag" >> "$GITHUB_OUTPUT"
             echo "Checking Dewey banners against $tag"
           else
-            echo "::warning::could not find a vX.Y.Z Dewey release (got '$tag'); skipping the Dewey banner check"
+            msg="could not find a vX.Y.Z Dewey release (got '$tag'); skipping the Dewey banner check"
+            echo "::warning::$msg"
+            {
+              echo "### Dewey banner check skipped"
+              echo
+              echo "The reference check $msg. The job still passes. If this repeats, check the token's access to unbound-force/dewey and whether the repo was renamed."
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Checkout uf at the release tag

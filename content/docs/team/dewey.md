@@ -32,7 +32,7 @@ Existing agent configurations that use graphthulhu can migrate to Dewey by chang
 
 ## Query Capabilities
 
-Dewey exposes 55 MCP tools across 17 categories. For knowledge retrieval, agents primarily use 9 query tools across two search modes.
+Dewey exposes 55 MCP tools across 17 categories; 48 of them work with the default Obsidian backend, and the other 7 need Logseq. For knowledge retrieval, agents primarily use 9 query tools across two search modes.
 
 ### Structured Queries
 
