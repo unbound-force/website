@@ -27,7 +27,7 @@ The `uf` CLI (alias for `unbound-force`) manages the full Unbound Force toolchai
 
 ## init
 
-Scaffold the Unbound Force specification framework into the current directory. Creates Speckit templates, scripts, OpenCode commands and agents, Divisor review personas, convention packs, and OpenSpec schema files. Also initializes sub-tools when available — including Dewey (knowledge retrieval), Speckit (`.specify/` configuration), and OpenCode integration.
+Scaffold the Unbound Force specification framework into the current directory. Creates OpenCode commands and agents, Divisor review personas, convention packs, the starter constitution, and OpenSpec schema files. Also initializes sub-tools when available — including Dewey (knowledge retrieval), Speckit (the full `.specify/` framework, via `specify init`), and OpenSpec. A tool that is already set up shows as "already configured" in the summary.
 
 User-owned files (templates, scripts, agents, config) are skipped if they already exist. Tool-owned files (Speckit commands, OpenSpec schema, convention packs) are updated if their content has changed.
 
@@ -45,6 +45,8 @@ uf init [flags]
 | `--check`             | With `--stealth`, verify the working tree is still clean without writing any files                                                                                           |
 
 If any sub-tool fails during initialization, `uf init` displays the actual error output from the failing command so you can diagnose the issue directly.
+
+`uf init` also warns about old command names in `.opencode/agents/` and the root `AGENTS.md`, which it never edits, and keeps runtime dependencies you added to `.opencode/package.json`. Afterwards, run `/uf.init` in OpenCode to apply the customizations that edit other tools' files, such as the Speckit command guardrails. See [the `uf init` lifecycle](/docs/getting-started/common-workflows/#uf-setup-uf-init-lifecycle) for details.
 
 ## setup
 

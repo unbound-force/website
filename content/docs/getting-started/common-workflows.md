@@ -694,17 +694,17 @@ This means `gh` CLI must be installed before Gaze and Replicator on dnf-based sy
 
 ### `uf init`: Project Scaffolding
 
-`uf init` is the final step of `uf setup`. It can also be run independently to initialize or re-initialize a project. The init process performs a 12-step scaffolding sequence:
+`uf init` is the final step of `uf setup`. It can also be run independently to initialize or re-initialize a project. It:
 
 - Creates `.uf/config.yaml` for [project configuration](/docs/reference/configuration/)
 - Deploys agents, commands, convention packs, and templates into the project
-- Injects command-specific guardrails for Speckit and execution commands (4 variants: `speckit.implement`, `speckit.constitution`, `speckit.taskstoissues`, and general execution/utility)
-- Injects STOP HERE blocks for 6 spec-phase Speckit commands to enforce phase boundaries
-- Manages scaffold comment deduplication on re-runs to prevent duplicate injections
-- Cleans up legacy `unbound/packs/` directories from older versions
+- Refreshes `.opencode/package.json`, keeping runtime dependencies you added (see [Plugin Dependencies](#plugin-dependencies))
 - Performs sub-tool initialization (see below)
+- Warns about stale command references (see below)
 
-Init is idempotent -- running it multiple times on the same project is safe. Branch enforcement and guardrail injection are split into independent checks, so partial re-runs complete correctly.
+Init is idempotent -- running it multiple times on the same project is safe.
+
+Some customizations edit files that other tools own, such as the Speckit commands `specify init` creates, so the `uf` binary doesn't make them. Run `/uf.init` in OpenCode after `uf init` to apply them. It adds branch enforcement and Dewey context to the OpenSpec skills and commands, injects guardrails and STOP HERE blocks into the Speckit commands, deduplicates scaffold comments, and cleans up legacy `unbound/packs/` directories. Re-run it after `uf init` or `uf setup`, after updating the OpenSpec CLI, and after upgrading `uf`. It is idempotent too, and branch enforcement and guardrail injection are separate checks, so partial re-runs complete correctly.
 
 ### Sub-tool Initialization
 
@@ -715,9 +715,11 @@ Sub-tools are divided into two groups:
 | Group | Tools | Notes |
 | ----- | ----- | ----- |
 | **Group A** | Dewey | Handles indexing and embedding generation. Receives `--no-embeddings` during init to avoid blocking. |
-| **Group B** | Specify, Replicator, OpenSpec, Gaze | Standard initialization with no special flags. |
+| **Group B** | Specify, Replicator, OpenSpec, Gaze | Specify runs `specify init --here --integration opencode --offline --force` and OpenSpec runs `openspec init --tools opencode`; Replicator and Gaze take no flags. |
 
 Dewey indexing no longer blocks other tool initialization. When Dewey is available, `uf init` runs `dewey init` + `dewey index --no-embeddings`. For full embedding generation, run `dewey index` separately after init completes.
+
+Each Group B tool is checked by a sentinel path, and a tool that is already set up shows as "already configured" in the init summary. Speckit's sentinel is `.specify/scripts`, so a fresh `uf init` with `specify` installed gets the full Speckit framework (scripts, templates, and commands) alongside the starter constitution, and `specify` keeps the files you already have. In earlier releases the starter constitution alone counted as an existing `.specify/`, so Speckit was silently skipped. To keep a constitution-only `.specify/`, set `setup.tools.specify.method: skip` in `.uf/config.yaml`.
 
 ### Re-initialization (`--force`)
 
@@ -733,24 +735,45 @@ Prior to v0.16.0, `--force` only re-initialized Group A (Dewey), silently skippi
 
 ### Guardrail Injection
 
-`uf init` injects command-specific guardrails into your project's agent configuration. There are four guardrail variants, each tailored to a different command category:
+`/uf.init` injects a `## Guardrails` section into all nine Speckit commands, in four variants:
 
-- **`speckit.implement`** -- guardrails for the implementation phase
-- **`speckit.constitution`** -- guardrails for constitution management
-- **`speckit.taskstoissues`** -- guardrails for task-to-issue conversion
-- **Execution/utility** -- guardrails for general execution commands
+- **Spec-phase** (`speckit.specify`, `clarify`, `plan`, `tasks`, `analyze`, `checklist`) -- write only spec artifacts in the feature directory, and leave implementation until the plan is reviewed
+- **`speckit.implement`** -- writes source code, scoped to the active task group, and runs `/uf.review-council` before completing implementation
+- **`speckit.constitution`** -- writes only the constitution and the `.specify/templates/` files
+- **`speckit.taskstoissues`** -- creates GitHub issues only in the current repository and writes no local files
 
-On re-runs, `uf init` self-corrects: correctness markers in the injected content allow init to detect outdated guardrails and replace them with the current version. This means upgrading `uf` and running `uf init` automatically updates your project's guardrails without manual intervention.
+Every variant except `taskstoissues` also tells the agent to consult the project constitution (`.specify/memory/constitution.md`) and search Dewey (`dewey_semantic_search`) for prior context first. Only `speckit.implement` calls for the review council.
+
+On re-runs, `/uf.init` self-corrects: if an existing Guardrails section is missing any of its variant's markers, such as the constitution and Dewey references, it replaces the section with the current one. Upgrading `uf` and re-running `/uf.init` updates your guardrails without manual edits.
 
 ### Stale Command Warnings
 
-After the `uf.*` namespace migration, running `uf init` on an existing project scans agent markdown files for references to old-name commands (the pre-`uf.*` namespace). If stale references are found, init emits warnings with actionable output identifying which files contain outdated command names. Update the flagged files to use the current `uf.*` namespace.
+After the `uf.*` namespace migration, `uf init` scans the agent files in `.opencode/agents/` and the root `AGENTS.md` for old command names, and lists each one with its replacement:
+
+```text
+⚠  Stale command references in project files:
+    AGENTS.md: /review-council → /uf.review-council
+```
+
+The check only warns. The root `AGENTS.md` is yours, so neither `uf init` nor `uf init --force` changes it: `--force` re-scaffolds tool-owned files only. Update the flagged references by hand. Names already migrated, such as `/uf.review-council`, are not flagged.
+
+### Plugin Dependencies {#plugin-dependencies}
+
+`.opencode/package.json` is tool-owned, but `uf init` merges its `dependencies` instead of replacing them, so a runtime dependency you add for a repo-local plugin survives a re-run:
+
+- Packages uf ships are added if missing and reset to uf's pinned version if they have drifted.
+- Packages uf doesn't ship are kept exactly as written. The block is sorted, so re-running changes nothing.
+- `devDependencies` you declare are kept as well.
+- Every other field, including `overrides`, `engines`, and `name`, follows the shipped manifest, so an override you add is dropped.
+- A manifest that isn't valid JSON is replaced with the shipped one.
+
+`uf doctor` compares only the packages uf ships against what is installed, so your own packages are never reported as drift. A package uf stops shipping in a later release stays in your manifest until you remove it.
 
 ### Troubleshooting
 
 **Dewey indexing hangs on `uf init --force`**: The `--force` flag passes `--no-embeddings` to Dewey's index command, so Dewey should not trigger full embedding generation during init. If Dewey appears to hang, it may be performing the initial workspace indexing on a large repository (~2300+ pages). Wait for it to complete, or cancel and run `dewey index` separately with `--no-embeddings` to skip the embedding generation pass. For full embedding generation (required for semantic search), run `dewey index` independently after init completes -- this runs Ollama with the Granite embedding model and can take several minutes depending on workspace size.
 
-**Stale command references after upgrade**: After upgrading `uf`, run `uf init` to trigger the stale command reference scan. If warnings appear, update the referenced files to use the `uf.*` namespace. The warning output identifies exact file paths and the old command names found.
+**Stale command references after upgrade**: After upgrading `uf`, run `uf init` to trigger the stale command reference scan. If warnings appear, update the referenced files to use the `uf.*` namespace. Each warning names the file, the old command, and its replacement.
 
 **RPM 404 errors on Fedora/RHEL**: If `uf setup` fails to download companion tool RPMs, verify that `gh` CLI is installed and has network access. Each companion tool's version is resolved independently via `gh release view`, so a missing or unauthenticated `gh` CLI will cause resolution failures. Run `gh auth status` to check authentication, and `gh release view --repo unbound-force/<tool>` to test version resolution manually.
 
