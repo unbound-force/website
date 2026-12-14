@@ -19,8 +19,11 @@ toc: true
 | `/uf.review-council` | Pre-PR review with 5+ Divisor personas in parallel |
 | `/uf.review-pr [N]` | Post-PR review with CI causality analysis and fix branch offering; a small re-review push gets a light check |
 | `/uf.address-feedback [N]` | Triage PR review feedback: fix CRITICAL and HIGH findings, file or answer MEDIUM and LOW ones |
+| `/uf.fix-ci [N]` | Diagnose failing CI checks, then rebase, fix, or rerun, asking before each change |
+| `/uf.rebase-pr <N>` | Rebase a conflicted PR onto its base and push with `--force-with-lease` |
 | `/uf.agent-brief` | Create or audit AGENTS.md — the project briefing for AI agents |
 | `/uf.finale` | Stage, commit, push, create PR, watch CI, and return to main |
+| `/uf.run-pipeline-plan` | Run a plan file or a list of issues through `/uf.unleash` and `/uf.finale`, one item at a time |
 
 ## Autonomous Pipeline (`/uf.unleash`) {#autonomous-pipeline-unleash}
 
@@ -171,6 +174,43 @@ When the CI step (step 7) finds that the PR conflicts with its target branch, `/
 With option 5, a `cobalt-crush-dev` sub-agent resolves the conflicts by integrating both sides rather than picking one. You then see the staged diff and choose to commit and push, request edits, or discard the resolution and return to the menu. If conflicts remain, the merge is aborted and the menu comes back.
 
 `/uf.finale` works with Speckit (`NNN-*`), OpenSpec (`opsx/*`), and quick (`quick/*`) branches. It is the natural complement to `/uf.unleash` — `/uf.unleash` builds, `/uf.finale` wraps up the branch and creates a PR for review (closing the originating issue when tier routing recorded one).
+
+## Run a Work Plan (`/uf.run-pipeline-plan`) {#run-a-work-plan-ufrun-pipeline-plan}
+
+`/uf.run-pipeline-plan` works through a list of work items, running each one through `/uf.unleash` and then `/uf.finale`:
+
+```text
+/uf.run-pipeline-plan sprint-42.md          # a plan file
+/uf.run-pipeline-plan #123 #456 #789        # a list of issues (#NNN or URLs)
+```
+
+A plan file is a numbered list with one work item per line. Each item names its issues and a change name, with an optional description after the dash. Items tagged `[INVESTIGATION]` or `[POLICY]` are not run automatically:
+
+```text
+1. #42 Change: add-run-plan-command — Create /uf.run-pipeline-plan slash command
+2. #55 [INVESTIGATION] Investigate CI flakiness in TestEmbeddedAssets
+```
+
+Before anything runs, it asks you to remove, convert, or defer each tagged item, then to confirm the ordered list. For a list of issues it also asks how to group them into PRs (one per issue by default).
+
+For each item it delegates two commands to child sessions:
+
+1. **`/uf.unleash`**, carrying the item's description and issues. The child routes the tier, runs the entry command, and runs the pipeline through the demo. It can run for up to 4 hours; a child that goes quiet for 10 minutes is treated as stalled and re-run once from its last checkpoint.
+2. **`/uf.finale`**, only after the demo. The child stages the changes and prepares the commit message, then stops at the commit approval. You either finish `/uf.finale` yourself on the feature branch, or answer the run's question so it carries out only the steps you approved.
+
+#### Pauses and Gates
+
+Questions asked inside a child session can't reach you, so the child waits at the gate until it times out. The run surfaces gates in three ways:
+
+- **Paused exits**: when `/uf.unleash` exits paused, the run shows the exit text word for word, marks the item `[BLOCKED: <variant>]`, and asks whether to re-run it after you act, skip it, or abort the run. A re-run resumes on the feature branch, except after a tier-routing pause, which starts fresh on `main`.
+- **Spec review**: after every `/uf.unleash` run it checks whether a spec review is waiting on you. If one is, it shows every finding and the item stays blocked until you record a decision for each.
+- **Timed-out gates**: you clear the gate on the feature branch, or the run picks up from the child's checkpoints. It still asks you before committing, pushing, or opening a PR.
+
+#### After the PR
+
+The run checks that the PR body has a `Closes #N` line for each of the item's issues and adds any that are missing. An item is done only when its PR exists and CI is green; on red CI it asks whether to re-run `/uf.unleash`, leave the item blocked, or move on. Between items it returns to a clean `main`, and it never merges a PR.
+
+As of uf v0.25.0, the command's guardrails are written for the Unbound Force repository itself: they target PRs at `unbound-force/unbound-force` and check the repository's scaffold copies. `uf init` still installs it in every project.
 
 ## New Feature (End-to-End) {#new-feature-end-to-end}
 
@@ -555,6 +595,47 @@ Before pushing, the command runs the `pre-flight` skill in hard-gate mode, the s
 Dewey learnings the command stores stay untracked and reach `main` through a separate `chore/dewey-learnings-*` PR, never on the PR branch.
 
 See [A Converging Review and Feedback Cycle](/docs/tutorials/converging-review-cycle/) for one PR walked through review, feedback, and a light re-review.
+
+### Fix Failing CI (`/uf.fix-ci`) {#fix-failing-ci-uffix-ci}
+
+When checks fail on an open PR, `/uf.fix-ci` diagnoses each failure from its logs and carries the repair through, asking before every change:
+
+```text
+/uf.fix-ci        # auto-detect PR from current branch
+/uf.fix-ci 42     # fix CI on a specific PR
+```
+
+It gives each failing check exactly one cause, with an excerpt from the log or the PR's state as evidence:
+
+| Cause | Evidence | Next step |
+|-------|----------|-----------|
+| Conflict | GitHub reports the PR conflicts with its base | Rebase first |
+| Stale branch | The PR is behind its base, or newer base commits explain the errors | Rebase first |
+| Code failure | A compile, test, or lint error in code the PR changed | Fix loop |
+| Flaky or infra | A runner or network failure, or a test the repository documents as flaky | Offer a rerun |
+
+The causes are tested in that order, except that an error the PR itself introduced is always a code failure, since a rebase won't fix it.
+
+- **Rebase, never merge**: for a conflicted or stale branch it asks before rebasing onto the base branch, and it never offers to merge the base in. After a rebase, every push uses `--force-with-lease`.
+- **Gated fix loop**: it shows a fix plan and asks whether to proceed, pause, or abort. Fixes are `fix:` commits that touch only files in the plan, and `/uf.review-council` must approve them before anything is pushed. If the council requests changes, the loop goes again. After 3 attempts, counted across resumed sessions, it stops without pushing; running the command again starts a fresh count.
+- **Reruns**: for flaky or infra failures it asks before rerunning just the failed jobs, with no code change.
+- **Final check**: it waits for CI to finish (15 minutes by default) and reports either green or the checks still failing, along with what it did.
+
+It never merges, approves, or closes the PR.
+
+### Resolve a Conflicted PR (`/uf.rebase-pr`) {#resolve-a-conflicted-pr-ufrebase-pr}
+
+`/uf.rebase-pr` resolves a merge conflict on an open PR, so it can be merged with a rebase once approved:
+
+```text
+/uf.rebase-pr 42
+```
+
+The PR number is required. The command checks out the PR's branch, rebases it onto the base branch, and resolves the conflicts, keeping the author's intent and touching only the conflicted files. If a conflict is ambiguous, it stops and offers to abort the rebase rather than guess. It pushes with `--force-with-lease`, leased on the head commit the PR reported before the rebase, so it stops if someone else pushed in the meantime. Then it checks that GitHub reports the PR as mergeable.
+
+For a PR from a fork, it works out which remote is the base repository and which holds the branch rather than assuming `origin`, and it pushes only to the PR's own branch. It does nothing when the PR has no conflicts, and it never merges, approves, or closes the PR.
+
+Use `/uf.rebase-pr` when the only problem is a conflict. `/uf.fix-ci` also rebases, but as one step in repairing failed checks.
 
 ## Project Context Management (`/uf.agent-brief`)
 

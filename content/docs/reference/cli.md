@@ -268,7 +268,7 @@ uf gateway [flags]
 
 ## OpenCode Slash Commands
 
-Slash commands are typed within an [OpenCode](https://opencode.ai/) coding session, not in a terminal. They extend the `uf` toolchain with AI-assisted workflows for code review, project briefing, and feedback resolution. Each command is invoked by typing its name (e.g., `/uf.review-pr`) in the OpenCode chat.
+Slash commands are typed within an [OpenCode](https://opencode.ai/) coding session, not in a terminal. They extend the `uf` toolchain with AI-assisted workflows for code review, project briefing, feedback resolution, and PR repair. Each command is invoked by typing its name (e.g., `/uf.review-pr`) in the OpenCode chat.
 
 ### /uf.agent-brief
 
@@ -354,6 +354,26 @@ Triage and address PR review feedback with a structured four-phase workflow. Fet
 **Learnings**: Dewey learnings the command stores stay untracked on the PR branch. They reach `main` through a separate `chore/dewey-learnings-*` PR.
 
 The command integrates with the review lifecycle: after `/uf.review-pr` or the council-review-action posts findings, use `/uf.address-feedback` to systematically work through the feedback rather than manually addressing comments one by one. See [A Converging Review and Feedback Cycle](/docs/tutorials/converging-review-cycle/) for a full walkthrough.
+
+### /uf.fix-ci
+
+Diagnose and repair failing CI checks on an open PR. Auto-detects the open PR for the current branch, or accepts a PR number as an argument.
+
+```text
+/uf.fix-ci [PR_NUMBER]
+```
+
+Each failing check gets exactly one cause from its log evidence: a conflict or stale branch (rebase first), a code failure (fix loop), or a flaky or infra failure (rerun offer). Every rebase, fix, push, and rerun waits for your answer to a question. The command rebases rather than merging the base branch in, and pushes with `--force-with-lease` after a rebase. Fixes must pass `/uf.review-council` before they are pushed, and the fix loop stops after 3 attempts without pushing. It ends by waiting for CI and reporting the result, and it never merges, approves, or closes the PR. See [Fix Failing CI](/docs/getting-started/common-workflows/#fix-failing-ci-uffix-ci) for the full flow.
+
+### /uf.rebase-pr
+
+Resolve a merge conflict on an open PR by rebasing its head branch onto the base branch.
+
+```text
+/uf.rebase-pr <PR_NUMBER>
+```
+
+The PR number is required. The command resolves only the conflicted files, stops rather than guessing at an ambiguous conflict, and pushes the PR's own branch with `--force-with-lease`. For fork PRs it matches remotes to the base and head repositories instead of assuming `origin`. It never merges, approves, or closes the PR. See [Resolve a Conflicted PR](/docs/getting-started/common-workflows/#resolve-a-conflicted-pr-ufrebase-pr).
 
 ## See Also
 
