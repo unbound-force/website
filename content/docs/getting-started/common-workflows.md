@@ -752,8 +752,10 @@ After the `uf.*` namespace migration, `uf init` scans the agent files in `.openc
 
 ```text
 ⚠  Stale command references in project files:
-    AGENTS.md: /review-council → /uf.review-council
+    <file>: /<old command> → /<new command>
 ```
+
+For example, a pre-migration `review-council` reference in `AGENTS.md` maps to its `/uf.review-council` replacement.
 
 The check only warns. The root `AGENTS.md` is yours, so neither `uf init` nor `uf init --force` changes it: `--force` re-scaffolds tool-owned files only. Update the flagged references by hand. Names already migrated, such as `/uf.review-council`, are not flagged.
 
