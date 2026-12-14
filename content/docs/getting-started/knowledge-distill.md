@@ -86,7 +86,7 @@ The tool globs use the MCP server key `dewey` from `opencode.json`. If you regis
    gh label create human-gate --color D93F0B --description "Requires code-owner review"
    ```
 
-   The run creates any distill label it needs (`dewey-distill`, `hold`, and `human-gate`) if it's missing, so this step is optional. Creating `human-gate` up front lets you reference it in rulesets before the first run.
+   The run creates each distill label the first time it needs it (`dewey-distill`, `human-gate`, `hold`, and `needs-human-resolution`), so this step is optional. Creating `human-gate` up front lets you reference it in rulesets before the first run.
 
 4. **Require code-owner review.** Make `CODEOWNERS` own `.uf/dewey/compiled/**` and have the default branch's ruleset require code-owner review. Without that, the PRs still open, but nothing enforces the human gate.
 

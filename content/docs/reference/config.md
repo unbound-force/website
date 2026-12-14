@@ -43,7 +43,7 @@ uf config show --format json  # machine-parseable JSON
 
 ### config validate
 
-Validate the config file against known field values. Reports invalid keys, unknown sections, and type mismatches. A retired `workflow:` section is reported as a warning (a `warnings` array with `--format json`) and doesn't fail validation.
+Validate the config file against known field values. Reports invalid keys, unknown sections, and type mismatches. A `workflow:` section left over from releases before v0.25.0 is reported as a warning (a `warnings` array with `--format json`) and doesn't fail validation. The section has done nothing since v0.20.0; `uf config init` removes it from an existing file, keeping a backup in `.uf/config.yaml.bak`.
 
 ```bash
 uf config validate

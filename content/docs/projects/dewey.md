@@ -44,7 +44,7 @@ go install github.com/unbound-force/dewey/v3@latest
 
 ### 55 MCP Tools Across 17 Categories
 
-Dewey exposes 55 MCP tools, in 17 categories: navigation, search, analysis, writing, decisions, journals, flashcards, whiteboards, semantic search, indexing, learning, compile, lint, promote, curate, verifying promotion candidates (`verify_candidates`), and distill automation. Agents use these tools through the standard MCP protocol — no custom integrations required.
+Dewey exposes 55 MCP tools, in 17 categories. Seven are Logseq-only (the flashcard and whiteboard tools, `query_datalog`, and `get_references`), so the default Obsidian backend gets 48. The categories: navigation, search, analysis, writing, decisions, journals, flashcards, whiteboards, semantic search, indexing, learning, compile, lint, promote, curate, verifying promotion candidates (`verify_candidates`), and distill automation. Agents use these tools through the standard MCP protocol — no custom integrations required.
 
 ### Semantic Search
 

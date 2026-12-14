@@ -354,7 +354,7 @@ GitHub Pages deployment via `.github/workflows/deploy-gh-pages.yml`:
 
 ### Reference check
 
-`.github/workflows/reference-check.yml` runs `scripts/check-reference.py`, which compares the docs against the latest uf release: CLI commands and flags, config sections, slash command names, the changelog entry, and "This page reflects `uf` vX" banners. It builds uf from source at the release tag's commit and runs on PRs that touch `content/`, `layouts/`, or the check itself, weekly, and on demand.
+`.github/workflows/reference-check.yml` runs `scripts/check-reference.py`, which compares the docs against the latest uf release: CLI commands and flags, config sections, slash command names, the changelog entry, and "This page reflects `uf` vX" banners. It also checks "This page reflects Dewey vX" banners against the latest Dewey release, as warnings: a new Dewey release means re-checking that page's version-specific claims, not failing unrelated PRs. It builds uf from source at the release tag's commit and runs on PRs that touch `content/`, `layouts/`, or the check itself, weekly, and on demand.
 
 - **Not required**: a new uf release can make the docs stale without any website change, so the check reports drift without blocking unrelated PRs.
 - **Run locally**: build uf at the latest release tag (`go build -ldflags "-X main.version=<version>" -o /tmp/uf ./cmd/unbound-force` in a uf checkout at that tag), then `python3 -I scripts/check-reference.py --uf /tmp/uf --uf-repo <uf-checkout>`.

@@ -38,39 +38,30 @@ File-backed learnings solve durability for knowledge that agents create. But wha
 
 Knowledge stores automate the extraction of structured knowledge from these raw sources. You configure a `.uf/dewey/knowledge-stores.yaml` that maps indexed sources to named stores, then run `dewey curate`. An LLM reads each document and extracts decisions, patterns, and facts — each tagged with source traceability, confidence scoring, and quality flags.
 
-The LLM here is a structured extraction tool, not an "intelligent curator." It follows explicit extraction rules defined in the store configuration. It scores its own confidence. It flags ambiguity. The output is deterministic enough to diff, review, and version-control.
+The LLM here is a structured extraction tool, not an "intelligent curator." It follows explicit extraction rules built into Dewey, not ones you write per store. It scores its own confidence. It flags ambiguity. The output is deterministic enough to diff, review, and version-control.
 
 ## The Workflow
 
 ### Step 1: Configure Knowledge Stores
 
-A `knowledge-stores.yaml` file defines which indexed sources feed into which stores, and what extraction rules apply:
+A `knowledge-stores.yaml` file defines which indexed sources feed into which stores:
 
 ```yaml
 stores:
   - name: architecture-decisions
-    description: "Architectural decisions from design docs and discussions"
     sources:
       - github-discussions
       - design-docs
-    settings:
-      min_confidence: high
-      extract_decisions: true
-      extract_patterns: true
 
   - name: operational-runbooks
-    description: "Operational patterns from incident reports and postmortems"
     sources:
       - incident-reports
-    settings:
-      min_confidence: medium
-      extract_decisions: false
-      extract_patterns: true
+    curate_on_index: true
 ```
 
 Each store targets a specific knowledge domain. The `sources` field references source IDs from your `sources.yaml` — the same sources you configure for Dewey's index.
 
-> **Update:** Dewey never read the `settings` block shown above, so leave it out. A store takes `name`, `sources`, `path`, `curate_on_index`, and `curation_interval`; see [Setting Up Dewey Knowledge Stores](/docs/tutorials/dewey-knowledge-stores/#step-3-understand-the-configuration-fields) for the current fields.
+> **Update:** The original version of this sample also had `description:` and `settings:` keys (`min_confidence`, `extract_decisions`, `extract_patterns`). Dewey never read them, so they're gone. A store takes `name`, `sources`, `path`, `curate_on_index`, and `curation_interval`; see [Setting Up Dewey Knowledge Stores](/docs/tutorials/dewey-knowledge-stores/#step-3-understand-the-configuration-fields) for the current fields.
 
 ### Step 2: Run Curation
 

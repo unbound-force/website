@@ -122,6 +122,13 @@ This auto-detects the open PR for your current branch. To review a specific PR (
 /uf.review-pr 42
 ```
 
+Two optional flags change what it posts and records:
+
+```text
+/uf.review-pr 42 --body-only               # every finding in the review body, no inline comments
+/uf.review-pr 42 --result review.json      # also write the outcome as JSON, for scripts
+```
+
 ### What Happens
 
 `/uf.review-pr` runs a structured review informed by CI results:
@@ -136,6 +143,9 @@ This auto-detects the open PR for your current branch. To review a specific PR (
 8. **AI review** — judgment on alignment, security, and architecture
 9. **Structured report** — severity-classified findings
 10. **Verdict posting** — posts the verdict as a GitHub PR review for all outcomes (APPROVE, REQUEST_CHANGES, or COMMENT)
+11. **Thread resolution** — on a re-review, resolves the threads of its own earlier findings that are now fixed or whose rebuttal it accepts, then reports the PR's unresolved-thread count
+
+Each finding keeps the same `UF-<n>` ID across review rounds. A re-review of a small, contained push runs a [light check](/docs/getting-started/common-workflows/#re-reviews-light-check-or-full-council) instead of the full council; [A Converging Review and Feedback Cycle](/docs/tutorials/converging-review-cycle/) walks through a whole round.
 
 ### Expected Output
 
@@ -161,6 +171,7 @@ Review Findings:
   [MEDIUM] Consider extracting helper function at auth.go:87
 
 Verdict: 2 findings (1 HIGH, 1 MEDIUM)
+Unresolved threads (all): 2
 ```
 
 ## Step 4: Understanding CI Causality

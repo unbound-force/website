@@ -347,7 +347,7 @@ Triage and address PR review feedback with a structured four-phase workflow. Fet
 
 **Severity scope**: an item's severity comes from the label the reviewer gave it. An item with no label, such as most human comments, counts as HIGH. MEDIUM and LOW items never change code in this run; their File issue and Reply threads are resolved so they do not start another feedback run. Reject and Ask threads stay open.
 
-**Rebuttals the reviewer later approved**: when you rejected or asked about a finding and the same reviewer approved the PR after your reply, `/uf.address-feedback` points this out and asks whether to resolve that thread. The answer defaults to No, and an approval from a different reviewer never counts. The run ends with the same `Unresolved threads (all): N` count as `/uf.review-pr`, or `unknown` when the thread state can't be fetched.
+**Rebuttals the reviewer later approved**: when you rejected or asked about a finding and the same reviewer approved the PR after your reply, `/uf.address-feedback` points this out and asks whether to resolve that thread. The answer defaults to No. An approval from a different reviewer never counts, and neither does one whose commit is no longer in the PR's history after a rebase or force-push; new commits on top don't cancel it. If that can't be checked, the approval is treated as not given. The run ends with the same `Unresolved threads (all): N` count as `/uf.review-pr`, or `unknown` when the thread state can't be fetched.
 
 **One council per cycle**: `/uf.address-feedback` does not run `/uf.review-council` before pushing. The re-review that follows (`/uf.review-pr`) is the cycle's council, or a light check when the push qualifies.
 

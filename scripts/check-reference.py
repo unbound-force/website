@@ -17,7 +17,10 @@ same release tag) actually ship against what the site documents:
                  page reflects `uf` vX" banner names that release
   dewey          with --dewey-version, any "This page reflects Dewey vX"
                  banner names that Dewey release, so a new Dewey release flags
-                 the version-specific pages for review
+                 the version-specific pages for review. Mismatches are
+                 warnings: re-checking a Dewey page is review work, not a
+                 reason to fail unrelated PRs. Finding no banner at all is
+                 also a warning, so a reworded banner can't pass silently
 
 No LLM, no network. Exit status is 1 when any check reports an error, and 2
 when uf itself fails (the failing command and its output are printed).
@@ -404,13 +407,21 @@ def check_dewey(site: Path, version: str | None) -> list[Finding]:
     if not version:
         return []
     findings = []
+    banners = 0
     for f in sorted(site.glob("content/docs/**/*.md")):
         for n, line in enumerate(f.read_text().splitlines(), 1):
             m = re.search(r"reflects Dewey v(\d+\.\d+\.\d+)", line)
-            if m and m.group(1) != version:
-                findings.append(Finding("dewey", "error", f"{f.relative_to(site).as_posix()}:{n}",
+            if not m:
+                continue
+            banners += 1
+            if m.group(1) != version:
+                findings.append(Finding("dewey", "warn", f"{f.relative_to(site).as_posix()}:{n}",
                                         f"says it reflects Dewey v{m.group(1)}, not v{version}; "
                                         "re-check the page's version-specific claims, then update the banner"))
+    if banners == 0:
+        findings.append(Finding("dewey", "warn", "content/docs",
+                                'no "This page reflects Dewey vX.Y.Z" banner found; if a banner was '
+                                "reworded, update the pattern in check_dewey"))
     return findings
 
 

@@ -64,6 +64,23 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "Checking against uf $tag ($sha)"
 
+      # Advisory input: a failed or odd lookup skips the Dewey banner check
+      # with a warning instead of failing the job. Runs before the uf build
+      # so a lookup problem shows up early.
+      - name: Find the latest Dewey release
+        id: dewey
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          tag=$(gh release view --repo unbound-force/dewey --json tagName -q .tagName 2>/dev/null) || tag=""
+          if [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            echo "Checking Dewey banners against $tag"
+          else
+            echo "::warning::could not find a vX.Y.Z Dewey release (got '$tag'); skipping the Dewey banner check"
+          fi
+
       - name: Checkout uf at the release tag
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v4
         with:
@@ -93,21 +110,11 @@ jobs:
             exit 1
           fi
 
-      - name: Find the latest Dewey release
-        id: dewey
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tag=$(gh release view --repo unbound-force/dewey --json tagName -q .tagName)
-          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::latest Dewey release tag is not vX.Y.Z: '$tag'"
-            exit 1
-          fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "Checking Dewey banners against $tag"
-
       - name: Check the docs
         env:
           DEWEY_TAG: ${{ steps.dewey.outputs.tag }}
-        run: python3 -I scripts/check-reference.py --uf "$RUNNER_TEMP/uf" --uf-repo .uf-release --dewey-version "$DEWEY_TAG"
+        run: |
+          set -euo pipefail
+          args=(--uf "$RUNNER_TEMP/uf" --uf-repo .uf-release)
+          if [[ -n "$DEWEY_TAG" ]]; then args+=(--dewey-version "$DEWEY_TAG"); fi
+          python3 -I scripts/check-reference.py "${args[@]}"

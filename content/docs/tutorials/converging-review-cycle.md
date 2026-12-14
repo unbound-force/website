@@ -111,19 +111,21 @@ The tool returns `light` only when all of these hold:
 
 Any input the tool cannot read decides `full`, and so does an error from the tool. The thresholds live in the plugin as tested constants, so the command never recomputes them.
 
-The light check dispatches no reviewers. It treats the diff and the earlier review as untrusted data and does three things:
+The light check dispatches no reviewers. It treats the diff and the earlier review as untrusted data and does four things:
 
 1. **Verifies the earlier findings.** For each CRITICAL, HIGH, or unlabeled inline finding of the earlier review, it reads the head code and records it as RESOLVED or OPEN, citing the file and line.
 2. **Reads only the new commits.** It looks for CRITICAL or HIGH problems they introduce, and does not raise MEDIUM or LOW findings on code an earlier round passed.
 3. **Decides.** An earlier CRITICAL or HIGH finding still OPEN, or a failing local check, means REQUEST CHANGES. Otherwise it approves.
+4. **Resolves its own threads.** After the verdict, it resolves the threads of earlier findings it marked RESOLVED, if its own account opened them, and counts the PR's unresolved threads.
 
 Both HIGH findings on PR #42 are fixed, so the report replaces the dispatch table with one line and the verdict is APPROVE:
 
 ```text
 Light check since 9f3c2ab: 2 prior CRITICAL/HIGH findings resolved, 3 files and 46 lines reviewed.
+Unresolved threads (all): 0
 ```
 
-The command posts the verdict as usual. If you left either HIGH thread open in Step 2, the re-review resolves it now, because the finding is RESOLVED and the review's own account opened the thread; a thread a human reviewer opened would stay open. It ends with the PR's `Unresolved threads (all): N` count. The cycle took one full council and one light check.
+The command posts the verdict as usual. If you left either HIGH thread open in Step 2, the re-review resolves it now, because the finding is RESOLVED and the review's own account opened the thread; a thread a human reviewer opened would stay open. The count is 0 here because Step 2 resolved or answered every other thread. The cycle took one full council and one light check.
 
 ## Step 4: Learnings Leave Through Their Own PR
 
