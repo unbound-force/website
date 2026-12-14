@@ -92,7 +92,7 @@ The phases enforce a strict progression:
 - You cannot implement before spec review passes
 - All spec artifacts must be committed before implementation begins (Spec Commit Gate)
 
-Phase boundaries are enforced rules, not suggestions. If an agent attempts to make code changes during the planning phase, it triggers a process violation and must stop. The [common workflows page](/docs/getting-started/common-workflows/) describes the full pipeline in detail, including the `/uf.unleash` command that orchestrates all eight phases with six defined exit points where human judgment is required.
+Phase boundaries are enforced rules, not suggestions. If an agent attempts to make code changes during the planning phase, it triggers a process violation and must stop. The [common workflows page](/docs/getting-started/common-workflows/) describes the full pipeline in detail, including the `/uf.unleash` command, which first routes a new change to Speckit, OpenSpec, or a quick tier, then runs that tier's steps (all eight for Speckit) with five defined exit points where human judgment is required.
 
 This separation applies at two levels: the Speckit pipeline separates planning from execution at the feature level, and [OpenSpec](/docs/getting-started/common-workflows/#bug-fix-tactical) provides a lighter workflow for tactical changes that still separates proposal from implementation.
 

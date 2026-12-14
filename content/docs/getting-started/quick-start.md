@@ -57,7 +57,7 @@ Start in plan mode to explore your idea, then switch to build mode:
 
 ### Small Tasks
 
-For bug fixes and tactical changes:
+`/uf.unleash` with a description (`/uf.unleash fix the login timeout`) routes small changes on its own: OpenSpec for focused changes, a quick tier for trivial fixes. For explicit control over a bug fix or tactical change, run the steps yourself:
 
 ```text
 /opsx-propose fix-the-bug    # create proposal + design + tasks

@@ -12,6 +12,8 @@ tags: ["unleash", "swarm", "autonomous", "pipeline", "speckit"]
 contributors: ["Unbound Force"]
 ---
 
+> **Updated December 2026:** this post walks through a Speckit-tier run. `/uf.unleash` now also routes new changes to OpenSpec or a quick tier, asks clarify questions instead of exiting, asks you about each spec-review finding, and retries build and test failures before stopping. See [Common Workflows](/docs/getting-started/common-workflows/#autonomous-pipeline-unleash) for the current behavior.
+
 ## The Manual Pipeline Problem
 
 AI coding agents are powerful, but they are not self-directing. A typical agent-assisted development workflow looks like this:
@@ -49,9 +51,9 @@ The pipeline scans your spec for `[NEEDS CLARIFICATION]` markers — questions t
 
 If [Dewey](/docs/getting-started/knowledge/) (the swarm's knowledge retrieval system) is available, `/uf.unleash` attempts to resolve each question automatically by searching across your organization's documentation, GitHub issues, and related specs. Questions that Dewey can answer are resolved silently and recorded in the spec.
 
-Questions that Dewey cannot answer are collected and presented to you as an exit point. You answer them in the spec and re-run `/uf.unleash`.
+Questions that Dewey cannot answer are asked one at a time, with the spec's stated default offered first. Any you defer are collected into an exit point: you answer them in the spec and re-run `/uf.unleash`.
 
-If Dewey is not configured, all clarification questions exit for human input. The pipeline is the same — you answer more questions yourself.
+If Dewey is not configured, you are asked every clarification question. The pipeline is the same — you answer more questions yourself.
 
 ### 2. Plan
 
@@ -75,7 +77,7 @@ Generates a dependency-ordered task list (`tasks.md`) organized by user story. E
 
 Runs [The Divisor](/docs/team/the-divisor/) review council in spec review mode. The council's personas evaluate the spec artifacts for completeness, testability, ambiguity, governance gaps, and cross-spec consistency.
 
-LOW and MEDIUM findings are auto-fixed. If HIGH or CRITICAL findings remain, the pipeline exits with the findings and suggests running `/speckit.clarify` to address them.
+If the council requests changes, the pipeline asks you about each finding: apply the suggested fix, override it with a reason, see more context, or pause. LOW and MEDIUM findings can be fixed in one go; HIGH and CRITICAL ones always need a decision of their own. If you pause, the pipeline exits and suggests running `/speckit.clarify` to address the findings.
 
 ### 5. Implement
 
@@ -84,7 +86,7 @@ Executes tasks phase by phase. Within each phase:
 - **Sequential tasks** run in order via the [Cobalt-Crush](/docs/team/cobalt-crush/) developer agent
 - **Parallel tasks** (marked `[P]`) spawn independent [Replicator](/docs/getting-started/developer/#working-with-replicator) workers, each in a dedicated git worktree, up to 4 concurrent workers
 
-After each phase, the pipeline runs the CI build and test commands (derived from `.github/workflows/`, not hardcoded). If anything fails, it exits with the failure details.
+After each phase, the pipeline runs the CI build and test commands (derived from `.github/workflows/`, not hardcoded). If a failure was caused by this change, Cobalt-Crush tries to fix it, up to 3 times; only a failure that survives those attempts exits with the details.
 
 If Replicator worktrees are not available, parallel tasks fall back to sequential execution. The pipeline adapts to whatever tools are installed.
 
@@ -120,9 +122,9 @@ Presents structured output:
 
 | Exit Point                  | Why It Pauses                                 | What You Do                                       |
 | --------------------------- | --------------------------------------------- | ------------------------------------------------- |
-| Unanswerable clarification  | Dewey could not resolve a spec question       | Answer the question in spec.md, re-run `/uf.unleash` |
-| HIGH/CRITICAL spec findings | Review council found serious spec issues      | Run `/speckit.clarify`, re-run `/uf.unleash`         |
-| Build/test failure          | CI commands failed after a phase              | Fix the failure, re-run `/uf.unleash`                |
+| Deferred clarification      | You deferred a question Dewey couldn't answer | Answer the question in spec.md, re-run `/uf.unleash` |
+| Unresolved spec findings    | You paused, or 3 review rounds didn't clear them | Run `/speckit.clarify`, re-run `/uf.unleash`      |
+| Build/test failure          | Checks still failed after 3 fix attempts      | Fix the failure, re-run `/uf.unleash`                |
 | Merge conflict              | Parallel workers produced conflicting changes | Resolve conflicts, re-run `/uf.unleash`              |
 | Exhausted code review       | 3 review iterations without full approval     | Fix remaining findings, re-run `/uf.unleash`         |
 

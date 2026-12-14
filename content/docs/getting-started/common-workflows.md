@@ -28,24 +28,54 @@ toc: true
 
 ### The Pipeline
 
-| Step | Name              | Description                                                                                                                                                                        |
-| ---- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | **Clarify**       | Scans spec.md for `[NEEDS CLARIFICATION]` markers. Uses Dewey semantic search to auto-resolve. Exits to human only for unanswerable questions.                                     |
-| 2    | **Plan**          | Delegates to Cobalt-Crush to generate `plan.md` via `/speckit.plan`                                                                                                                |
-| 3    | **Tasks**         | Delegates to Cobalt-Crush to generate `tasks.md` via `/speckit.tasks`                                                                                                              |
-| 4    | **Spec Review**   | Runs the review council in Spec Review Mode. Auto-fixes LOW/MEDIUM findings. Exits on HIGH/CRITICAL.                                                                               |
-| 5    | **Implement**     | Parses `tasks.md` for phases. `[P]` parallel tasks run via Replicator worktrees (up to 4 concurrent workers). Phase checkpoints run CI commands derived from `.github/workflows/`. |
-| 6    | **Code Review**   | Runs the review council in Code Review Mode. Includes Phase 1a CI soft gate with causality analysis, Phase 1b Gaze quality analysis, and Divisor agent reviews. Up to 3 fix iterations. |
-| 7    | **Retrospective** | Analyzes the session and stores learnings in Dewey semantic memory.                                                                                                                |
-| 8    | **Demo**          | Presents structured demo instructions: what was built, how to verify, key files changed, and next steps.                                                                           |
+| Step | Name              | Description                                                                                                                                                                                                                                  |
+| ---- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | **Clarify**       | Scans spec.md for `[NEEDS CLARIFICATION]` markers and resolves what it can with Dewey. Asks you each remaining question, one at a time; questions you defer become a clarify exit. Speckit only.                                         |
+| 2    | **Plan**          | Delegates to Cobalt-Crush to generate `plan.md` via `/speckit.plan`.                                                                                                                                                                         |
+| 3    | **Tasks**         | Delegates to Cobalt-Crush to generate `tasks.md` via `/speckit.tasks`.                                                                                                                                                                       |
+| 4    | **Spec Review**   | Runs the review council in Spec Review Mode. On REQUEST CHANGES, asks you about each finding before any spec file changes (see [Spec review decisions](#spec-review-decisions)). Up to 3 review rounds.                                   |
+| 5    | **Implement**     | Parses `tasks.md` for phases. `[P]` parallel tasks run via Replicator worktrees (up to 4 concurrent workers). Each phase ends with a checkpoint that runs the build and test commands; failures go through the [fix loop](#build-and-test-fix-loop). |
+| 6    | **Code Review**   | Runs every pre-flight check first, separating failures this branch caused from pre-existing ones, then dispatches the review council in Code Review Mode, with Gaze quality analysis when installed. Up to 3 fix iterations.               |
+| 7    | **Retrospective** | Analyzes the session and stores at least one learning in Dewey semantic memory.                                                                                                                                                             |
+| 8    | **Demo**          | Presents what was built, how to verify it, key files changed, test results, and next steps, and saves that summary for `/uf.finale`.                                                                                                       |
 
 ### Key Capabilities
 
-- **Dewey-powered clarification**: Auto-resolves spec ambiguities using semantic search. Falls back to human input when Dewey is unavailable or results are insufficient.
+- **No pauses between steps**: once started, `/uf.unleash` moves from step to step without asking for confirmation. The only questions it asks mid-pipeline are the clarify questions in step 1 and the per-finding decisions in step 4.
+- **Dewey-powered clarification**: auto-resolves spec ambiguities using semantic search, then asks you the rest instead of exiting. You can answer, pick the spec's stated default, or defer a question.
 - **Parallel Replicator workers**: `[P]`-marked tasks execute in parallel via git worktrees (up to 4 concurrent). Falls back to sequential when Replicator is not installed.
-- **Resumability**: Probes filesystem state on startup to detect completed steps. Resumes from the first incomplete step. All progress is persisted in spec artifacts (plan.md, tasks.md checkboxes, spec-review marker).
-- **Graceful exit points**: Every exit (unanswerable questions, HIGH/CRITICAL findings, worker failures, merge conflicts, test failures, review exhaustion) includes actionable next steps and resume instructions.
-- **CI command derivation**: Build and test commands are derived from `.github/workflows/` files, not hardcoded.
+- **Resumability**: on startup, it probes the spec artifacts (clarification markers, `plan.md`, `tasks.md` checkboxes) and the review results saved under `.uf/artifacts/dispatch/`, then resumes from the first incomplete step. The saved review results are the authority, so a resume stays correct even when checkpoint state is missing or stale.
+- **CI command derivation**: build and test commands are derived from `.github/workflows/` and local tool configs, not hardcoded.
+
+### Spec Review Decisions
+
+When the spec review returns REQUEST CHANGES, `/uf.unleash` goes through the findings from most to least severe. For each one it shows the details and a recommendation, then asks you to choose:
+
+- **Apply suggested fix** — apply the fix for this finding. Available at every severity, because you chose it.
+- **Override & continue** — waive the finding with a recorded reason; it is listed as an advisory in the final report.
+- **Show more context** — print the full finding, then ask again.
+- **Pause & exit** — stop here with the unresolved findings listed.
+- **Apply all remaining LOW/MEDIUM fixes** — offered on LOW and MEDIUM findings only; never touches HIGH or CRITICAL ones.
+
+No spec file changes and no finding is waived without your choice, and the pipeline never moves past a HIGH or CRITICAL finding on its own. After fixes, the council reviews again; if REQUEST CHANGES persists after 3 rounds, the pipeline exits.
+
+### Build and Test Fix Loop
+
+At each blocking gate — the quick tier's pre-flight check, the per-phase checkpoints in step 5, and the pre-flight checks before code review — a failing check doesn't stop the pipeline straight away. Failures are first classified: only ones this branch caused (or whose cause is unknown) enter the loop, while pre-existing and environmental failures never do. Cobalt-Crush diagnoses and fixes the failure, the same checks run again, and this repeats up to 3 times. The count survives a resume, so the 3 attempts are shared across sessions. Only failures that persist after the third attempt exit the pipeline.
+
+### Where It Exits
+
+`/uf.unleash` is autonomous, not unattended. It exits in five situations:
+
+| Exit                       | What you do                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Deferred clarify questions | Answer them in spec.md, then re-run `/uf.unleash`.                                                                |
+| Unresolved spec findings   | Speckit: run `/speckit.clarify`. OpenSpec: edit the artifacts in `openspec/changes/<name>/`. Then re-run `/uf.unleash`. |
+| Build or test failures     | Fix what the fix loop could not, then re-run `/uf.unleash`.                                                       |
+| Merge conflict             | Resolve the conflicts a parallel worker left, then re-run `/uf.unleash`.                                          |
+| Code review exhausted      | Address the findings left after 3 review iterations, then re-run `/uf.unleash`.                                   |
+
+Every exit message says what happened, what to do next, and how to resume, with guidance that matches the workflow tier. The demo's next steps work the same way: `/uf.finale` to open the PR, plus `/speckit.clarify` (Speckit) or editing `openspec/changes/<name>/` (OpenSpec) to refine.
 
 ### Tier Routing
 
@@ -64,24 +94,27 @@ Quick changes skip the spec-artifact steps (clarify, plan, tasks, spec review) a
 
 After `/uf.unleash` completes, the demo step suggests running `/uf.finale` to commit, push, and create a PR.
 
-See also: [From Spec to Demo in One Command](/blog/unleash-in-practice/) — a narrative walkthrough of the pipeline.
+See also: [From Spec to Demo in One Command](/blog/unleash-in-practice/) — a narrative walkthrough of a Speckit-tier run.
 
 ## End-of-Branch Workflow (`/uf.finale`) {#end-of-branch-workflow-finale}
 
 `/uf.finale` automates the end-of-branch workflow — one command to stage, commit, push, create a PR, watch CI, and return to main. The PR stays open for human review.
 
-### The 8-Step Workflow
+### The 9-Step Workflow
 
-| Step | Name                        | Description                                                                         |
-| ---- | --------------------------- | ----------------------------------------------------------------------------------- |
-| 1    | **Branch Safety Gate**      | Verifies not on `main`. Notes the branch name.                                      |
-| 2    | **Check for Changes**       | Inspects working tree. If clean, checks for unpushed commits or existing PR.        |
-| 3    | **Generate Commit Message** | Analyzes staged changes, generates conventional commit message, shows for approval. Appends [AI attribution](#structured-pr-descriptions) to the commit. |
-| 4    | **Push to Remote**          | Sets upstream if needed (`git push -u origin <branch>`).                            |
-| 5    | **Create or Find PR**       | Creates PR via `gh pr create` with a [structured PR body](#structured-pr-descriptions), or finds an existing one. Respects [PR templates](#structured-pr-descriptions) when present. |
-| 6    | **Watch CI Checks**         | `gh pr checks --watch`. Stops on failure with options.                              |
-| 7    | **Return to Main**          | `git checkout main && git pull`.                                                    |
-| 8    | **Summary**                 | Displays completion report: branch, commit, PR, checks, status.                     |
+| Step | Name                      | Description                                                                                                                                                                                                         |
+| ---- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | **Branch Safety Gate**    | Stops if you are on `main`.                                                                                                                                                                                         |
+| 2    | **Check for Changes**     | Stages the working tree, warning first if any file looks like a secret. With nothing to stage, it goes on to push unpushed commits or find an existing PR.                                                          |
+| 3    | **Commit Message**        | Generates a conventional commit message with [AI attribution](#ai-attribution) and shows it for approval, editing, or replacement.                                                                                  |
+| 4    | **Sync with Base Branch** | Fetches the PR's base branch (`upstream`, else `origin`). If your branch is behind, offers to rebase onto it, continue without rebasing (the PR body then notes how far behind it is), or abort. A rebase conflict is aborted cleanly and stops the run. |
+| 5    | **Push**                  | Asks before pushing. After a rebase, it pushes with `--force-with-lease`, never a plain force push.                                                                                                               |
+| 6    | **Create or Find PR**     | Finds the existing PR, or builds a [structured PR body](#structured-pr-descriptions) and asks before creating one. In a fork, first asks whether to target the upstream repository or your fork.                   |
+| 7    | **Watch CI Checks**       | Waits for the checks. On a failure, offers to investigate, re-run, or stop; on a merge conflict, goes to [conflict recovery](#conflict-recovery).                                                                    |
+| 8    | **Return to Main**        | Switches back to `main` and pulls.                                                                                                                                                                                  |
+| 9    | **Summary**               | Reports the branch, commit, PR, checks, and status.                                                                                                                                                                 |
+
+Every confirmation is a menu of labeled choices rather than a free-text yes or no, and each one is asked again if the session resumes mid-run.
 
 **Dewey learnings stay off the branch**: the staging step stages everything except `.uf/dewey/learnings/`. Learnings stay untracked and reach `main` through a separate `chore/dewey-learnings-*` PR, so they never add commits to the PR under review. Compiled articles under `.uf/dewey/compiled/` still go in the feature PR.
 
@@ -89,8 +122,8 @@ See also: [From Spec to Demo in One Command](/blog/unleash-in-practice/) — a n
 
 When `/uf.finale` creates a PR, it generates a structured body with these sections:
 
-- **Summary** — what the change does and why, derived from the branch's commit history and spec artifacts
-- **How to Test** — concrete steps a reviewer can follow to verify the change
+- **Summary** — what the change does and why. After a `/uf.unleash` run, it uses the demo's "what was built"; otherwise it is derived from the branch's commit history. When tier routing recorded an originating issue, `Closes #<N>` follows the summary.
+- **How to Test** — concrete steps a reviewer can follow to verify the change, taken from the `/uf.unleash` demo's "how to verify" when there is one, else from the spec artifacts or the diff
 - **How to Demo** — how to demonstrate the feature to stakeholders
 - **Key Files Changed** — the most important files with brief descriptions of what changed in each
 
@@ -118,22 +151,24 @@ If the repository contains a PR template (`.github/PULL_REQUEST_TEMPLATE.md`), `
 - Never stages secret files (`.env`, `credentials.json`, `*.key`, `*.pem`) without warning
 - Never commits without user approval of the commit message
 - Never creates a PR without user approval
+- Never rebases or force-pushes without confirmation, and never uses `git push --force`: a rewritten branch is pushed with `--force-with-lease`
+- Never commits an AI-assisted conflict resolution without your approval
 - Uses `--body-file` instead of inline `--body` to safely handle AI-generated content containing shell metacharacters
 - If any step fails, stops immediately with context and options
 
 ### Conflict Recovery
 
-When the push step (step 4) fails because the remote branch has diverged, `/uf.finale` enters conflict recovery mode and presents five options:
+When the CI step (step 7) finds that the PR conflicts with its target branch, `/uf.finale` offers five options:
 
-| Option | Name                       | Description                                                                                      |
-| ------ | -------------------------- | ------------------------------------------------------------------------------------------------ |
-| 1      | **Retry**                  | Attempts the push again (useful if the conflict was transient).                                  |
-| 2      | **Manual Resolution**      | Prints step-by-step instructions for resolving conflicts locally with `git pull --rebase`.       |
-| 3      | **Abort**                  | Stops the workflow and returns to the shell without changes.                                     |
-| 4      | **Force Push**             | Overwrites the remote branch (`git push --force-with-lease`). Use with caution.                  |
-| 5      | **AI-Assisted Resolution** | Spawns a sub-agent to merge the target branch, identify conflicts, and resolve them with AI.     |
+| Option | Name                         | Description                                                                                                  |
+| ------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 1      | **Merge target branch**      | Merges the target branch into yours and pushes, with no force push needed. Stops if the merge conflicts.     |
+| 2      | **Rebase onto target**       | Rebases and pushes with `--force-with-lease`. Stops if the rebase conflicts or the force push is refused.    |
+| 3      | **Stop and resolve manually** | Reports the conflict and stops.                                                                              |
+| 4      | **Continue anyway**          | Finishes the run; the summary notes that CI did not run.                                                     |
+| 5      | **AI-assisted resolution**   | Merges the target branch and hands only the conflicted files to a sub-agent to resolve.                      |
 
-The AI-assisted option (5) spawns a `cobalt-crush-dev` sub-agent that merges the target branch into your feature branch, analyzes the intent of both sides using the diff context, resolves conflict markers programmatically, and creates a merge commit. After resolution, the normal push flow resumes. If the sub-agent cannot resolve the conflicts, `/uf.finale` falls back to manual resolution instructions.
+With option 5, a `cobalt-crush-dev` sub-agent resolves the conflicts by integrating both sides rather than picking one. You then see the staged diff and choose to commit and push, request edits, or discard the resolution and return to the menu. If conflicts remain, the merge is aborted and the menu comes back.
 
 `/uf.finale` works with Speckit (`NNN-*`), OpenSpec (`opsx/*`), and quick (`quick/*`) branches. It is the natural complement to `/uf.unleash` — `/uf.unleash` builds, `/uf.finale` wraps up the branch and creates a PR for review (closing the originating issue when tier routing recorded one).
 
