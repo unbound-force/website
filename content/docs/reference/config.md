@@ -153,6 +153,205 @@ setup:
 
 Skip tools you don't need. This speeds up `uf setup` and avoids installing dependencies for tools you won't use.
 
+## Review Council Configuration {#review-council-configuration}
+
+The review council isn't configured in `.uf/config.yaml`. It reads three files of its own in `.uf/`, each checked against a JSON Schema when it loads, so a bad value stops the review instead of quietly changing who reviews. All three are optional, and a missing file falls back to the built-in defaults.
+
+| File | Purpose | Owner |
+| --- | --- | --- |
+| `.uf/review-matrix.yaml` | Model profiles, which reviewers run in each mode and on which profile, and limits | Team, tracked |
+| `.uf/review-matrix.override.yaml` | Your own model and variant for each profile | You, gitignored |
+| `.uf/reviewer-capabilities.yaml` | Whether each Divisor persona reviews, and the change categories it covers | Team, tracked |
+
+### The Review Matrix
+
+`uf init` seeds this starter matrix:
+
+```yaml
+version: 3
+profiles:            # model slots; a profile with no model uses the session's model
+  lightweight: {}
+  standard: {}
+  heavy: {}
+defaults:            # the profile each mode uses for advisor runs
+  code: standard
+  spec: standard
+  triage: standard
+  feedback: standard
+always:              # per-agent profile for advisor runs, overriding defaults
+  divisor-adversary: heavy
+  divisor-sre: lightweight
+advisor:             # agents that get a profile-based run in each mode
+  code: [divisor-adversary, divisor-architect, divisor-curator, divisor-guard, divisor-sre, divisor-testing]
+  # spec, triage and feedback list the same six agents
+runs: {}             # explicit runs, per mode and agent, in order
+risk_augmentation:
+  enabled: true
+  agents: [divisor-adversary, divisor-architect]
+limits:
+  max_personas: 16
+  max_runs_per_persona: 3
+  max_total_runs: 24
+  max_parallel_runs: 4
+  per_run_timeout_seconds: 1200
+  max_reported_cost_usd: 25
+```
+
+The modes are `code`, `spec`, `triage`, and `feedback`. For each reviewer the council picks the runs in this order:
+
+1. **Explicit runs**: if `runs.<mode>.<agent>` exists, its entries are the agent's runs, in order. Each entry names a `profile` or a `model`, with an optional `variant`. An explicit run never falls back to the session's model, so an entry naming a profile with no model makes the review inconclusive.
+2. **Advisor run**: if the agent is listed in `advisor.<mode>`, it gets one run on its `always` profile, or the mode's `defaults` profile. If that profile has no model, the run uses the session's model.
+3. **Host fallback**: any other reviewer runs once on the session's model. To pin such a reviewer to a profile, add it to the mode's `advisor` list.
+
+For example, this runs the adversary twice in code reviews, once on the `standard` profile with a low variant and once on a named model:
+
+```yaml
+runs:
+  code:
+    divisor-adversary:
+      - profile: standard
+        variant: low
+      - model: provider/model-id
+        variant: high
+```
+
+`risk_augmentation` adds an extra run on a neighboring profile for risky changes: the adversary for security-sensitive changes, and the architect for diffs over 500 lines. The review commands in uf v0.25.0 don't request it, so for now the block has no effect.
+
+`limits` caps a review: at most 16 personas, 3 runs per persona, and 24 runs in total, with 4 running at once. Each run times out after 1,200 seconds, and reported cost is capped at $25. Optional `per_run_timeout_ceiling_seconds` and `per_run_timeout_tiers` settings give heavier profiles longer timeouts.
+
+### Choosing Your Models
+
+Profiles in the tracked matrix usually carry no model, so the team shares structure but not model choices. Each developer sets models in the gitignored override:
+
+```yaml
+# .uf/review-matrix.override.yaml
+profiles:
+  standard:
+    model: provider/model-id
+    variant: high
+  heavy:
+    model: provider/other-model-id
+```
+
+Only `profiles.<name>.model` and `profiles.<name>.variant` are allowed. Any other key, such as `defaults` or `runs`, fails validation, so an override can't change which reviewers run. Keys you leave out fall through to the tracked matrix.
+
+### Reviewer Capabilities
+
+`.uf/reviewer-capabilities.yaml` lists every Divisor persona the council may find:
+
+```yaml
+version: 1
+reviewers:
+  - agent: divisor-architect
+    capability: review
+    scopes: [standard, cli-ux, ci-cd, documentation]
+  - agent: divisor-scribe
+    capability: content
+    scopes: []
+```
+
+- `capability: content` personas, such as the Scribe, Herald, and Envoy, never review.
+- The adversary and the guard review every change. The curator reviews documentation and user-facing changes.
+- Every other reviewer runs only when one of its `scopes` matches the change's categories: `security`, `cli-ux`, `test-quality`, `documentation`, `ci-cd`, `dependencies`, or `standard`. A full-panel review includes every review persona.
+
+If the council finds a `divisor-*` agent with no entry here, it stops with a message naming the agent: "add an entry for `<agent>` to .uf/reviewer-capabilities.yaml".
+
+### What `uf init` Keeps
+
+`.uf/review-matrix.yaml` and `.uf/reviewer-capabilities.yaml` are seeded once on the first `uf init`. Plain re-runs leave them alone, so your entries survive. `uf init --force` resets both to uf's versions and discards your changes. A side effect: when a uf release updates the shipped capability list, a re-run doesn't bring that update into your file.
+
+`.uf/review-matrix.override.yaml` is seeded once as a comment-only stub, by the first `uf init` or by `uf init --overrides`, and never changed afterwards, even by `--force`.
+
+See [Adding a Custom Reviewer](/docs/tutorials/custom-reviewer/) for a walkthrough.
+
+## Delegation Model Matrix {#delegation-model-matrix}
+
+`uf_delegate_command`, the tool `/uf.unleash` and `/uf.run-pipeline-plan` use to run commands in child sessions, picks each child's model from a matrix of capabilities. Spec and plan writing can run on a different model than code. It follows the review matrix pattern: a tracked file holds the structure, and a gitignored override holds each developer's models.
+
+| File | Purpose |
+| --- | --- |
+| `.uf/model-matrix.yaml` | Capability profiles, the `packs` mapping (convention pack to capability), `defaults` by task kind, optional `agents` pins, and `classifier` settings |
+| `.uf/model-matrix.override.yaml` | Your model for each profile, and the classifier's LLM endpoint. Gitignored |
+
+Without a matrix, delegation works as it always has: the child runs on the session's model.
+
+### The Starter Matrix
+
+```yaml
+version: 1
+profiles:            # 1 to 32 capabilities; a profile with no model uses the session's model
+  spec-authoring: {}
+  code-writing: {}
+  content-writing: {}
+  mechanical: {}     # used only when a delegation names it
+packs:               # convention pack -> capability
+  meta-prompt: spec-authoring
+  go: code-writing
+  typescript: code-writing
+  python: code-writing
+  content: content-writing
+defaults:            # by task kind
+  plan: spec-authoring
+  tasks: spec-authoring
+  implement: code-writing
+agents: {}           # optional per-agent capability pins
+classifier: {}
+```
+
+When it loads, every `packs` key must have a pack file in `.opencode/uf/packs/`, and every `packs`, `defaults`, and `agents` value must name a declared profile. `agents` can't pin `divisor-*` reviewers, which the review matrix governs. The tracked file can't hold the classifier's LLM settings, which belong in the override.
+
+### How a Model Is Chosen
+
+The first match wins:
+
+1. a `model` the delegation names
+2. a `profile` the delegation names
+3. a `pack` the delegation names, which also tells the child to load that pack before writing
+4. an `agents` pin for the delegated agent
+5. the `defaults` entry for the task kind
+6. for `implement` and unknown task kinds, the classifier
+7. the session's model
+
+A profile or pack that doesn't exist fails the delegation with a message saying how to fix it. A matrix model is also skipped when its usable context window can't hold the delegation's prompt plus a working margin, which defaults to 24,000 tokens and is set by `selection.footprint_margin_tokens`.
+
+The classifier first asks a hidden `model-matrix-classifier` agent, which reads the feature's spec, plan, tasks, and code and answers with a pack and a confidence. If that fails, it can call an LLM endpoint you configure in the override. The first answer at or above the confidence threshold (default 0.6) naming a pack in the matrix wins. Otherwise the task-kind default applies. A classifier failure never blocks delegation.
+
+### Your Models and Credentials
+
+```yaml
+# .uf/model-matrix.override.yaml
+profiles:
+  spec-authoring:
+    model: provider/model-id
+  code-writing:
+    model: provider/other-model-id
+    variant: fast
+classifier:
+  llm:
+    endpoint: https://llm.example.com/v1/chat/completions
+    model: classifier-model-id
+    apiKey: "{env:MY_API_KEY}"
+```
+
+Only `profiles.*.model`, `profiles.*.variant`, and `classifier.llm.*` are allowed. Any other key fails validation. The API key must come from an environment variable with `{env:VAR}`. Nothing credential-shaped is tracked.
+
+Every delegation records how its model was chosen (`selection_source`), the pack, the capability, the model, and the classifier's confidence. These appear in its result and its checkpoint data.
+
+### What `uf init` Deploys
+
+`uf init` gives every project it scaffolds a working matrix:
+
+| File | On re-runs |
+| --- | --- |
+| `.uf/model-matrix.yaml` | Seeded once; your edits survive, and `--force` replaces it |
+| `.uf/schemas/model-matrix/` | Refreshed when uf's copy changes |
+| `.opencode/uf/packs/meta-prompt.md` | Refreshed when uf's copy changes |
+| `.opencode/uf/packs/meta-prompt-custom.md` | Seeded once, never overwritten |
+| `.opencode/agents/model-matrix-classifier.md` | Seeded once, then skipped |
+| `.uf/model-matrix.override.yaml` | Seeded once as a comment-only stub, never changed, even by `--force` |
+
+The starter matrix names the `meta-prompt` pack, so the deployed `meta-prompt.md` is what makes it valid. Projects scaffolded before uf deployed that pack have a matrix that fails to load, and every delegation fails with `MATRIX_INVALID`. Re-running `uf init` fixes them. `uf init --divisor` skips the matrix and its schemas, since Divisor-only projects don't delegate, but still deploys the meta-prompt packs.
+
 ## See Also
 
 - [Common Workflows](/docs/getting-started/common-workflows/) -- Slash commands and end-to-end workflows
