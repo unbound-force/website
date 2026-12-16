@@ -1,8 +1,8 @@
 # CI: build the site on every pull request, the same way
 # deploy-gh-pages.yml builds it for GitHub Pages, without deploying.
 # "CI OK" is the required check on main (unbound-force/.github's
-# safe-settings/repos/website.yml), so nothing merges, by hand or by gh-hud's
-# auto-merge, until it passes. Chore PRs (Dewey learnings, gh-hud toolkit
+# safe-settings/repos/website.yml), so nothing merges, by hand or by
+# auto-merge, until it passes. Chore PRs (Dewey learnings, toolkit
 # rollouts) skip the build: see the scope job.
 name: CI
 
@@ -22,7 +22,7 @@ jobs:
   # code == 'false' only for a pull request whose changed files are all:
   #   - regular .md files under learnings_dir (Dewey learnings), from anyone; or
   #   - under toolkit_paths, in a PR toolkit_author opened from a
-  #     chore/toolkit-* branch (gh-hud toolkit rollouts; the branch pattern is
+  #     chore/toolkit-* branch (toolkit rollout PRs; the branch pattern is
   #     fixed in pr-scope.yml).
   # Everything else, and every push, is code == 'true'. The inputs below are
   # pr-scope.yml's defaults, spelled out so the skip policy reads here.

@@ -135,7 +135,7 @@ Both commands can store Dewey learnings: the council's lesson proposals in Step 
 - The Commit scope rule in `AGENTS.md` says learnings must not be committed on a feature or PR branch.
 - Compiled articles under `.uf/dewey/compiled/` still go in the feature PR.
 
-The learnings reach `main` through a separate pull request on a branch named like `chore/dewey-learnings-<checkout>-<date>`, for example `chore/dewey-learnings-merlin-20261108`. In `unbound-force/unbound-force`, gh-hud — the pull-request automation toolkit in that repository, which also dispatches `/uf.review-pr` and `/uf.address-feedback` — opens that PR once a day per checkout. Without it, open one by hand from `main`. Before pushing by hand, review the learning files for credentials or quoted secrets: the automated publish flow screens learnings for these, and the by-hand path does not — learnings-only pull requests run no CI, and a `--fill` pull-request body comes from the commit message, so reviewers never see the file contents.
+The learnings reach `main` through a separate pull request on a branch named like `chore/dewey-learnings-<checkout>-<date>`, for example `chore/dewey-learnings-merlin-20261108`. Some setups run automation that opens that PR once a day per checkout. Without it, open one by hand from `main`. Before pushing by hand, review the learning files for credentials or quoted secrets: the automated publish flow screens learnings for these, and the by-hand path does not — learnings-only pull requests run no CI, and a `--fill` pull-request body comes from the commit message, so reviewers never see the file contents.
 
 ```bash
 git switch -c chore/dewey-learnings-merlin-20261108 main
@@ -195,7 +195,7 @@ The light check does not post it. It sets the review mode to `full` and continue
 | 1 | `/uf.review-pr` | First review: full council, severity-labeled findings |
 | 2 | `/uf.address-feedback` | Code changes only for CRITICAL and HIGH; MEDIUM and LOW filed or answered and resolved; pre-flight gate, no council |
 | 3 | `/uf.review-pr` | Light check verifies the earlier findings and approves, or escalates to the council |
-| 4 | gh-hud or by hand | Learnings reach `main` through a `chore/dewey-learnings-*` PR |
+| 4 | Automation or by hand | Learnings reach `main` through a `chore/dewey-learnings-*` PR |
 
 ## Further Reading
 
