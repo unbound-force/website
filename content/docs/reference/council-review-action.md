@@ -12,7 +12,7 @@ toc: true
 
 The council-review-action is a composite GitHub Action that adds multi-perspective AI code review to pull requests. It runs the same Divisor review council used locally by `/uf.review-council`, but in a CI environment where reviews happen automatically on every PR.
 
-Nine Divisor personas are discovered and invoked in parallel -- six focused on code review and three on content. Each evaluates through a different lens:
+The action invokes the personas `.uf/reviewer-capabilities.yaml` registers as reviewers, in parallel -- six focused on code review. The three content personas (Scribe, Herald, and Envoy) never join the review panel. Each reviewer evaluates through a different lens:
 
 **Review Personas**
 
@@ -33,7 +33,7 @@ Nine Divisor personas are discovered and invoked in parallel -- six focused on c
 | **Herald** | Blog and announcement opportunities -- release notes, feature write-ups |
 | **Envoy** | Public communications -- messaging clarity, brand voice, community updates |
 
-Each persona has exclusive ownership boundaries -- a finding like "missing error handling" is raised by exactly one persona (the Adversary), not duplicated across multiple reviewers. This prevents overlap and ensures each finding comes from the agent with the deepest domain expertise. The content personas participate in the review council but defer code-level findings to the review personas -- their focus is documentation completeness, content opportunities, and communication quality.
+Each persona has exclusive ownership boundaries -- a finding like "missing error handling" is raised by exactly one persona (the Adversary), not duplicated across multiple reviewers. This prevents overlap and ensures each finding comes from the agent with the deepest domain expertise. The content personas never join the review panel -- `.uf/reviewer-capabilities.yaml` classifies them as `capability: content`, which review commands never run. Their focus is documentation completeness, content opportunities, and communication quality, carried into reviews by the Curator.
 
 The action assists human reviewers by surfacing issues that are easy to miss in manual review -- security edge cases, architectural drift, test quality gaps, and operational concerns. It does not replace human review. The structural differentiator is the multi-persona architecture: rather than a single AI reviewer producing a monolithic report, independent agents evaluate the same diff through different quality dimensions, producing findings that are scoped, non-overlapping, and actionable.
 
@@ -42,7 +42,7 @@ The action assists human reviewers by surfacing issues that are easy to miss in 
 The council-review-action uses a three-workflow chain to separate concerns and work within GitHub Actions' security model. Each workflow handles one stage of the review pipeline:
 
 ```text
-PR opened/updated --> Trigger --> Review (9 personas) --> Comment --> PR comments posted
+PR opened/updated --> Trigger --> Review (registered reviewers) --> Comment --> PR comments posted
 ```
 
 ### 1. Trigger Workflow
@@ -61,8 +61,8 @@ The review workflow is the core review engine. It:
 
 1. Clones the repository at the PR's head commit
 2. Discovers available Divisor personas from `.opencode/agents/divisor-*.md`
-3. Runs each persona against the PR diff using headless `opencode run` invocations
-4. Collects structured findings from each persona (severity, file, line, description)
+3. Runs each registered reviewer against the PR diff using headless `opencode run` invocations
+4. Collects structured findings from each reviewer (severity, file, line, description)
 5. Produces a consolidated review report
 
 The review workflow runs in a clean environment with access to the LLM provider (via secrets) but no write access to the repository. This enforces the separation between the doer and the judge -- review agents can read and analyze, but they structurally cannot modify code.
@@ -80,22 +80,22 @@ The three-workflow separation exists for security reasons. The `pull_request` ev
 
 ## Persona Discovery
 
-The action discovers review personas dynamically at runtime rather than hardcoding a fixed set. This means adding or removing a persona is a file operation, not a code change.
+The action discovers review personas dynamically at runtime rather than hardcoding a fixed set, and registers who actually reviews in `.uf/reviewer-capabilities.yaml`. Adding a reviewer means creating the agent file plus a capability entry -- still configuration, not a code change. A discovered `divisor-*` agent with no entry in the manifest stops the review with a message naming the agent and how to fix it.
 
 Discovery works as follows:
 
 1. The review workflow scans the `.opencode/agents/` directory in the repository
 2. It matches files with the `divisor-*.md` naming pattern
-3. Each matching file is treated as a review persona
+3. Each matching file is treated as a discovered agent; its `.uf/reviewer-capabilities.yaml` entry decides whether it reviews and which changes it covers
 4. The persona's frontmatter defines its review focus area, ownership boundaries, and out-of-scope topics
 
-The default personas ship with `uf init --divisor`: nine agents total (Guard, Architect, Adversary, SRE, Testing, Curator, Scribe, Herald, and Envoy). Because discovery is file-based, repositories with custom personas beyond the default nine will have all of them invoked automatically -- no configuration change is needed. Repositories can customize the review scope:
+The default personas ship with `uf init --divisor`: nine agents total (Guard, Architect, Adversary, SRE, Testing, Curator, Scribe, Herald, and Envoy), with `.uf/reviewer-capabilities.yaml` classifying the six review personas as `capability: review` and the three content personas as `capability: content`. Custom personas beyond the default nine must carry an entry in the same file before they run -- a discovered agent with no entry stops the review with a remediation message. Repositories can customize the review scope:
 
-- **Add a persona**: Create a new `divisor-<name>.md` file in `.opencode/agents/` with the appropriate frontmatter. The action picks it up on the next PR.
-- **Remove a persona**: Delete the corresponding `divisor-<name>.md` file. The action stops running that persona.
-- **Modify a persona**: Edit the persona's frontmatter to change its focus area or ownership boundaries.
+- **Add a reviewer**: Create a new `divisor-<name>.md` file in `.opencode/agents/` with the appropriate frontmatter, then add its entry to `.uf/reviewer-capabilities.yaml`. The action picks it up on the next PR. See [Adding a Custom Reviewer](/docs/tutorials/custom-reviewer/) for a walkthrough.
+- **Remove a reviewer**: Delete the corresponding `divisor-<name>.md` file and its `.uf/reviewer-capabilities.yaml` entry together. The action stops running that persona.
+- **Modify a reviewer**: Edit the persona's frontmatter to change its focus area, and its `.uf/reviewer-capabilities.yaml` entry to change which change categories it covers.
 
-This is the same discovery mechanism used by the local `/uf.review-council` command, ensuring consistency between local and CI reviews.
+Both the action and the local `/uf.review-council` command discover `divisor-*.md` agents and gate them through `.uf/reviewer-capabilities.yaml`, so local and CI reviews run the same panel. See [Review Council Configuration](/docs/reference/configuration/#review-council-configuration) for the files involved.
 
 ## Configuration
 
@@ -185,7 +185,7 @@ The typical workflow:
 3. **Push and create PR** -- the council-review-action fires automatically in CI, providing a second review pass
 4. **Optionally run `/uf.review-pr`** -- for CI causality analysis (classifying failures as PR-caused vs. pre-existing) and fix-branch offers for pre-existing issues
 
-The local `/uf.review-council` and the CI council-review-action use the same persona discovery mechanism and the same Divisor agents. The difference is context: the local command has access to your working tree and can run the CI gate against local changes, while the CI action reviews the PR diff in a clean environment.
+The local `/uf.review-council` and the CI council-review-action discover the same `divisor-*.md` agents and gate them through the same `.uf/reviewer-capabilities.yaml`, so both run the same review panel. The difference is context: the local command has access to your working tree and can run the CI gate against local changes, while the CI action reviews the PR diff in a clean environment.
 
 See the [Code Review Tutorial](/docs/getting-started/code-review-tutorial/) for a step-by-step walkthrough of the complete review lifecycle.
 

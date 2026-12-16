@@ -54,15 +54,15 @@ Running `uf init --divisor` deploys nine persona files -- six review-focused and
 | **Herald** | `divisor-herald.md` | Blog and announcement opportunities -- release notes, feature write-ups |
 | **Envoy** | `divisor-envoy.md` | Public communications -- messaging clarity, brand voice, community updates |
 
-Each persona has exclusive ownership boundaries -- a finding like "missing error handling" is raised by exactly one persona (the Adversary), not duplicated across reviewers. The content personas participate in the review council but defer code-level findings to the review personas.
+Each persona has exclusive ownership boundaries -- a finding like "missing error handling" is raised by exactly one persona (the Adversary), not duplicated across reviewers. The content personas never join the review panel -- `.uf/reviewer-capabilities.yaml` classifies them as `capability: content`, which review commands never run.
 
 ### What Happens
 
-The `uf init --divisor` command creates the `.opencode/agents/` directory (if it does not exist) and writes the persona files. These are the same agents used by the local `/uf.review-council` command. The council-review-action discovers them at runtime by scanning for files matching the `divisor-*.md` pattern.
+The `uf init --divisor` command creates the `.opencode/agents/` directory (if it does not exist) and writes the persona files. These are the same agents used by the local `/uf.review-council` command. The council-review-action discovers them at runtime by scanning for files matching the `divisor-*.md` pattern; which of them review is decided by `.uf/reviewer-capabilities.yaml`.
 
-You can customize the review scope by adding, removing, or editing persona files. The action picks up changes on the next PR.
+You can customize the review scope by adding, removing, or editing persona files, and by registering each reviewer in `.uf/reviewer-capabilities.yaml`. The action picks up changes on the next PR.
 
-> **Note**: The nine personas listed above are the default set shipped by `uf init --divisor`. However, the action discovers personas dynamically by scanning for `divisor-*.md` files at runtime. If your repository adds custom personas beyond the default nine, the action runs all of them automatically -- no configuration change is needed.
+> **Note**: The nine personas listed above are the default set shipped by `uf init --divisor`. The action discovers personas dynamically by scanning for `divisor-*.md` files at runtime, but only the ones `.uf/reviewer-capabilities.yaml` registers as reviewers run. If your repository adds custom personas beyond the default nine, add their entries to the manifest, or the review stops with a message naming the missing agent. See [Review Council Configuration](/docs/reference/configuration/#review-council-configuration).
 
 ## Step 2: Add the Trigger Workflow
 
@@ -167,9 +167,9 @@ jobs:
 The review workflow:
 
 1. Checks out the repository at the PR's head commit
-2. Discovers available Divisor personas by scanning `.opencode/agents/divisor-*.md`
-3. Runs each persona against the PR diff using headless `opencode run` invocations
-4. Collects structured findings (severity, file, line, description) from each persona
+2. Discovers available Divisor personas by scanning `.opencode/agents/divisor-*.md` and gates them through `.uf/reviewer-capabilities.yaml`
+3. Runs each registered reviewer against the PR diff using headless `opencode run` invocations
+4. Collects structured findings (severity, file, line, description) from each reviewer
 5. Uploads the consolidated review report as a workflow artifact
 
 The review workflow runs in a clean environment with access to the LLM provider (via secrets) but no write access to the repository. This enforces the separation between the doer and the judge -- review agents can read and analyze, but they cannot modify code.
