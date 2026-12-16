@@ -215,7 +215,9 @@ runs:
         variant: high
 ```
 
-`risk_augmentation` adds an extra run on a neighboring profile for risky changes: the adversary for security-sensitive changes, and the architect for diffs over 500 lines. The review commands in uf v0.25.0 don't request it, so for now the block has no effect.
+`risk_augmentation` adds one extra run on a neighboring profile for risky changes: the adversary for security-sensitive changes, and the architect for diffs over 500 lines. The extra run goes one tier up from the reviewer's profile, and a `heavy` reviewer gets its extra run on `standard`. The review commands follow `enabled`, so the starter matrix turns augmentation on. Set `enabled: false` to turn it off. `--full` reviews never add these runs, and the runs count toward `limits`.
+
+In uf v0.25.0 and earlier, the review commands never requested augmentation, so the block has no effect there.
 
 `limits` caps a review: at most 16 personas, 3 runs per persona, and 24 runs in total, with 4 running at once. Each run times out after 1,200 seconds, and reported cost is capped at $25. Optional `per_run_timeout_ceiling_seconds` and `per_run_timeout_tiers` settings give heavier profiles longer timeouts.
 
