@@ -210,7 +210,7 @@ Questions asked inside a child session can't reach you, so the child waits at th
 
 The run checks that the PR body has a `Closes #N` line for each of the item's issues and adds any that are missing. An item is done only when its PR exists and CI is green; on red CI it asks whether to re-run `/uf.unleash`, leave the item blocked, or move on. Between items it returns to a clean `main`, and it never merges a PR.
 
-As of uf v0.25.0, the command's guardrails are written for the Unbound Force repository itself: they target PRs at `unbound-force/unbound-force` and check the repository's scaffold copies. `uf init` still installs it in every project.
+The PR target comes from `/uf.finale`'s fork detection: when `origin` is a fork, the PR goes to the fork's parent; otherwise it goes to `origin`. In uf v0.25.0 and earlier, the guardrails were written for the Unbound Force repository itself and targeted every PR at `unbound-force/unbound-force`. Releases after v0.25.0 drop that ([unbound-force/unbound-force#1534](https://github.com/unbound-force/unbound-force/pull/1534)).
 
 ## New Feature (End-to-End) {#new-feature-end-to-end}
 
