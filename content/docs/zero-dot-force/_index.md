@@ -95,6 +95,23 @@ The merge gate is a reusable workflow with no model in it, and it is the only th
 
 Auto-merge is pinned to the head commit, so a later push can't merge on an old approval. The circuit breaker is an Actions variable, `BUMP_BOT_BREAKER`: set it to anything but `off` on the org or a repository and merges stop wherever it reaches.
 
+#### Approvals that count
+
+If the branch requires an approving review, a live APPROVE from the reviewer can be that review, so a Dependabot PR merges with no person involved. GitHub counts approvals only from accounts with write access, and it judges the reviewer App by its installation, not by the token a run uses. So the App's permissions depend on the mode:
+
+| Mode     | Contents permission on the App                       | Also needed                      |
+| -------- | ---------------------------------------------------- | -------------------------------- |
+| `shadow` | read                                                 | pull requests write, checks read |
+| `live`   | write, where the branch requires an approving review | pull requests write, checks read |
+
+Contents write means the App's key could mint a token that pushes. The caller workflow keeps each run from holding that power: it mints the run's token scoped down to `permission-contents: read`, `permission-pull-requests: write` and `permission-checks: read`, whatever the App is granted. Keep the key in the one repository that runs the reviewer.
+
+The approval still can't merge anything on its own:
+
+- The reviewer only reviews Dependabot's PRs. A person's PR still needs a person's approval.
+- If the branch rule requires approval of the most recent push, as `require_last_push_approval` does, GitHub refuses the App's approval of any commit the App pushed itself.
+- The merge gate's cooldown, vulnerability check, required status checks and circuit breaker all still apply.
+
 The [bump-bot README](https://github.com/zero-dot-force/bump-bot#readme) has the caller workflows for both pieces, the GitHub App permissions the reviewer needs, and every gate input.
 
 ## Next Steps

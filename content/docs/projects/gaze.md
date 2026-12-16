@@ -8,7 +8,7 @@ weight: 20
 toc: true
 ---
 
-> This page reflects Gaze v2.8.0. Run `gaze --help` for the latest.
+> This page reflects Gaze v2.9.0. Run `gaze --help` for the latest.
 
 ## What Gaze Does
 
@@ -107,7 +107,7 @@ Or via Go:
 go install github.com/unbound-force/gaze/v2/cmd/gaze@latest
 ```
 
-Gaze v2 ships as the Go module `github.com/unbound-force/gaze/v2` and needs Go 1.25 or later; the module path without the v2 suffix installs the old v1 line. `@latest` never selects a prerelease; install one by its tag.
+Gaze v2 ships as the Go module `github.com/unbound-force/gaze/v2`. Since v2.9.0, installing or building it from source needs Go 1.27.5 or later (v2.8.0 and earlier needed Go 1.25). With `GOTOOLCHAIN=auto`, Go's default, an older `go` downloads and switches to the required toolchain on its own; with `GOTOOLCHAIN=local` pinned below 1.27.5, the install fails. The Homebrew cask installs a prebuilt binary and isn't affected. The v2 module path is required; the module path without the v2 suffix installs the old v1 line. `@latest` never selects a prerelease; install one by its tag.
 
 Then scaffold the OpenCode integration in your project:
 
@@ -193,7 +193,7 @@ Gaze's own [CLI reference](https://github.com/unbound-force/gaze/tree/main/docs/
 
 `gaze init --ci` adds a starter workflow, `.github/workflows/gaze-ai-report.yml`, alongside the `.opencode/` files. It has two jobs: one runs your tests and uploads coverage, and the other calls Gaze's reusable `reusable_gaze_ai_report.yml` workflow to write the report. The caller it writes depends on the project marker at the repository root:
 
-- **Go** (`go.mod`): `setup-go` with the version from the `go` directive (falling back to 1.25 with a warning), then `go test -coverprofile`.
+- **Go** (`go.mod`): `setup-go` with the version from the `go` directive (falling back to 1.27 with a warning), then `go test -coverprofile`.
 - **Node** (`package.json`): Node 24 with the TypeScript analyzer. The test step matches your runner: `npm test -- --coverage` for vitest or jest, `bun test --coverage --coverage-reporter=lcov` when the project uses Bun, or `node --test --experimental-test-coverage` with an lcov reporter for `node:test`. Coverage is staged under `$RUNNER_TEMP` before upload, because `actions/upload-artifact` skips dot-prefixed paths. If your workflow came from v2.7.0, regenerate it with `gaze init --ci --force`.
 - **Python** (`pyproject.toml`): Python 3.12 with `pytest --cov` and the Python analyzer.
 
@@ -202,6 +202,8 @@ With no marker, Gaze skips the CI workflow with a warning and still writes the `
 The workflow is yours: later `gaze init --ci` runs leave it alone, and only `--force` regenerates it. Its thresholds (`max-crapload`, `max-gaze-crapload`, `min-contract-coverage`) start commented out, so it only reports until you choose values. The `uses:` reference is pinned to the release tag of the Gaze that wrote it; `--gaze-version` sets a different tag. Gaze refuses a pin below v2.3.0 for Go or v2.7.0 for Node and Python (the first releases whose reusable workflow has the inputs that caller passes), or a development build, before writing anything. In practice, pin v2.7.1 or later for every language: on earlier tags, a threshold input you leave unset arrives as `0` and is enforced, so the first run can fail. If your policy pins reusable workflows by commit, as the Unbound Force repos do, replace the tag with its 40-character commit SHA; the generated workflow says so in a comment.
 
 The reusable workflow takes the coverage artifact and an optional `opencode-config` secret holding your full opencode configuration. For other languages, it also takes `analyzer`, `language`, `packages`, `setup`, `node-version` and `python-version`. A threshold input left at its default of `-1` is report-only; `0` is a live threshold. If you'd rather not use an AI secret at all, run `gaze report --format=markdown` in your own workflow instead.
+
+The reusable workflow installs Gaze by compiling the release you pin, so from v2.9.0 that install needs Go 1.27.5. Its `go-version` input now defaults to `1.27`; a lower value still works under `GOTOOLCHAIN=auto`, which forwards to 1.27.5, but fails if the runner pins `GOTOOLCHAIN=local`.
 
 When Gaze shows an AI adapter's error output, it replaces the values of environment variables whose names contain `KEY`, `TOKEN`, `SECRET` or `CONFIG_CONTENT` with `[REDACTED:<VAR>]`, along with any other inherited value of 32 bytes or more. GitHub masks a secret in logs only where its exact value appears, so it masks the whole `opencode-config` value but not the API key inside it when the key shows up by itself. Also store the bare API key as its own secret (for example `OPENCODE_API_KEY`) so the key is masked too.
 
@@ -322,7 +324,12 @@ For the complete type reference, see the [protocol documentation](https://github
 
 These details are primarily relevant for understanding Gaze's output and accuracy characteristics:
 
-- **SSA degradation diagnostics.** When SSA (Static Single Assignment) construction fails for a package (e.g., due to upstream toolchain issues), Gaze degrades gracefully instead of failing. The CRAP output includes `ssa_degraded_packages` listing affected packages, and the text report shows an SSA diagnostics section. Metrics for degraded packages are based on AST-only analysis with reduced accuracy.
+- **SSA degradation diagnostics.** When SSA (Static Single Assignment) construction fails for a package (e.g., due to upstream toolchain issues), Gaze degrades gracefully instead of failing. Contract coverage is unavailable for that package, and its other metrics come from AST-only analysis with reduced accuracy. Since v2.9.0, each degraded package comes with its cause:
+  - stderr prints `warning: SSA degraded for <package>: <cause>, contract coverage unavailable`, and the text, markdown and HTML reports list each one as `<package>: <cause>`.
+  - JSON adds `ssa_degraded_details`, a list of `{"package", "cause"}` entries in the same order as the existing `ssa_degraded_packages`. It appears in the `summary` of `gaze crap --format=json` and in the CRAP and quality summaries of `gaze report --format=json`. Each cause is the error's first line, with control characters removed, module paths made relative and length capped at 200 characters.
+  - When every analyzed package degraded, JSON also sets `ssa_all_degraded: true`, and each report format opens with a notice that contract coverage and GazeCRAP are unavailable because of a tooling limitation, not a coverage gap.
+  - Both fields are left out when nothing degraded, so a healthy run's JSON doesn't change. External analyzer runs never set them.
+- **Every package degraded?** The usual cause is a `go` on `PATH` older than your module's `go` directive. Gaze asks that binary for the standard library directly, bypassing `GOTOOLCHAIN` forwarding, so the standard library is type-checked at the older version and SSA fails everywhere. Put the toolchain that matches your `go` directive first on `PATH`, and unset any stale `GOROOT`; the cause in each warning names the mismatch.
 - **AST mutation fallback.** When SSA analysis fails, Gaze falls back to AST-based mutation detection for side effect identification. This is transparent to users but may affect accuracy for complex data flow patterns. The degradation is surfaced via the SSA diagnostics above.
 - **`no_test_coverage` classification.** Contract coverage distinguishes between functions that have side effects but no test coverage (`no_test_coverage`) and functions that have no detectable effects. This separation ensures the fix strategy labels recommend "write tests" rather than "add assertions" for completely untested functions.
 - **Constructor naming signal.** Functions with `New` or `NewXxx` naming prefixes receive a classification signal that biases toward constructor patterns, improving contractual classification accuracy for factory functions.
