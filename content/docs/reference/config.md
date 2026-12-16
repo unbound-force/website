@@ -215,7 +215,7 @@ runs:
         variant: high
 ```
 
-`risk_augmentation` adds one extra run on a neighboring profile for risky changes: the adversary for security-sensitive changes, and the architect for diffs over 500 lines. The extra run goes one tier up from the reviewer's profile, and a `heavy` reviewer gets its extra run on `standard`. The review commands follow `enabled`, so the starter matrix turns augmentation on. Set `enabled: false` to turn it off. `--full` reviews never add these runs, and the runs count toward `limits`.
+`risk_augmentation` adds one extra run on a neighboring profile for risky changes: the adversary for security-sensitive changes, and the architect for diffs over 500 lines. The extra run goes one tier up from the reviewer's profile, and a `heavy` reviewer gets its extra run on `standard`. In uf releases after v0.25.0, the review commands follow `enabled`, so the starter matrix turns augmentation on. Set `enabled: false` to turn it off. `--full` reviews never add these runs, and the runs count toward `limits`.
 
 In uf v0.25.0 and earlier, the review commands never requested augmentation, so the block has no effect there.
 
