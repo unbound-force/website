@@ -34,17 +34,17 @@ toc: true
 | Step | Name              | Description                                                                                                                                                                                                                                  |
 | ---- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | **Clarify**       | Scans spec.md for `[NEEDS CLARIFICATION]` markers and resolves what it can with Dewey. Asks you each remaining question, one at a time; questions you defer become a clarify exit. Speckit only.                                         |
-| 2    | **Plan**          | Delegates to Cobalt-Crush to generate `plan.md` via `/speckit.plan`.                                                                                                                                                                         |
-| 3    | **Tasks**         | Delegates to Cobalt-Crush to generate `tasks.md` via `/speckit.tasks`.                                                                                                                                                                       |
-| 4    | **Spec Review**   | Runs the review council in Spec Review Mode. On REQUEST CHANGES, asks you about each finding before any spec file changes (see [Spec review decisions](#spec-review-decisions)). Up to 3 review rounds.                                   |
+| 2    | **Plan**          | Delegates to Cobalt-Crush to generate `plan.md` via `/speckit.plan`. Speckit only.                                                                                                                                                           |
+| 3    | **Tasks**         | Delegates to Cobalt-Crush to generate `tasks.md` via `/speckit.tasks`. Speckit only.                                                                                                                                                         |
+| 4    | **Spec Review**   | Runs the review council in Spec Review Mode. On REQUEST CHANGES, asks you about each finding before any spec file changes (see [Spec review decisions](#spec-review-decisions)). Up to 3 rounds. Speckit and OpenSpec.                    |
 | 5    | **Implement**     | Parses `tasks.md` for phases. `[P]` parallel tasks run via Replicator worktrees (up to 4 concurrent workers). Each phase ends with a checkpoint that runs the build and test commands; failures go through the [fix loop](#build-and-test-fix-loop). |
 | 6    | **Code Review**   | Runs every pre-flight check first, separating failures this branch caused from pre-existing ones, then dispatches the review council in Code Review Mode, with Gaze quality analysis when installed. Up to 3 fix iterations.               |
 | 7    | **Retrospective** | Analyzes the session and stores at least one learning in Dewey semantic memory.                                                                                                                                                             |
-| 8    | **Demo**          | Presents what was built, how to verify it, key files changed, test results, and next steps, and saves that summary for `/uf.finale`.                                                                                                       |
+| 8    | **Demo**          | Presents what was built, how to verify it, test results, and next steps, and saves that summary for `/uf.finale`.                                                                                                                          |
 
 ### Key Capabilities
 
-- **No pauses between steps**: once started, `/uf.unleash` moves from step to step without asking for confirmation. The only questions it asks mid-pipeline are the clarify questions in step 1 and the per-finding decisions in step 4.
+- **No pauses between steps**: once started, `/uf.unleash` moves from step to step without asking for confirmation. Within the pipeline it asks only the clarify questions in step 1 and the per-finding decisions in step 4. Before the pipeline, tier routing may ask what to build, and a run that hits an enforcement check (a missing human decision, an undeclared step, or an unrelayed escalated advisory) stops to ask you rather than decide on its own.
 - **Dewey-powered clarification**: auto-resolves spec ambiguities using semantic search, then asks you the rest instead of exiting. You can answer, pick the spec's stated default, or defer a question.
 - **Parallel Replicator workers**: `[P]`-marked tasks execute in parallel via git worktrees (up to 4 concurrent). Falls back to sequential when Replicator is not installed.
 - **Resumability**: on startup, it probes the spec artifacts (clarification markers, `plan.md`, `tasks.md` checkboxes) and the review results saved under `.uf/artifacts/dispatch/`, then resumes from the first incomplete step. The saved review results are the authority, so a resume stays correct even when checkpoint state is missing or stale.
@@ -64,11 +64,11 @@ No spec file changes and no finding is waived without your choice, and the pipel
 
 ### Build and Test Fix Loop
 
-At each blocking gate — the quick tier's pre-flight check, the per-phase checkpoints in step 5, and the pre-flight checks before code review — a failing check doesn't stop the pipeline straight away. Failures are first classified: only ones this branch caused (or whose cause is unknown) enter the loop, while pre-existing and environmental failures never do. Cobalt-Crush diagnoses and fixes the failure, the same checks run again, and this repeats up to 3 times. The count survives a resume, so the 3 attempts are shared across sessions. Only failures that persist after the third attempt exit the pipeline.
+At each blocking gate — the quick tier's pre-flight check, the per-phase checkpoints in step 5, and the pre-flight checks before code review — a failing check doesn't stop the pipeline straight away. Failures are first classified: only ones this branch caused (or whose cause is unknown) enter the loop, while pre-existing and environmental failures never do: they are recorded in the checkpoint inventory, the gate counts as green, and the pipeline continues without spending an attempt. Cobalt-Crush diagnoses and fixes the failure, the same checks run again, and this repeats up to 3 times. The count survives a resume, so the 3 attempts are shared across sessions. Only failures that persist after the third attempt exit the pipeline.
 
 ### Where It Exits
 
-`/uf.unleash` is autonomous, not unattended. It exits in five situations:
+`/uf.unleash` is autonomous, not unattended. It exits at five points where human judgment is required:
 
 | Exit                       | What you do                                                                                                       |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -77,6 +77,8 @@ At each blocking gate — the quick tier's pre-flight check, the per-phase check
 | Build or test failures     | Fix what the fix loop could not, then re-run `/uf.unleash`.                                                       |
 | Merge conflict             | Resolve the conflicts a parallel worker left, then re-run `/uf.unleash`.                                          |
 | Code review exhausted      | Address the findings left after 3 review iterations, then re-run `/uf.unleash`.                                   |
+
+It also halts on operational failures: a parallel worker that dies during implementation, or a code review where no reviewer completes successfully. The exit message names the failure; fix the cause and re-run `/uf.unleash` to resume.
 
 Every exit message says what happened, what to do next, and how to resume, with guidance that matches the workflow tier. The demo's next steps work the same way: `/uf.finale` to open the PR, plus `/speckit.clarify` (Speckit) or editing `openspec/changes/<name>/` (OpenSpec) to refine.
 

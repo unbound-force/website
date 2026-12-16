@@ -46,7 +46,7 @@ Turn a feature description into a structured specification with requirements, ac
 
 ### Phase 3: Clarify
 
-Scan the specification for ambiguities. Use semantic search (Dewey) to auto-resolve where possible. Exit to human judgment for unanswerable questions.
+Scan the specification for ambiguities. Use semantic search (Dewey) to auto-resolve where possible. Ask the human the questions it can't resolve, one at a time.
 
 **Why a gate here**: Specifications contain latent ambiguity — phrases that seem clear but have multiple valid interpretations. "Support authentication" could mean OAuth, API keys, SAML, or all three. Clarification before planning prevents the planner from guessing and the implementer from building the wrong thing.
 
@@ -102,4 +102,4 @@ This granularity is expensive. Eight phases mean more artifacts, more reviews, m
 
 But for complex features — the kind that involve multiple files, architectural decisions, and coordination across components — the eight-phase pipeline prevents a specific class of failures: cascading errors from uncheckpointed decisions. Every decision point becomes a review point. Every review point becomes an opportunity to catch mistakes before they compound.
 
-The [/uf.unleash](/docs/getting-started/common-workflows/#autonomous-pipeline-unleash) command orchestrates all eight phases with five defined exit points where human judgment is required. See the [operational walkthrough](/blog/unleash-in-practice/) for how the pipeline works in practice.
+The [/uf.unleash](/docs/getting-started/common-workflows/#autonomous-pipeline-unleash) command orchestrates all eight phases for Speckit-tier runs, with five defined exit points where human judgment is required. See the [operational walkthrough](/blog/unleash-in-practice/) for how the pipeline works in practice.

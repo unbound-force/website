@@ -12,9 +12,9 @@ tags: ["unleash", "swarm", "autonomous", "pipeline", "speckit"]
 contributors: ["Unbound Force"]
 ---
 
-> **Updated December 2026:** this post walks through a Speckit-tier run. `/uf.unleash` now also routes new changes to OpenSpec or a quick tier, asks clarify questions instead of exiting, asks you about each spec-review finding, and retries build and test failures before stopping. See [Common Workflows](/docs/getting-started/common-workflows/#autonomous-pipeline-unleash) for the current behavior.
-
 ## The Manual Pipeline Problem
+
+> **Updated December 2026:** this post walks through a Speckit-tier run. `/uf.unleash` now also routes new changes to OpenSpec or a quick tier, asks clarify questions instead of exiting, asks you about each spec-review finding, and retries build and test failures before stopping. See [Common Workflows](/docs/getting-started/common-workflows/#autonomous-pipeline-unleash) for the current behavior.
 
 AI coding agents are powerful, but they are not self-directing. A typical agent-assisted development workflow looks like this:
 
@@ -37,7 +37,7 @@ The question is not whether each step is valuable — it is. The question is whe
 
 `/uf.unleash` is a single command that takes a Speckit specification and runs the entire pipeline autonomously — from clarification through implementation, testing, review, and demo. It handles the transitions, evaluates the outputs, and makes the proceed/stop decisions at each stage.
 
-When it encounters something that genuinely requires human judgment — an unanswerable question, a critical spec finding, a persistent code review issue — it exits cleanly with context about what happened and what to do next. When you re-run `/uf.unleash`, it detects which stages are complete and resumes from where it left off.
+When it encounters something that genuinely requires human judgment — a clarify question you defer, a spec finding you choose to pause on, a persistent code review issue — it exits cleanly with context about what happened and what to do next. When you re-run `/uf.unleash`, it detects which stages are complete and resumes from where it left off.
 
 The result: you write a spec, run `/uf.unleash`, and come back to demo-ready code with a summary of what was built and how to verify it.
 
@@ -86,7 +86,7 @@ Executes tasks phase by phase. Within each phase:
 - **Sequential tasks** run in order via the [Cobalt-Crush](/docs/team/cobalt-crush/) developer agent
 - **Parallel tasks** (marked `[P]`) spawn independent [Replicator](/docs/getting-started/developer/#working-with-replicator) workers, each in a dedicated git worktree, up to 4 concurrent workers
 
-After each phase, the pipeline runs the CI build and test commands (derived from `.github/workflows/`, not hardcoded). If a failure was caused by this change, Cobalt-Crush tries to fix it, up to 3 times; only a failure that survives those attempts exits with the details.
+After each phase, the pipeline runs the CI build and test commands (derived from `.github/workflows/`, not hardcoded). If a failure was caused by this change, or its cause is unknown, Cobalt-Crush tries to fix it, up to 3 times; only a failure that survives those attempts exits with the details. Failures that already happen on the base branch, or come from the environment, are recorded and passed through without blocking.
 
 If Replicator worktrees are not available, parallel tasks fall back to sequential execution. The pipeline adapts to whatever tools are installed.
 
@@ -112,7 +112,6 @@ Presents structured output:
 
 - **What was built** — summary from the spec's user stories
 - **How to verify** — steps from the quickstart or acceptance scenarios
-- **Key files changed** — grouped by directory
 - **Test results** — pass/fail summary
 - **Next steps** — run `/uf.finale` to ship, or `/speckit.clarify` to iterate
 
@@ -147,7 +146,7 @@ After `/uf.unleash` presents demo instructions, run `/uf.finale` to automate the
 
 | Tool       | If Available                          | If Not Available               |
 | ---------- | ------------------------------------- | ------------------------------ |
-| Dewey      | Auto-resolves clarification questions | Questions exit for human input |
+| Dewey      | Auto-resolves clarification questions | Asks you every question        |
 | Replicator | Parallel task execution in worktrees  | Sequential execution           |
 | Gaze       | Quality analysis in code review       | Code review skips quality data |
 | Dewey      | Stores retrospective learnings        | Displays learnings in output   |

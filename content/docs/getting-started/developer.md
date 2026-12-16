@@ -84,7 +84,7 @@ For features that need architectural planning:
    /uf.unleash
    ```
 
-   If `/uf.unleash` pauses (deferred question, unresolved spec finding, build failure), fix the issue and re-run it. To refine the spec, run `/speckit.clarify` for a Speckit change, or edit the artifacts in `openspec/changes/<name>/` for an OpenSpec change, then run `/uf.unleash` again.
+   If `/uf.unleash` exits (deferred question, unresolved spec finding, build failure), fix the issue and re-run it. To refine the spec, run `/speckit.clarify` for a Speckit change, or edit the artifacts in `openspec/changes/<name>/` for an OpenSpec change, then run `/uf.unleash` again.
 
 4. **Finale** (build mode): Wrap up -- commit, push, and create a PR for review
 
