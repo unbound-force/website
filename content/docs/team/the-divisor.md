@@ -14,7 +14,7 @@ toc: true
 
 The Divisor is the PR Reviewer of the Unbound Force swarm — the architectural conscience and code integrity guardian. Their mission is to ensure that all code changes proposed by Cobalt-Crush, once validated by Gaze, adhere strictly to established architectural standards, best practices, security policies, and maintainability requirements.
 
-The Divisor acts as the final technical gate before integration, translating high-level architectural standards into actionable review criteria. What makes The Divisor unique is its structure: it operates as a **council of dynamically discovered personas** -- nine canonical roles ship by default (six review, three content creation), with users able to add or remove personas freely. The `unbound-force/unbound-force` repository adds two repo-local instruction reviewers, [The Linguist and The Determinist](#repo-local-personas), for a council of 11. Each persona provides a different lens on every code submission.
+The Divisor acts as the final technical gate before integration, translating high-level architectural standards into actionable review criteria. What makes The Divisor unique is its structure: it operates as a **council of manifest-registered personas** -- nine canonical roles ship by default (six review, three content creation), and reviewers are added or removed through `.uf/reviewer-capabilities.yaml`, which every review command checks before anyone runs. The `unbound-force/unbound-force` repository adds two repo-local instruction reviewers, [The Linguist and The Determinist](#repo-local-personas), for a council of 11. Each reviewer provides a different lens on every code submission.
 
 ## Why a Council?
 

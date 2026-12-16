@@ -416,7 +416,7 @@ The review council brings multiple specialized perspectives to every code review
 /uf.review-council 42    # optionally specify a PR number
 ```
 
-The council discovers available Divisor persona agents in `.opencode/agents/divisor-*.md` and launches all of them in parallel. When a PR number is provided, the council posts its consolidated findings as a GitHub PR review after the local review completes. Without a PR number, the review runs locally only. See the [Code Review Tutorial](/docs/getting-started/code-review-tutorial/#optional-post-to-github) for the full GitHub posting workflow.
+The council discovers Divisor persona agents in `.opencode/agents/divisor-*.md` and runs the ones `.uf/reviewer-capabilities.yaml` registers as reviewers, in parallel. Content personas such as the Scribe, Herald, and Envoy never join the panel, and a discovered `divisor-*` agent with no entry in the manifest stops the review with a message naming the agent. See [Review Council Configuration](/docs/reference/configuration/#review-council-configuration) for the files that decide who reviews. When a PR number is provided, the council posts its consolidated findings as a GitHub PR review after the local review completes. Without a PR number, the review runs locally only. See the [Code Review Tutorial](/docs/getting-started/code-review-tutorial/#optional-post-to-github) for the full GitHub posting workflow.
 
 ### What Each Persona Evaluates
 
@@ -429,7 +429,7 @@ The council discovers available Divisor persona agents in `.opencode/agents/divi
 | **SRE**       | Release pipeline, dependency health, configuration, runtime observability                |
 | **Curator**   | Documentation gaps, blog/tutorial opportunities, website issue filing                    |
 
-> **Note**: The table above lists the 6 review personas with dedicated code review focus areas. Three additional content personas — Scribe (technical documentation), Herald (blog/announcements), and Envoy (public communications) — are also discovered and invoked by the review council, where they evaluate documentation quality, content opportunities, and communication clarity. Their code-level findings are deferred to the review personas above.
+> **Note**: The table above lists the 6 review personas with dedicated code review focus areas. Three additional content personas — Scribe (technical documentation), Herald (blog/announcements), and Envoy (public communications) — exist as agents but never join the review panel: `.uf/reviewer-capabilities.yaml` classifies them as `capability: content`, which review commands never run. The Curator carries documentation and content opportunities into the review instead.
 
 ### CI Gate (Phase 1a and 1b)
 
@@ -455,15 +455,15 @@ Pre-existing failures appear in an informational section of the council report. 
 ### The Review Loop
 
 1. Phase 1a CI gate must pass (only new failures block — pre-existing failures are informational)
-2. All personas review in parallel and return APPROVE or REQUEST CHANGES
+2. The registered reviewers run in parallel and return APPROVE or REQUEST CHANGES
 3. If any persona returns REQUEST CHANGES, the developer addresses the findings
-4. All personas re-review after fixes
+4. The reviewers re-review after fixes
 5. This loop repeats up to 3 iterations
 6. After 3 iterations without full approval, the issue escalates to human review
 
 ### Verdict
 
-The council returns **APPROVE** only when all active personas approve. A single REQUEST CHANGES means the council verdict is REQUEST CHANGES. When all personas approve but one or more include advisory findings (LOW-severity observations), the verdict is **APPROVE WITH ADVISORIES**. Missing personas (agent files not found) don't block the verdict but are noted in the report.
+The council returns **APPROVE** only when all active reviewers approve. A single REQUEST CHANGES means the council verdict is REQUEST CHANGES. When all reviewers approve but one or more include advisory findings (LOW-severity observations), the verdict is **APPROVE WITH ADVISORIES**. Missing personas (agent files not found) don't block the verdict but are noted in the report.
 
 When posting to GitHub via `/uf.review-council N`, the council verdict maps to a GitHub review event: APPROVE maps to `APPROVE`, REQUEST CHANGES maps to `REQUEST_CHANGES`, and APPROVE WITH ADVISORIES maps to `COMMENT` (ensuring advisory findings are visible on the PR without blocking merge).
 
@@ -481,15 +481,15 @@ The optional PR number argument targets a specific PR. If omitted, the council a
 
 1. The council completes its normal review (CI gate + Divisor personas)
 2. If a PR is detected, the council offers to post findings as a GitHub review
-3. All persona findings are aggregated into a single review with per-persona sections
+3. All reviewer findings are aggregated into a single review with per-reviewer sections
 4. The council asks for **human confirmation** before posting — it never posts automatically
 
 **Verdict mapping**:
 
 | Council Verdict | GitHub Review State | When |
 | --------------- | ------------------- | ---- |
-| APPROVE | `APPROVE` | All personas approve |
-| REQUEST CHANGES | `REQUEST_CHANGES` | Any persona returns REQUEST CHANGES with HIGH/CRITICAL findings |
+| APPROVE | `APPROVE` | All reviewers approve |
+| REQUEST CHANGES | `REQUEST_CHANGES` | Any reviewer returns REQUEST CHANGES with HIGH/CRITICAL findings |
 | Mixed (LOW/MEDIUM only) | `COMMENT` | Findings exist but none are HIGH or CRITICAL |
 
 **Pre-posting checks**: Before offering to post, the council verifies the PR exists, the branch matches, and you have write permissions to the repository.
