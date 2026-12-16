@@ -46,7 +46,7 @@ uf init [flags]
 
 If any sub-tool fails during initialization, `uf init` displays the actual error output from the failing command so you can diagnose the issue directly.
 
-`uf init` also warns about old command names in `.opencode/agents/` and the root `AGENTS.md`, which it never edits, and keeps runtime dependencies you added to `.opencode/package.json`. Afterwards, run `/uf.init` in OpenCode to apply the customizations that edit other tools' files, such as the Speckit command guardrails. See [the `uf init` lifecycle](/docs/getting-started/common-workflows/#uf-setup-uf-init-lifecycle) for details.
+`uf init` also warns about old command names in `.opencode/agents/` and the root `AGENTS.md` without changing them: it never edits the root `AGENTS.md`, and a plain run leaves agent files alone. `uf init --force` resets the agent files uf ships to uf's versions, which clears their old names but discards your edits; agent files uf doesn't ship are never touched. It also keeps runtime dependencies you added to `.opencode/package.json`. Afterwards, run `/uf.init` in OpenCode to apply the customizations that edit other tools' files, such as the Speckit command guardrails. See [the `uf init` lifecycle](/docs/getting-started/common-workflows/#uf-setup-uf-init-lifecycle) for details.
 
 ## setup
 
@@ -270,7 +270,7 @@ uf gateway [flags]
 
 ## OpenCode Slash Commands
 
-Slash commands are typed within an [OpenCode](https://opencode.ai/) coding session, not in a terminal. They extend the `uf` toolchain with AI-assisted workflows for code review, project briefing, feedback resolution, and PR repair. Each command is invoked by typing its name (e.g., `/uf.review-pr`) in the OpenCode chat.
+Slash commands are typed within an [OpenCode](https://opencode.ai/) coding session, not in a terminal. They extend the `uf` toolchain with AI-assisted workflows for code review, project briefing, feedback resolution, and PR repair. Each command is invoked by typing its name (e.g., `/uf.review-pr`) in the OpenCode chat. This section covers those standalone commands; the pipeline commands (`/uf.unleash`, `/uf.finale`, and `/uf.run-pipeline-plan`) are documented in [Common Workflows](/docs/getting-started/common-workflows/).
 
 ### /uf.agent-brief
 
@@ -365,7 +365,7 @@ Diagnose and repair failing CI checks on an open PR. Auto-detects the open PR fo
 /uf.fix-ci [PR_NUMBER]
 ```
 
-Each failing check gets exactly one cause from its log evidence: a conflict or stale branch (rebase first), a code failure (fix loop), or a flaky or infra failure (rerun offer). Every rebase, fix, push, and rerun waits for your answer to a question. The command rebases rather than merging the base branch in, and pushes with `--force-with-lease` after a rebase. Fixes must pass `/uf.review-council` before they are pushed, and the fix loop stops after 3 attempts without pushing. It ends by waiting for CI and reporting the result, and it never merges, approves, or closes the PR. See [Fix Failing CI](/docs/getting-started/common-workflows/#fix-failing-ci-uffix-ci) for the full flow.
+Each failing check gets exactly one cause from its log evidence: a conflict or stale branch (rebase first), a code failure (fix loop), or a flaky or infra failure (rerun offer). Every rebase, fix, push, and rerun waits for your answer to a question. The command rebases rather than merging the base branch in, and pushes with `--force-with-lease` after a rebase. Fixes must pass `/uf.review-council` before they are pushed, and the fix loop stops after 3 attempts without pushing. It ends by waiting for CI and reporting the result, and it never merges, approves, or closes the PR. See [Fix Failing CI](/docs/getting-started/common-workflows/#fix-failing-ci-fix-ci) for the full flow.
 
 ### /uf.rebase-pr
 
@@ -375,7 +375,7 @@ Resolve a merge conflict on an open PR by rebasing its head branch onto the base
 /uf.rebase-pr <PR_NUMBER>
 ```
 
-The PR number is required. The command resolves only the conflicted files, stops rather than guessing at an ambiguous conflict, and pushes the PR's own branch with `--force-with-lease`. For fork PRs it matches remotes to the base and head repositories instead of assuming `origin`. It never merges, approves, or closes the PR. See [Resolve a Conflicted PR](/docs/getting-started/common-workflows/#resolve-a-conflicted-pr-ufrebase-pr).
+The PR number is required. The command resolves only the conflicted files, stops rather than guessing at an ambiguous conflict, and pushes the PR's own branch with `--force-with-lease`. For fork PRs it matches remotes to the base and head repositories instead of assuming `origin`. It never merges, approves, or closes the PR. See [Resolve a Conflicted PR](/docs/getting-started/common-workflows/#resolve-a-conflicted-pr-rebase-pr).
 
 ## See Also
 

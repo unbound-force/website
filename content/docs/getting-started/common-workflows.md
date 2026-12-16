@@ -177,16 +177,16 @@ With option 5, a `cobalt-crush-dev` sub-agent resolves the conflicts by integrat
 
 `/uf.finale` works with Speckit (`NNN-*`), OpenSpec (`opsx/*`), and quick (`quick/*`) branches. It is the natural complement to `/uf.unleash` — `/uf.unleash` builds, `/uf.finale` wraps up the branch and creates a PR for review (closing the originating issue when tier routing recorded one).
 
-## Run a Work Plan (`/uf.run-pipeline-plan`) {#run-a-work-plan-ufrun-pipeline-plan}
+## Run a Work Plan (`/uf.run-pipeline-plan`) {#run-a-work-plan-run-pipeline-plan}
 
-`/uf.run-pipeline-plan` works through a list of work items, running each one through `/uf.unleash` and then `/uf.finale`:
+`/uf.run-pipeline-plan` works through a list of work items, running each one through `/uf.unleash` and then `/uf.finale`. In uf v0.25.0 and earlier, it sends every PR to `unbound-force/unbound-force` whatever project it runs in, so outside that repository use a later release (see [Where PRs Go](#where-prs-go)).
 
 ```text
 /uf.run-pipeline-plan sprint-42.md          # a plan file
 /uf.run-pipeline-plan #123 #456 #789        # a list of issues (#NNN or URLs)
 ```
 
-A plan file is a numbered list with one work item per line. Each item names its issues and a change name, with an optional description after the dash. Items tagged `[INVESTIGATION]` or `[POLICY]` are not run automatically:
+A plan file is a numbered list with one work item per line. Each item names its issues, then the literal marker `Change:` followed by a kebab-case change name, then an optional description after the dash. An item without `Change:` doesn't parse. Items tagged `[INVESTIGATION]` or `[POLICY]` are not run automatically:
 
 ```text
 1. #42 Change: add-run-plan-command — Create /uf.run-pipeline-plan slash command
@@ -197,10 +197,10 @@ Before anything runs, it asks you to remove, convert, or defer each tagged item,
 
 For each item it delegates two commands to child sessions:
 
-1. **`/uf.unleash`**, carrying the item's description and issues. The child routes the tier, runs the entry command, and runs the pipeline through the demo. It can run for up to 4 hours; a child that goes quiet for 10 minutes is treated as stalled and re-run once from its last checkpoint.
-2. **`/uf.finale`**, only after the demo. The child stages the changes and prepares the commit message, then stops at the commit approval. You either finish `/uf.finale` yourself on the feature branch, or answer the run's question so it carries out only the steps you approved.
+1. **`/uf.unleash`**, carrying the item's description and issues. The child routes the tier, runs the entry command, and runs the pipeline through the demo. It can run for up to 4 hours. A child that goes quiet for 10 minutes ends its wait: if it was waiting on a question, that is a gate timeout (below), and otherwise it counts as stalled and is re-run once from its last checkpoint. A second stall blocks the item. The 4-hour limit is only a backstop.
+2. **`/uf.finale`**, only after the demo. The child stages the changes and prepares the commit message, then stops at the commit approval, where its wait ends after 5 quiet minutes (10 minutes at most). You either finish `/uf.finale` yourself on the feature branch, or answer the run's question so it carries out only the steps you approved.
 
-#### Pauses and Gates
+### Pauses and Gates
 
 Questions asked inside a child session can't reach you, so the child waits at the gate until it times out. The run surfaces gates in three ways:
 
@@ -208,11 +208,15 @@ Questions asked inside a child session can't reach you, so the child waits at th
 - **Spec review**: after every `/uf.unleash` run it checks whether a spec review is waiting on you. If one is, it shows every finding and the item stays blocked until you record a decision for each.
 - **Timed-out gates**: you clear the gate on the feature branch, or the run picks up from the child's checkpoints. It still asks you before committing, pushing, or opening a PR.
 
-#### After the PR
+### After the PR
 
 The run checks that the PR body has a `Closes #N` line for each of the item's issues and adds any that are missing. An item is done only when its PR exists and CI is green; on red CI it asks whether to re-run `/uf.unleash`, leave the item blocked, or move on. Between items it returns to a clean `main`, and it never merges a PR.
 
-The PR target comes from `/uf.finale`'s fork detection: when `origin` is a fork, the PR goes to the fork's parent; otherwise it goes to `origin`. In uf v0.25.0 and earlier, the guardrails were written for the Unbound Force repository itself and targeted every PR at `unbound-force/unbound-force`. Releases after v0.25.0 drop that ([unbound-force/unbound-force#1534](https://github.com/unbound-force/unbound-force/pull/1534)).
+### Where PRs Go {#where-prs-go}
+
+In releases after uf v0.25.0 ([unbound-force/unbound-force#1534](https://github.com/unbound-force/unbound-force/pull/1534)), the PR target comes from `/uf.finale`'s fork detection: when `origin` is a fork, the PR goes to the fork's parent, and `/uf.finale` asks you to confirm it; otherwise it goes to `origin`. The rules that only make sense in the uf repository itself (syncing scaffold copies and removing a stray `internal/scaffold/AGENTS.md`) apply only when the project root contains `internal/scaffold/assets/`; every other project skips them.
+
+In uf v0.25.0 and earlier, those rules always applied, and every PR targeted `unbound-force/unbound-force` from a hardcoded fork branch.
 
 ## New Feature (End-to-End) {#new-feature-end-to-end}
 
@@ -598,7 +602,7 @@ Dewey learnings the command stores stay untracked and reach `main` through a sep
 
 See [A Converging Review and Feedback Cycle](/docs/tutorials/converging-review-cycle/) for one PR walked through review, feedback, and a light re-review.
 
-### Fix Failing CI (`/uf.fix-ci`) {#fix-failing-ci-uffix-ci}
+## Fix Failing CI (`/uf.fix-ci`) {#fix-failing-ci-fix-ci}
 
 When checks fail on an open PR, `/uf.fix-ci` diagnoses each failure from its logs and carries the repair through, asking before every change:
 
@@ -625,7 +629,7 @@ The causes are tested in that order, except that an error the PR itself introduc
 
 It never merges, approves, or closes the PR.
 
-### Resolve a Conflicted PR (`/uf.rebase-pr`) {#resolve-a-conflicted-pr-ufrebase-pr}
+## Resolve a Conflicted PR (`/uf.rebase-pr`) {#resolve-a-conflicted-pr-rebase-pr}
 
 `/uf.rebase-pr` resolves a merge conflict on an open PR, so it can be merged with a rebase once approved:
 
@@ -729,7 +733,7 @@ export OLLAMA_EMBED_DIM=256
 
 Dewey is optional -- all heroes function without it. See the [knowledge retrieval guide](/docs/getting-started/knowledge/) for source configuration and OpenCode integration.
 
-As the final step of setup, `uf init` scaffolds your project files and performs sub-tool initialization: it creates `.uf/config.yaml` for [project configuration](/docs/reference/configuration/), runs `dewey init` + `dewey index --no-embeddings` when Dewey is available (embedding generation is deferred for faster initialization — run `dewey index` separately afterward to generate embeddings for semantic search), initializes `.specify/` with Speckit configuration when `specify` is available, and configures `opencode.json` with Dewey MCP server and Replicator MCP server entries when those tools are detected.
+As the final step of setup, `uf init` scaffolds your project files and performs sub-tool initialization: it creates `.uf/config.yaml` for [project configuration](/docs/reference/configuration/), runs `dewey init` + `dewey index --no-embeddings` when Dewey is available (embedding generation is deferred for faster initialization — run `dewey index` separately afterward to generate embeddings for semantic search), installs the full Speckit framework through `specify init` when `specify` is available, and configures `opencode.json` with Dewey MCP server and Replicator MCP server entries when those tools are detected.
 
 ### 3. Verify
 
@@ -787,7 +791,9 @@ This means `gh` CLI must be installed before Gaze and Replicator on dnf-based sy
 
 Init is idempotent -- running it multiple times on the same project is safe.
 
-Some customizations edit files that other tools own, such as the Speckit commands `specify init` creates, so the `uf` binary doesn't make them. Run `/uf.init` in OpenCode after `uf init` to apply them. It adds branch enforcement and Dewey context to the OpenSpec skills and commands, injects guardrails and STOP HERE blocks into the Speckit commands, deduplicates scaffold comments, and cleans up legacy `unbound/packs/` directories. Re-run it after `uf init` or `uf setup`, after updating the OpenSpec CLI, and after upgrading `uf`. It is idempotent too, and branch enforcement and guardrail injection are separate checks, so partial re-runs complete correctly.
+### `/uf.init`: Customizing Other Tools' Files {#uf-init-customizations}
+
+Some customizations edit files that other tools own, such as the Speckit commands `specify init` creates, so the `uf` binary doesn't make them. Run the `/uf.init` slash command in OpenCode after `uf init` to apply them. It adds branch enforcement and Dewey context to the OpenSpec skills and commands, injects guardrails and STOP HERE blocks into the Speckit commands, deduplicates scaffold comments, and cleans up legacy `unbound/packs/` directories. Re-run it after `uf init` or `uf setup`, after updating the OpenSpec CLI, and after upgrading `uf`. It is idempotent too, and branch enforcement and guardrail injection are separate checks, so partial re-runs complete correctly.
 
 ### Sub-tool Initialization
 
@@ -802,7 +808,12 @@ Sub-tools are divided into two groups:
 
 Dewey indexing no longer blocks other tool initialization. When Dewey is available, `uf init` runs `dewey init` + `dewey index --no-embeddings`. For full embedding generation, run `dewey index` separately after init completes.
 
-Each Group B tool is checked by a sentinel path, and a tool that is already set up shows as "already configured" in the init summary. Speckit's sentinel is `.specify/scripts`, so a fresh `uf init` with `specify` installed gets the full Speckit framework (scripts, templates, and commands) alongside the starter constitution, and `specify` keeps the files you already have. In earlier releases the starter constitution alone counted as an existing `.specify/`, so Speckit was silently skipped. To keep a constitution-only `.specify/`, set `setup.tools.specify.method: skip` in `.uf/config.yaml`.
+To decide whether a Group B tool is already set up, `uf init` checks for a sentinel path: a file or directory that only that tool creates. A tool whose sentinel exists is skipped and shows as "already configured" in the init summary. Specify's sentinel is `.specify/scripts`.
+
+- **Fresh project**: `uf init` writes the starter constitution to `.specify/memory/` before the sub-tools run, so `.specify/` already exists. Specify runs with `--force` so that it installs into that directory anyway, and with specify 1.1.0 or later it merges rather than overwrites, so the constitution is kept. You get the full Speckit framework (scripts, templates, and commands) alongside it.
+- **Existing Speckit install**: `.specify/scripts` exists, so Specify is skipped and reported as "already configured". Your files are untouched unless you run `uf init --force`.
+
+Before v0.21.0 the sentinel was `.specify/` itself, so the starter constitution alone counted as an install and Speckit was silently skipped. To keep a constitution-only `.specify/`, set `setup.tools.specify.method: skip` in `.uf/config.yaml`.
 
 ### Re-initialization (`--force`)
 
@@ -816,7 +827,7 @@ Without `--force`, init only initializes tools that have not been initialized be
 
 Prior to v0.16.0, `--force` only re-initialized Group A (Dewey), silently skipping Group B tools. This was fixed so that `--force` now covers all sub-tools.
 
-### Guardrail Injection
+### Guardrail Injection (`/uf.init`)
 
 `/uf.init` injects a `## Guardrails` section into all nine Speckit commands, in four variants:
 
@@ -840,7 +851,7 @@ After the `uf.*` namespace migration, `uf init` scans the agent files in `.openc
 
 For example, a pre-migration `review-council` reference in `AGENTS.md` maps to its `/uf.review-council` replacement.
 
-The check only warns. The root `AGENTS.md` is yours, so neither `uf init` nor `uf init --force` changes it: `--force` re-scaffolds tool-owned files only. Update the flagged references by hand. Names already migrated, such as `/uf.review-council`, are not flagged.
+The check only warns. The root `AGENTS.md` is yours, so neither `uf init` nor `uf init --force` changes it, and a plain `uf init` leaves agent files alone too. `uf init --force` does reset the agent files uf ships to uf's versions, which clears their old names but discards any edits you made; agent files uf doesn't ship are never touched. Otherwise, update the flagged references by hand. Names already migrated, such as `/uf.review-council`, are not flagged.
 
 ### Plugin Dependencies {#plugin-dependencies}
 
