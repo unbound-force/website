@@ -34,7 +34,7 @@ Large-scale agent systems need governance — rules that constrain what agents c
 
 Unbound Force layers governance at five levels, from most authoritative to most specific:
 
-1. **[Constitution](/docs/getting-started/constitution/)** — The highest-authority document. Defines core principles (Autonomous Collaboration, Composability First, Observable Quality, Testability) that all work must align with. Constitution violations are automatically CRITICAL severity. Amendments require a pull request with a migration plan.
+1. **[Constitution](/docs/getting-started/constitution/)** — The highest-authority document. Defines six core principles (Autonomous Collaboration, Composability First, Observable Quality, Testability, Security by Default, and Deterministic Execution) that all work must align with. Constitution violations are automatically CRITICAL severity. Amendments require a pull request with a migration plan.
 
 2. **Convention packs** — Portable rule sets that encode coding standards, security policies, and documentation requirements. Each rule is numbered and classified by severity (MUST/SHOULD/MAY). Convention packs sit below the constitution — they may add specificity but never contradict constitutional principles.
 

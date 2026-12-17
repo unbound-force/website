@@ -139,7 +139,7 @@ The agent can read your code but cannot: modify your files (isolated mode), push
 
 ## Google Cloud / Vertex AI Users
 
-If you use Vertex AI for your LLM provider, the sandbox automatically starts the gateway (`uf gateway`) to proxy API requests. When using the gateway, no cloud credentials are mounted into the container — the gateway runs on the host and handles authentication. Your container receives `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` environment variables pointing to the gateway. As a fallback, the sandbox also supports direct credential mounting: service account key files are auto-mounted read-only, and the gcloud config directory is mounted for Application Default Credentials.
+If you use Vertex AI for your LLM provider, the sandbox automatically starts the gateway (`uf gateway`) to proxy API requests. When using the gateway, no cloud credentials are mounted into the container — the gateway runs on the host and handles authentication. Your container receives `ANTHROPIC_BASE_URL`, pointing to the gateway, and `ANTHROPIC_API_KEY=gateway`, a placeholder the gateway accepts. As a fallback, the sandbox also supports direct credential mounting: service account key files are auto-mounted read-only, and the gcloud config directory is mounted for Application Default Credentials.
 
 ## Current Limitations
 

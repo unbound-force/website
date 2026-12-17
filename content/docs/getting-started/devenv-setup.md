@@ -181,7 +181,7 @@ When you use a cloud LLM provider (Vertex AI, Bedrock, or Anthropic), the sandbo
 Instead of forwarding cloud credentials into the container, the sandbox starts `uf gateway` on the host as a local reverse proxy. The container receives two environment variables:
 
 - `ANTHROPIC_BASE_URL` — points to the gateway on the host
-- `ANTHROPIC_AUTH_TOKEN` — a placeholder token accepted by the gateway
+- `ANTHROPIC_API_KEY` — set to the placeholder value `gateway`, which the gateway accepts
 
 The agent's API requests go to the gateway, which injects real credentials on the host side and forwards the request to the cloud provider. **No cloud credentials enter the container.** The gateway handles token refresh, provider translation, and authentication transparently.
 

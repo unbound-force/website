@@ -115,7 +115,7 @@ When started with `--detach`, the gateway runs as a background daemon:
 The gateway integrates with `uf sandbox` for containerized development sessions. When `uf sandbox start` detects a cloud provider in the environment (Vertex AI, Bedrock), it automatically starts the gateway before launching the container:
 
 1. Gateway starts on the host (if not already running)
-2. Container receives `ANTHROPIC_BASE_URL=http://host.containers.internal:53147` and `ANTHROPIC_AUTH_TOKEN=gateway-proxy` instead of real credential mounts
+2. Container receives `ANTHROPIC_BASE_URL=http://host.containers.internal:53147` and `ANTHROPIC_API_KEY=gateway` instead of real credential mounts
 3. The agent inside the container makes standard Anthropic API calls to the gateway URL
 4. The gateway translates and authenticates upstream
 
