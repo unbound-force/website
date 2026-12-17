@@ -10,6 +10,20 @@ toc: true
 
 Each entry summarizes the user-facing changes in a `uf` release. The full notes, including internal and dependency changes, are on the [releases page](https://github.com/unbound-force/unbound-force/releases).
 
+## v0.26.0 — 2026-12-16
+
+Re-run `uf init` in each repo to pick up the updated review commands, plugin, and `.gitignore` entries.
+
+### Changed
+
+- **Risk augmentation follows the review matrix** -- The review commands now honor `risk_augmentation.enabled` in `.uf/review-matrix.yaml`, which the starter matrix sets to `true`. A security-sensitive change gets one extra adversary run, and a diff over 500 lines gets one extra architect run, each on the neighboring profile. Before v0.26.0 the block had no effect. Set `enabled: false` to turn it off. See [Review Council Configuration](/docs/reference/configuration/#review-council-configuration).
+
+### Fixed
+
+- **Command arguments reach seven commands reliably** -- `/uf.review-pr`, `/uf.address-feedback`, `/uf.triage-issue`, `/uf.rebase-pr`, `/uf.fix-ci`, `/uf.agent-brief`, and `/uf.init` read their arguments from the top of the prompt. Before, `/uf.review-pr 123` could miss the PR number and fall back to auto-detecting the PR.
+- **`.gitignore` gaps after `uf init`** -- `uf init` no longer leaves `.opencode/.gitignore` ignoring itself, so fresh clones get the file and `.opencode/package.json` stays tracked. The managed root `.gitignore` block now also covers `.uf/gateway.pid`, `.uf/replicator/replicator.log`, and `.opencode/undefined/`. `uf doctor` warns in its "Scaffolded Files" group when `.opencode/.gitignore` is ignored.
+- **`/uf.run-pipeline-plan` works outside the uf repo** -- It opens PRs against your own repo, or its fork parent, instead of a hardcoded uf repo. Its scaffold-sync steps run only in repos that have `internal/scaffold/assets/`.
+
 ## v0.25.0 — 2026-12-11
 
 Re-run `uf init` in each repo to pick up the updated review commands and plugin tools.
