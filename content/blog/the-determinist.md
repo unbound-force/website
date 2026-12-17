@@ -12,6 +12,8 @@ tags: ["determinism", "code-review", "divisor", "agents", "instruction-quality"]
 contributors: ["Unbound Force"]
 ---
 
+> **Update (December 2026):** Since this post was published, the reviewer roster became manifest-driven. The personas that review a change are the ones registered as reviewers in `.uf/reviewer-capabilities.yaml`, and the three content personas never join the review panel. In `unbound-force/unbound-force` that makes nine reviewers, not the 11 personas counted under [Where It Runs](#where-it-runs): the six canonical reviewers, Gaze's test-quality persona, The Linguist, and The Determinist. See [The Divisor](/docs/team/the-divisor/#repo-local-personas) for the current model.
+
 ## The Twice-Test
 
 The constitution of the `unbound-force/unbound-force` repository adds a sixth principle — Deterministic Execution — and it rests on one question. The `determinism-first` skill puts it to every step an author writes into a command, agent, or skill:
