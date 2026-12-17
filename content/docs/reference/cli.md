@@ -8,7 +8,7 @@ weight: 10
 toc: true
 ---
 
-> This page reflects `uf` v0.25.0. Run `uf --help` for the latest.
+> This page reflects `uf` v0.26.0. Run `uf --help` for the latest.
 
 ## Overview
 
