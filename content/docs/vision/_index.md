@@ -28,7 +28,7 @@ The swarm is organized around hero personas, each with a distinct role:
 
 - **Cobalt-Crush** — the Developer. Implements approved specifications, follows convention packs, produces tested code.
 - **Gaze** — the Quality Sentinel. Measures test quality through CRAP scores, contract coverage, and side-effect classification. Does not measure whether code "looks good" — measures whether tests verify the contractual behavior of the code they exercise.
-- **The Divisor** — the Review Council. A panel of specialized reviewers (Guard, Architect, Adversary, SRE, Testing, Curator, Scribe, Herald, Envoy) that evaluate pull requests from orthogonal quality dimensions in parallel.
+- **The Divisor** — the Review Council. A panel of specialized reviewers (Guard, Architect, Adversary, SRE, Testing, Curator) that evaluate pull requests from orthogonal quality dimensions in parallel. Three content-creation personas (Scribe, Herald, Envoy) support documentation and communications but never join the review panel.
 
 Requirements intake is handled by **intake-kit** — a CUE-validated PRD authoring and review system with its own 5-specialist council (Guard, Adversary, Tester, Operator, Curator) that validates requirements are well-formed, testable, and unambiguous before any code is written. This creates a symmetric two-council architecture: intake-kit validates inputs, the Divisor validates outputs, with the GitHub Issue as the durable anchor between them.
 

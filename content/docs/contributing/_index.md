@@ -30,7 +30,7 @@ We follow the standard GitHub pull request workflow:
 4. Submit a pull request against the `main` branch
 5. Address any review feedback from The Divisor council
 
-All pull requests are reviewed by The Divisor — a council of nine canonical sub-personas. Six review personas (The Guard, The Architect, The Adversary, The Operator (SRE), The Tester, and The Curator) evaluate intent, structure, resilience, operational readiness, and test quality. Three content personas (The Scribe, The Herald, and The Envoy) ensure documentation, blog posts, and public communications meet quality standards. Collective approval from all active personas is required before merge. See [convention packs](/docs/getting-started/developer/#convention-packs) for the specific coding standards your contributions will be reviewed against.
+All pull requests are reviewed by The Divisor. The reviewers are the personas registered in `.uf/reviewer-capabilities.yaml` — by default, six review personas (The Guard, The Architect, The Adversary, The Operator (SRE), The Tester, and The Curator) evaluate intent, structure, resilience, operational readiness, and test quality. Three content personas (The Scribe, The Herald, and The Envoy) create documentation, blog posts, and public communications; they never join the review panel. Collective approval from all active reviewers is required before merge. See [convention packs](/docs/getting-started/developer/#convention-packs) for the specific coding standards your contributions will be reviewed against.
 
 ## Conventional Commits
 

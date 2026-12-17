@@ -39,9 +39,9 @@ The review council runs in two phases:
 
 **Phase 1: CI Soft Gate** — runs your project's build, test, and lint commands (derived from `.github/workflows/`). When a check fails, the council determines whether the failure is *new* (introduced by your branch) or *pre-existing* (already broken on `main`). New failures block the review — no point reviewing code that introduces regressions. Pre-existing failures are reported as informational findings but do not block. The council checks the `main` baseline via the GitHub CI API first, falling back to a temporary git worktree if API data is unavailable.
 
-**Phase 2: Divisor Review** — launches 5+ review personas in parallel, each with a different focus:
+**Phase 2: Divisor Review** — launches 5+ reviewers in parallel, each with a different focus:
 
-| Persona       | Focus                                |
+| Reviewer      | Focus                                |
 | ------------- | ------------------------------------ |
 | **Adversary** | Security, resilience, edge cases     |
 | **Architect** | Structure, conventions, patterns     |
@@ -67,7 +67,7 @@ Phase 2: Divisor Review
 Council Verdict: APPROVE
 ```
 
-If any persona returns **REQUEST CHANGES**, the council verdict is REQUEST CHANGES. Fix the findings and re-run. The review council iterates up to 3 times, auto-fixing LOW and MEDIUM findings where possible.
+If any reviewer returns **REQUEST CHANGES**, the council verdict is REQUEST CHANGES. Fix the findings and re-run. The review council iterates up to 3 times, auto-fixing LOW and MEDIUM findings where possible.
 
 **Gaze integration** (optional): If [Gaze](/docs/projects/gaze/) is installed, the review council runs quality analysis (CRAP scores, test coverage) as Phase 1b. This is informational — it does not block the verdict.
 
@@ -75,13 +75,13 @@ If any persona returns **REQUEST CHANGES**, the council verdict is REQUEST CHANG
 
 When a PR exists for your branch, `/uf.review-council` can post its consolidated findings as a GitHub PR review. The council detects an open PR automatically via `gh pr view`, or you can specify a PR number explicitly with `/uf.review-council N`.
 
-**How it works**: After all personas complete their local review, the council aggregates their findings into a single GitHub review with per-persona sections. The council verdict maps to a GitHub review event:
+**How it works**: After all reviewers complete their local review, the council aggregates their findings into a single GitHub review with per-reviewer sections. The council verdict maps to a GitHub review event:
 
 | Council Verdict | GitHub Review Event | When It Occurs |
 |-----------------|---------------------|----------------|
-| APPROVE | `APPROVE` | All personas approve with no findings |
-| APPROVE WITH ADVISORIES | `COMMENT` | All personas approve but one or more include advisory findings (LOW-severity observations or informational notes) |
-| REQUEST CHANGES | `REQUEST_CHANGES` | Any persona returns REQUEST CHANGES |
+| APPROVE | `APPROVE` | All reviewers approve with no findings |
+| APPROVE WITH ADVISORIES | `COMMENT` | All reviewers approve but one or more include advisory findings (LOW-severity observations or informational notes) |
+| REQUEST CHANGES | `REQUEST_CHANGES` | Any reviewer returns REQUEST CHANGES |
 
 **Pre-posting safety checks**:
 

@@ -24,7 +24,7 @@ _The Quality Sentinel and Predictive Validation Engine._ Gaze protects the produ
 
 ### [The Divisor](/docs/team/the-divisor/) — PR Reviewer Council
 
-_The Architectural Conscience and Code Integrity Guardian._ The Divisor operates as a council of nine canonical sub-personas — six for code review (The Guard, The Architect, The Adversary, The Operator (SRE), The Tester, and The Curator) and three for content creation (The Scribe, The Herald, and The Envoy) — providing comprehensive, multi-faceted validation of every code and content submission.
+_The Architectural Conscience and Code Integrity Guardian._ The Divisor operates as a council of canonical sub-personas — six review personas (The Guard, The Architect, The Adversary, The Operator (SRE), The Tester, and The Curator) providing comprehensive, multi-faceted validation of every code submission, and three content-creation personas (The Scribe, The Herald, and The Envoy) that support documentation and communications but never join the review panel.
 
 ### Retired: Muti-Mind — Product Owner
 

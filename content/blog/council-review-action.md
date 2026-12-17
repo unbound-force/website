@@ -12,6 +12,8 @@ tags: ["divisor", "code-review", "github-actions", "CI", "automation"]
 contributors: ["Unbound Force"]
 ---
 
+> **Update (December 2026):** Since this post was published, the reviewer roster became manifest-driven — the personas that review a PR are the ones registered in `.uf/reviewer-capabilities.yaml`, and content personas never join the review panel. See [Review Council Configuration](/docs/reference/configuration/#review-council-configuration) for the current model.
+
 ## The Problem with AI Code Review in CI
 
 Most AI code review integrations follow the same pattern: drop an API key into your workflow, pipe the diff to a model, and post whatever comes back as a PR comment. The result is a wall of unstructured text that developers scroll past. The review lacks perspective — a single model producing a single opinion, with no specialization and no structure.
