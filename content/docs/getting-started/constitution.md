@@ -1,6 +1,6 @@
 ---
 title: "Constitution"
-description: "The 5 principles governing all Unbound Force heroes — Autonomous Collaboration, Composability, Observable Quality, Testability, Security by Default."
+description: "The 6 principles governing all Unbound Force heroes — Autonomous Collaboration, Composability, Observable Quality, Testability, Security by Default, Deterministic Execution."
 lead: "The foundational principles that govern every hero in the Unbound Force swarm."
 date: 2026-03-29T00:00:00+00:00
 draft: false
@@ -10,7 +10,7 @@ toc: true
 
 ## What the Constitution Is
 
-The Unbound Force constitution is the highest-authority document in the organization. It defines five core principles that every hero must follow and every hero constitution must align with. All development practices, pull request reviews, specification pipelines, and quality gates operate within the boundaries set by these principles.
+The Unbound Force constitution is the highest-authority document in the organization. It defines six core principles that every hero must follow and every hero constitution must align with. All development practices, pull request reviews, specification pipelines, and quality gates operate within the boundaries set by these principles.
 
 The constitution exists because an AI agent swarm that generates code rapidly needs structural constraints to prevent collapse. Without shared principles, heroes would make incompatible assumptions about communication, quality, and testability. The constitution makes those assumptions explicit, enforceable, and versioned.
 
@@ -95,13 +95,29 @@ Every component built within the Unbound Force ecosystem MUST treat security as 
 
 **Rationale**: AI agents make adding dependencies and generating code trivially fast. Without structural security guardrails, the attack surface of the system grows with each generation cycle.
 
+## Principle VI: Deterministic Execution
+
+Agent context is a scarce shared resource. Deterministic procedures MUST execute in tools rather than be re-reasoned from prose. Judgment (decisions, evaluation, and human interaction) belongs in instruction prose.
+
+### MUST Rules
+
+- Mechanical procedures added to commands, agents, or skills (parsing, existence checks, git choreography, output template rendering, enumeration loops) MUST be extracted to executable tools that ship with tests.
+- Prescribed terminal output MUST be rendered by tools, not reconstructed from instructed templates. Behavioral guards such as re-read rules and emit-time verification are interim mitigations, not the mechanism of record.
+
+### SHOULD Rules
+
+- When instruction is extracted to a tool, one or two examples of the tool's output format SHOULD be preserved near the decision points that consume them.
+- Change records SHOULD include measurable line or token deltas when instruction text changes, so efficiency claims rest on evidence rather than assertion.
+
+**Rationale**: Behavioral guards mitigate the symptoms of prompt drift but can't cure the cause: prescribed procedures and output formats living as prose in conversation content. Tool-rendered output can't drift after context compression, and extraction saves tokens while eliminating re-reasoning errors. Without codification, the practice regresses with every new command template and leaves reviewers no rule to cite.
+
 ## Hero Constitution Alignment
 
 Each hero repository maintains its own constitution that extends the organizational constitution:
 
 - Hero constitutions MUST include a `parent_constitution` reference indicating which version of the org constitution they align with.
 - Hero constitutions MAY add principles beyond the org principles, provided they do not contradict any org-level MUST rule.
-- When the org constitution is amended, all hero constitutions MUST be reviewed for continued alignment. Contradictions MUST be resolved by amending the hero constitution.
+- When the org constitution is amended, all hero constitutions MUST be reviewed for continued alignment. If a MUST rule is added or changed, each hero repository MUST open an alignment issue within one release cycle and resolve it before its next major version. Contradictions MUST be resolved by amending the hero constitution.
 
 This creates a hierarchy: the org constitution sets the floor, and hero constitutions can raise the bar but never lower it.
 
@@ -122,7 +138,7 @@ The constitution follows semantic versioning:
 | Change Type                                                   | Version Bump | Example                               |
 | ------------------------------------------------------------- | ------------ | ------------------------------------- |
 | Principle removal or incompatible redefinition of a MUST rule | MAJOR        | Removing Testability principle        |
-| New principle added or materially expanded guidance           | MINOR        | Adding Security by Default            |
+| New principle added or materially expanded guidance           | MINOR        | Adding Deterministic Execution        |
 | Clarifications, wording, or non-semantic refinements          | PATCH        | Rewording a rationale paragraph       |
 
 ### Compliance Review
@@ -145,7 +161,7 @@ Violations are CRITICAL severity and non-negotiable -- they must be resolved bef
 
 The `/uf.constitution-check` command automates this assessment. OpenSpec proposals also include a Constitution Alignment section where each principle is evaluated against the proposed change.
 
-The constitution is versioned (currently v1.0.0) and the check validates against the version referenced in the project's `parent_constitution` field. See the [contributing guide](/docs/contributing/) for how this fits into the specification pipeline.
+The constitution is versioned (currently v1.4.0, last amended 2026-10-14) and the check validates against the version referenced in the project's `parent_constitution` field. See the [contributing guide](/docs/contributing/) for how this fits into the specification pipeline.
 
 ## Governance Hierarchy
 

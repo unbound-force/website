@@ -16,7 +16,7 @@ toc: true
 | `/opsx-propose <name>` | Create a tactical change with proposal, design, and tasks (OpenSpec) |
 | `/uf.unleash` | Run the full autonomous pipeline — routes to Speckit, OpenSpec, or the quick tier when no spec exists |
 | `/uf.cobalt-crush` | Implement an OpenSpec change with convention pack adherence |
-| `/uf.review-council` | Pre-PR review with 5+ Divisor personas in parallel |
+| `/uf.review-council` | Pre-PR review by the Divisor review personas, in parallel |
 | `/uf.review-pr [N]` | Post-PR review with CI causality analysis and fix branch offering; a small re-review push gets a light check |
 | `/uf.address-feedback [N]` | Triage PR review feedback: fix CRITICAL and HIGH findings, file or answer MEDIUM and LOW ones |
 | `/uf.fix-ci [N]` | Diagnose failing CI checks, then rebase, fix, or rerun, asking before each change |
@@ -560,7 +560,7 @@ Either way, the re-review resolves the threads of earlier inline findings it now
 |--------|-------------------|-------------|
 | **When** | Before the PR — during implementation | After the PR — during review |
 | **Scope** | Full codebase review against AGENTS.md | Single PR review against spec and PR intent |
-| **Agent model** | 5+ Divisor personas in parallel | Single agent with structured phases |
+| **Agent model** | Up to 6 Divisor review personas in parallel | Single agent with structured phases |
 | **CI integration** | Runs CI commands locally (Phase 1a) | Reads CI results from the PR, runs local tools only for gaps |
 | **Output** | APPROVE / REQUEST CHANGES verdict | Structured report with severity-classified findings |
 | **Fix offering** | Iterates fixes in-session (up to 3 rounds) | Offers fix branches for pre-existing CI failures |

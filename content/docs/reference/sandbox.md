@@ -293,7 +293,7 @@ For Vertex AI users, the sandbox supports two credential paths:
 1. **Service account key**: If `GOOGLE_APPLICATION_CREDENTIALS` points to a key file, the file is mounted into the container
 2. **Application Default Credentials (ADC)**: The `~/.config/gcloud/` directory is mounted for `gcloud auth application-default` token flow
 
-When a cloud provider is detected, the sandbox auto-starts the LLM gateway (`uf gateway`) to proxy API requests. The container receives `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` environment variables pointing to the gateway instead of direct credential mounts.
+When a cloud provider is detected, the sandbox auto-starts the LLM gateway (`uf gateway`) to proxy API requests. The container receives `ANTHROPIC_BASE_URL`, pointing to the gateway, and `ANTHROPIC_API_KEY=gateway`, a placeholder, instead of direct credential mounts.
 
 ## See Also
 
