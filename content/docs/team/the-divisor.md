@@ -14,7 +14,7 @@ toc: true
 
 The Divisor is the PR Reviewer of the Unbound Force swarm — the architectural conscience and code integrity guardian. Their mission is to ensure that all code changes proposed by Cobalt-Crush, once validated by Gaze, adhere strictly to established architectural standards, best practices, security policies, and maintainability requirements.
 
-The Divisor acts as the final technical gate before integration, translating high-level architectural standards into actionable review criteria. What makes The Divisor unique is its structure: it operates as a **council of manifest-registered personas** -- nine canonical roles ship by default (six review, three content creation), and reviewers are added or removed through `.uf/reviewer-capabilities.yaml`, which every review command checks before anyone runs. The `unbound-force/unbound-force` repository adds two repo-local instruction reviewers, [The Linguist and The Determinist](#repo-local-personas), for a council of 11. Each reviewer provides a different lens on every code submission.
+The Divisor acts as the final technical gate before integration, translating high-level architectural standards into actionable review criteria. What makes The Divisor unique is its structure: it operates as a **council of manifest-registered personas** -- nine canonical roles ship by default (six review, three content creation), and reviewers are added or removed through `.uf/reviewer-capabilities.yaml`, which every review command checks before anyone runs. Only personas registered there as reviewers join a review, so the three content personas never do. [`gaze init`](/docs/projects/gaze/) registers one more reviewer, Gaze's test-quality persona. The `unbound-force/unbound-force` repository also adds two repo-local instruction reviewers, [The Linguist and The Determinist](#repo-local-personas), for nine reviewers in that repository. Each reviewer brings its own lens and runs on the changes its scopes cover.
 
 ## Why a Council?
 
@@ -132,7 +132,7 @@ The Curator is the first Divisor persona with bash access, restricted to `gh iss
 
 ## Repo-Local Personas
 
-A repository can add its own personas next to the canonical nine. The `unbound-force/unbound-force` repository adds two that review the instruction text its agents execute: commands, agents, skills, convention packs, and `AGENTS.md`. Both depend on tooling that lives only in that repository (the instruction linter, the determinism pack, and `tool-inventory`), so `uf init` does not deliver them. With them, the council in that repository has 11 personas: 9 canonical and 2 repo-local.
+A repository can add its own personas next to the canonical nine. The `unbound-force/unbound-force` repository adds two that review the instruction text its agents execute: commands, agents, skills, convention packs, and `AGENTS.md`. Both depend on tooling that lives only in that repository (the instruction linter, the determinism pack, and `tool-inventory`), so `uf init` does not deliver them. With them and Gaze's test-quality persona, nine reviewers can review a change in that repository. The three content personas are registered there too, but never review.
 
 ### The Linguist — Instruction Quality
 
@@ -203,13 +203,13 @@ This means the review council learns from past reviews. If a particular pattern 
 
 ## Collective Approval
 
-The Divisor holds the ultimate authority to approve and merge code into the main branch. Approval requires collective consensus — **no outstanding REQUEST CHANGES from any persona** is mandatory. Gaze's functional validation serves as a prerequisite: the CI pipeline must be green before The Divisor begins review.
+The Divisor holds the ultimate authority to approve and merge code into the main branch. Approval requires collective consensus — **no outstanding REQUEST CHANGES from any reviewer on the panel** is mandatory. Gaze's functional validation serves as a prerequisite: the CI pipeline must be green before The Divisor begins review.
 
-This structure ensures that only code which passes every lens — intent, architecture, resilience, operational readiness, test quality, documentation governance, documentation accuracy, narrative clarity, and public communication, plus instruction quality and deterministic execution where the repo-local personas are enrolled — is deployed.
+This structure ensures that only code which passes every lens on its panel — intent, architecture, resilience, operational readiness, test quality, and documentation governance, plus instruction quality and deterministic execution where the repo-local personas are enrolled — is deployed.
 
 ## How The Divisor Serves the Team
 
-**For Developers (Cobalt-Crush):** Cobalt-Crush relies on The Divisor for the final technical sign-off. The multi-faceted feedback from the council's personas provides a holistic critique covering intent, structure, security, operational readiness, test quality, documentation governance, and content accuracy. Clear architectural standards minimize uncertainty, allowing Cobalt-Crush to code with confidence.
+**For Developers (Cobalt-Crush):** Cobalt-Crush relies on The Divisor for the final technical sign-off. The multi-faceted feedback from the council's personas provides a holistic critique covering intent, structure, security, operational readiness, test quality, and documentation governance. Clear architectural standards minimize uncertainty, allowing Cobalt-Crush to code with confidence.
 
 **For the Tester ([Gaze](/docs/team/gaze-tester/)):** Gaze relies on The Divisor to establish the architectural and non-functional requirements against which testability must be measured. Gaze's green light on functional tests is the entry criterion for The Divisor's review, ensuring review time is spent on high-level risk and structure rather than defect finding.
 
