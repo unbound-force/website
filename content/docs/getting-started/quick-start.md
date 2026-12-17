@@ -53,7 +53,7 @@ Start in plan mode to explore your idea, then switch to build mode:
 /uf.finale          # commit, push, create PR
 ```
 
-`/uf.unleash` runs the entire pipeline autonomously: clarify, plan, implement, test, and review. It pauses when it needs you and resumes where it left off. See the [blog post](/blog/unleash-in-practice/) for a walkthrough.
+`/uf.unleash` runs the entire pipeline autonomously: clarify, plan, implement, test, and review. It exits when it needs you and resumes where it left off when you re-run it. See the [blog post](/blog/unleash-in-practice/) for a walkthrough.
 
 ### Small Tasks
 
