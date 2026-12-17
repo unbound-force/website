@@ -1,7 +1,7 @@
 ---
 title: "Configuration"
-description: "Configuring the uf CLI, the review council, and delegation — .uf/config.yaml with layered loading and 6 sections, plus review-matrix.yaml, reviewer-capabilities.yaml, and model-matrix.yaml."
-lead: "The uf config command group manages .uf/config.yaml, which controls setup, scaffolding, embedding, sandbox, gateway, and doctor behavior. The review council and delegated commands read their own matrix files in .uf/, also covered here."
+description: "Every uf configuration file in .uf/: config.yaml with layered loading and 6 sections, the review council's review-matrix.yaml and reviewer-capabilities.yaml, and the delegation model-matrix.yaml, with their gitignored overrides."
+lead: "uf reads its configuration from files in .uf/. The uf config command group manages .uf/config.yaml, which controls setup, scaffolding, embedding, sandbox, gateway, and doctor behavior. The review council and delegated commands read their own files, covered in the later sections."
 date: 2026-05-02T00:00:00+00:00
 draft: false
 weight: 20
@@ -167,7 +167,7 @@ The [review council](/docs/getting-started/common-workflows/#code-review), the p
 
 ### The Review Matrix
 
-`uf init` seeds this starter matrix:
+`uf init` seeds this starter matrix. Your copy is yours to edit, so a repository's file can differ: uf's own, for example, lists `divisor-gaze-testing` where the seed lists `divisor-testing`.
 
 ```yaml
 version: 3
@@ -217,7 +217,7 @@ runs:
         variant: high
 ```
 
-`risk_augmentation` adds one extra run on the next profile tier for risky changes (the tiers, in order, are `lightweight`, `standard`, and `heavy`): the adversary for security-sensitive changes, and the architect for diffs over 500 lines. The extra run goes one tier up from the reviewer's profile, and a `heavy` reviewer gets its extra run on `standard`. From uf v0.26.0, the review commands follow `enabled`, so the starter matrix turns augmentation on. Set `enabled: false` to turn it off. `--full` reviews never add these runs, and the runs count toward `limits`.
+`risk_augmentation` adds one extra run on the next profile tier for risky changes (the tiers, in order, are `lightweight`, `standard`, and `heavy`): the adversary for security-sensitive changes, and the architect for diffs over 500 lines. The extra run goes one tier up from the reviewer's profile, and a `heavy` reviewer gets its extra run on `standard`. From uf v0.26.0, the review commands follow `enabled`, so the starter matrix turns augmentation on. Set `enabled: false` to turn it off. Full-panel reviews (`--full`) never add these runs, and the runs count toward `limits`.
 
 In uf v0.25.0 and earlier, the review commands never requested augmentation, so the block has no effect there.
 
@@ -256,7 +256,7 @@ reviewers:
 
 - `capability: content` personas, such as the Scribe, Herald, and Envoy, never review.
 - The adversary and the guard review every change. The curator's rule is built in and ignores its `scopes`: it reviews changes in the `documentation` or `cli-ux` categories, and any change to a README, a CHANGELOG, or a file in `.opencode/agents/` or `.opencode/commands/`.
-- Every other reviewer runs only when one of its `scopes` matches the change's categories: `security`, `cli-ux`, `test-quality`, `documentation`, `ci-cd`, `dependencies`, or `standard`. A full-panel review (`/uf.review-council --full`) includes every review persona.
+- Every other reviewer runs only when one of its `scopes` matches the change's categories: `security`, `cli-ux`, `test-quality`, `documentation`, `ci-cd`, `dependencies`, or `standard`. A full-panel review (`/uf.review-council --full`) runs every `capability: review` reviewer, whatever its scopes.
 
 If the council finds a `divisor-*` agent with no entry here, it stops before any reviewer runs, with a message that begins "discovered agent `<agent>` has no reviewer-manifest entry" and tells you to add an entry for it to `.uf/reviewer-capabilities.yaml`.
 
@@ -270,7 +270,7 @@ See [Adding a Custom Reviewer](/docs/tutorials/custom-reviewer/) for a walkthrou
 
 ## Delegation Model Matrix {#delegation-model-matrix}
 
-`uf_delegate_command`, the tool `/uf.unleash` and `/uf.run-pipeline-plan` use to run commands in child sessions, picks each child's model from a matrix of capabilities. Spec and plan writing can run on a different model than code. It follows the review matrix pattern: a tracked file holds the structure, and a gitignored override holds each developer's models.
+`uf_delegate_command`, the tool `/uf.unleash` and `/uf.run-pipeline-plan` use to run commands in child sessions, picks each child's model from a matrix of capabilities. Here a *capability* is a kind of work, such as spec authoring or code writing, and each one is a profile. It's unrelated to the `capability` field in `.uf/reviewer-capabilities.yaml`. Spec and plan writing can run on a different model than code. It follows the review matrix pattern: a tracked file holds the structure, and a gitignored override holds each developer's models.
 
 | File | Purpose |
 | --- | --- |
