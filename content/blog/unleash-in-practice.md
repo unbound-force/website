@@ -115,11 +115,11 @@ Presents structured output:
 - **Test results** — pass/fail summary
 - **Next steps** — run `/uf.finale` to ship, or `/speckit.clarify` to iterate
 
-## Where It Pauses
+## Where It Exits
 
 `/uf.unleash` is autonomous, not unattended. It exits cleanly at five specific points where human judgment is needed:
 
-| Exit Point                  | Why It Pauses                                 | What You Do                                       |
+| Exit Point                  | Why It Exits                                  | What You Do                                       |
 | --------------------------- | --------------------------------------------- | ------------------------------------------------- |
 | Deferred clarification      | You deferred a question Dewey couldn't answer | Answer the question in spec.md, re-run `/uf.unleash` |
 | Unresolved spec findings    | You paused, or 3 review rounds didn't clear them | Run `/speckit.clarify`, re-run `/uf.unleash`      |
@@ -155,7 +155,7 @@ The pipeline works with all four tools, with none of them, or with any combinati
 
 ## Where It Works Best
 
-`/uf.unleash` works best for well-scoped features with clear specifications — the kind of work where a senior developer could describe the approach in a few sentences. Complex cross-cutting refactors, ambiguous requirements, and large-scale architectural changes still benefit from the step-by-step [Speckit commands](/docs/getting-started/developer/#working-with-speckit) where you control each transition. The exit-and-resume design means you can start with `/uf.unleash` and drop to manual control if the pipeline pauses at a point where you want finer-grained direction.
+`/uf.unleash` works best for well-scoped features with clear specifications — the kind of work where a senior developer could describe the approach in a few sentences. Complex cross-cutting refactors, ambiguous requirements, and large-scale architectural changes still benefit from the step-by-step [Speckit commands](/docs/getting-started/developer/#working-with-speckit) where you control each transition. The exit-and-resume design means you can start with `/uf.unleash` and drop to manual control if the pipeline exits at a point where you want finer-grained direction.
 
 ## Getting Started
 

@@ -17,3 +17,4 @@ Each guide includes prerequisites, setup instructions, and verification steps.
 - [CRAP Baseline Comparison in CI](/docs/tutorials/gaze-crap-baseline-ci/) — detect per-function CRAP score regressions on every PR
 - [Verifying Deterministic Instruction](/docs/tutorials/verifying-deterministic-instruction/) — measure instruction deltas, find tool owners and seam tests, and bind delegations to their classification contract
 - [A Converging Review and Feedback Cycle](/docs/tutorials/converging-review-cycle/) — take a PR from full council review through severity-scoped fixes to a light re-review that approves
+- [Adding a Custom Reviewer](/docs/tutorials/custom-reviewer/) — register your own Divisor reviewer with the review council and control which model it runs on

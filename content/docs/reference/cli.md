@@ -46,7 +46,7 @@ uf init [flags]
 
 If any sub-tool fails during initialization, `uf init` displays the actual error output from the failing command so you can diagnose the issue directly.
 
-`uf init` also warns about old command names in `.opencode/agents/` and the root `AGENTS.md` without changing them: it never edits the root `AGENTS.md`, and a plain run leaves agent files alone. `uf init --force` resets the agent files uf ships to uf's versions, which clears their old names but discards your edits; agent files uf doesn't ship are never touched. It also keeps runtime dependencies you added to `.opencode/package.json`. Afterwards, run `/uf.init` in OpenCode to apply the customizations that edit other tools' files, such as the Speckit command guardrails. See [the `uf init` lifecycle](/docs/getting-started/common-workflows/#uf-setup-uf-init-lifecycle) for details.
+`uf init` also warns about old command names in `.opencode/agents/` and the root `AGENTS.md` without changing them: it never edits the root `AGENTS.md`, and a plain run leaves agent files alone. `uf init --force` resets the agent files uf ships to uf's versions, which clears their old names but discards your edits; agent files uf doesn't ship are never touched. It also keeps runtime dependencies you added to `.opencode/package.json`. Afterwards, run [`/uf.init`](/docs/getting-started/common-workflows/#uf-init-customizations) in OpenCode to apply the customizations that edit other tools' files, such as the Speckit command guardrails. See [the `uf init` lifecycle](/docs/getting-started/common-workflows/#uf-setup-uf-init-lifecycle) for details.
 
 ## setup
 
@@ -270,7 +270,7 @@ uf gateway [flags]
 
 ## OpenCode Slash Commands
 
-Slash commands are typed within an [OpenCode](https://opencode.ai/) coding session, not in a terminal. They extend the `uf` toolchain with AI-assisted workflows for code review, project briefing, feedback resolution, and PR repair. Each command is invoked by typing its name (e.g., `/uf.review-pr`) in the OpenCode chat. This section covers those standalone commands; the pipeline commands (`/uf.unleash`, `/uf.finale`, and `/uf.run-pipeline-plan`) are documented in [Common Workflows](/docs/getting-started/common-workflows/).
+Slash commands are typed within an [OpenCode](https://opencode.ai/) coding session, not in a terminal. They extend the `uf` toolchain with AI-assisted workflows for code review, project briefing, feedback resolution, and PR repair. Each command is invoked by typing its name (e.g., `/uf.review-pr`) in the OpenCode chat. This section covers those standalone commands. The pipeline commands (`/uf.unleash`, `/uf.finale`, and `/uf.run-pipeline-plan`) and the other workflow commands, such as `/uf.review-council` and `/uf.triage-issue`, are documented in [Common Workflows](/docs/getting-started/common-workflows/).
 
 ### /uf.agent-brief
 

@@ -65,7 +65,7 @@ The council refuses to guess what an unknown reviewer covers. Add an entry to `.
   scopes: [dependencies, ci-cd]
 ```
 
-`capability: review` makes it a reviewer. `content` agents never review. `scopes` decides when it runs: only for changes whose categories include `dependencies` or `ci-cd`, unless you ask for a full-panel review. The allowed scopes are `security`, `cli-ux`, `test-quality`, `documentation`, `ci-cd`, `dependencies`, and `standard`. The file is validated when it loads, so a misspelled scope stops the review with a schema error.
+`capability: review` makes it a reviewer. `content` agents never review. `scopes` decides when it runs: only for changes whose categories include `dependencies` or `ci-cd`, unless you ask for a full-panel review with `/uf.review-council --full`. The allowed scopes are `security`, `cli-ux`, `test-quality`, `documentation`, `ci-cd`, `dependencies`, and `standard`. The file is validated when it loads, so a misspelled scope stops the review with a schema error.
 
 Change a `go.mod` or a workflow file and run the council again. `divisor-perf` now joins the panel. It runs once on your session's model, because the matrix doesn't mention it yet.
 

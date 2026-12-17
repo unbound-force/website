@@ -44,7 +44,7 @@ toc: true
 
 ### Key Capabilities
 
-- **No pauses between steps**: once started, `/uf.unleash` moves from step to step without asking for confirmation. Within the pipeline it asks only the clarify questions in step 1 and the per-finding decisions in step 4. Before the pipeline, tier routing may ask what to build, and a run that hits an enforcement check (a missing human decision, an undeclared step, or an unrelayed escalated advisory) stops to ask you rather than decide on its own.
+- **No confirmations between steps**: once started, `/uf.unleash` moves from step to step without asking for confirmation. During the run it asks you at three points: the clarify questions in step 1, the per-finding decisions in step 4, and an enforcement stop, when it reaches something it may not settle on its own, such as a step the pipeline doesn't recognize, a decision it needs from you but doesn't have, or an advisory it must relay to you before continuing. Before the run starts, tier routing may also ask what to build.
 - **Dewey-powered clarification**: auto-resolves spec ambiguities using semantic search, then asks you the rest instead of exiting. You can answer, pick the spec's stated default, or defer a question.
 - **Parallel Replicator workers**: `[P]`-marked tasks execute in parallel via git worktrees (up to 4 concurrent). Falls back to sequential when Replicator is not installed.
 - **Resumability**: on startup, it probes the spec artifacts (clarification markers, `plan.md`, `tasks.md` checkboxes) and the review results saved under `.uf/artifacts/dispatch/`, then resumes from the first incomplete step. The saved review results are the authority, so a resume stays correct even when checkpoint state is missing or stale.
@@ -78,7 +78,7 @@ At each blocking gate — the quick tier's pre-flight check, the per-phase check
 | Merge conflict             | Resolve the conflicts a parallel worker left, then re-run `/uf.unleash`.                                          |
 | Code review exhausted      | Address the findings left after 3 review iterations, then re-run `/uf.unleash`.                                   |
 
-It also halts on operational failures: a parallel worker that dies during implementation, or a code review where no reviewer completes successfully. The exit message names the failure; fix the cause and re-run `/uf.unleash` to resume.
+It also exits on operational failures: a parallel worker that dies during implementation, or a code review where no reviewer completes successfully. Fix the cause and re-run `/uf.unleash` to resume.
 
 Every exit message says what happened, what to do next, and how to resume, with guidance that matches the workflow tier. The demo's next steps work the same way: `/uf.finale` to open the PR, plus `/speckit.clarify` (Speckit) or editing `openspec/changes/<name>/` (OpenSpec) to refine.
 
@@ -179,14 +179,14 @@ With option 5, a `cobalt-crush-dev` sub-agent resolves the conflicts by integrat
 
 ## Run a Work Plan (`/uf.run-pipeline-plan`) {#run-a-work-plan-run-pipeline-plan}
 
-`/uf.run-pipeline-plan` works through a list of work items, running each one through `/uf.unleash` and then `/uf.finale`. In uf v0.25.0 and earlier, it sends every PR to `unbound-force/unbound-force` whatever project it runs in, so outside that repository use a later release (see [Where PRs Go](#where-prs-go)).
+`/uf.run-pipeline-plan` works through a list of work items, running each one through `/uf.unleash` and then `/uf.finale`. Use uf v0.26.0 or later. In v0.25.0 and earlier it sends every PR to `unbound-force/unbound-force` whatever project it runs in, so those releases work only inside that repository (see [Where PRs Go](#where-prs-go)).
 
 ```text
 /uf.run-pipeline-plan sprint-42.md          # a plan file
 /uf.run-pipeline-plan #123 #456 #789        # a list of issues (#NNN or URLs)
 ```
 
-A plan file is a numbered list with one work item per line. Each item names its issues, then the literal marker `Change:` followed by a kebab-case change name, then an optional description after the dash. An item without `Change:` doesn't parse. Items tagged `[INVESTIGATION]` or `[POLICY]` are not run automatically:
+A plan file is a numbered list with one work item per line. Each item names its issues, then the literal marker `Change:` followed by a kebab-case change name, then an optional description after the dash. A runnable item without `Change:` doesn't parse. Items tagged `[INVESTIGATION]` or `[POLICY]` need no change name, because they are not run automatically:
 
 ```text
 1. #42 Change: add-run-plan-command — Create /uf.run-pipeline-plan slash command
@@ -198,7 +198,7 @@ Before anything runs, it asks you to remove, convert, or defer each tagged item,
 For each item it delegates two commands to child sessions:
 
 1. **`/uf.unleash`**, carrying the item's description and issues. The child routes the tier, runs the entry command, and runs the pipeline through the demo. It can run for up to 4 hours. A child that goes quiet for 10 minutes ends its wait: if it was waiting on a question, that is a gate timeout (below), and otherwise it counts as stalled and is re-run once from its last checkpoint. A second stall blocks the item. The 4-hour limit is only a backstop.
-2. **`/uf.finale`**, only after the demo. The child stages the changes and prepares the commit message, then stops at the commit approval, where its wait ends after 5 quiet minutes (10 minutes at most). You either finish `/uf.finale` yourself on the feature branch, or answer the run's question so it carries out only the steps you approved.
+2. **`/uf.finale`**, only after the demo. The child stages the changes and prepares the commit message, then stops at the commit approval, where its wait ends after 5 quiet minutes or 10 minutes in total, whichever comes first. You either finish `/uf.finale` yourself on the feature branch, or answer the run's question so it carries out only the steps you approved.
 
 ### Pauses and Gates
 
@@ -214,7 +214,7 @@ The run checks that the PR body has a `Closes #N` line for each of the item's is
 
 ### Where PRs Go {#where-prs-go}
 
-In releases after uf v0.25.0 ([unbound-force/unbound-force#1534](https://github.com/unbound-force/unbound-force/pull/1534)), the PR target comes from `/uf.finale`'s fork detection: when `origin` is a fork, the PR goes to the fork's parent, and `/uf.finale` asks you to confirm it; otherwise it goes to `origin`. The rules that only make sense in the uf repository itself (syncing scaffold copies and removing a stray `internal/scaffold/AGENTS.md`) apply only when the project root contains `internal/scaffold/assets/`; every other project skips them.
+From uf v0.26.0 ([unbound-force/unbound-force#1534](https://github.com/unbound-force/unbound-force/pull/1534)), the PR target comes from `/uf.finale`'s fork detection: when `origin` is a fork, `/uf.finale` asks whether to open the PR against the fork's parent or against your fork; otherwise it goes to `origin`. The rules that only make sense in the uf repository itself (syncing scaffold copies and removing a stray `internal/scaffold/AGENTS.md`) apply only when the project root contains `internal/scaffold/assets/`; every other project skips them.
 
 In uf v0.25.0 and earlier, those rules always applied, and every PR targeted `unbound-force/unbound-force` from a hardcoded fork branch.
 
@@ -795,6 +795,19 @@ Init is idempotent -- running it multiple times on the same project is safe.
 
 Some customizations edit files that other tools own, such as the Speckit commands `specify init` creates, so the `uf` binary doesn't make them. Run the `/uf.init` slash command in OpenCode after `uf init` to apply them. It adds branch enforcement and Dewey context to the OpenSpec skills and commands, injects guardrails and STOP HERE blocks into the Speckit commands, deduplicates scaffold comments, and cleans up legacy `unbound/packs/` directories. Re-run it after `uf init` or `uf setup`, after updating the OpenSpec CLI, and after upgrading `uf`. It is idempotent too, and branch enforcement and guardrail injection are separate checks, so partial re-runs complete correctly.
 
+#### Guardrail Injection
+
+`/uf.init` injects a `## Guardrails` section into all nine Speckit commands, in four variants:
+
+- **Spec-phase** (`speckit.specify`, `clarify`, `plan`, `tasks`, `analyze`, `checklist`) -- write only spec artifacts in the feature directory, and leave implementation until the plan is reviewed
+- **`speckit.implement`** -- writes source code, scoped to the active task group, and runs `/uf.review-council` before completing implementation
+- **`speckit.constitution`** -- writes only the constitution and the `.specify/templates/` files
+- **`speckit.taskstoissues`** -- creates GitHub issues only in the current repository and writes no local files
+
+Every variant except `taskstoissues` also tells the agent to consult the project constitution (`.specify/memory/constitution.md`) and search Dewey (`dewey_semantic_search`) for prior context first. Only `speckit.implement` calls for the review council.
+
+On re-runs, `/uf.init` self-corrects: if an existing Guardrails section is missing any of its variant's markers, such as the constitution and Dewey references, it replaces the section with the current one. Upgrading `uf` and re-running `/uf.init` updates your guardrails without manual edits.
+
 ### Sub-tool Initialization
 
 After scaffolding, `uf init` initializes companion tools concurrently. Five sub-tools -- Dewey, Gaze, Replicator, Specify, and OpenSpec -- are initialized in parallel via independent goroutines, reducing wall-clock time from ~90-120 seconds (sequential) to ~30-60 seconds.
@@ -810,7 +823,7 @@ Dewey indexing no longer blocks other tool initialization. When Dewey is availab
 
 To decide whether a Group B tool is already set up, `uf init` checks for a sentinel path: a file or directory that only that tool creates. A tool whose sentinel exists is skipped and shows as "already configured" in the init summary. Specify's sentinel is `.specify/scripts`.
 
-- **Fresh project**: `uf init` writes the starter constitution to `.specify/memory/` before the sub-tools run, so `.specify/` already exists. Specify runs with `--force` so that it installs into that directory anyway, and with specify 1.1.0 or later it merges rather than overwrites, so the constitution is kept. You get the full Speckit framework (scripts, templates, and commands) alongside it.
+- **Fresh project**: `uf init` writes the starter constitution to `.specify/memory/` before the sub-tools run, so `.specify/` already exists. Specify runs with `--force` so that it installs into that directory anyway. uf verified against specify 1.1.0 that `--force` merges into the directory rather than overwriting it, so the constitution is kept and you get the full Speckit framework (scripts, templates, and commands) alongside it. Older specify releases weren't tested, so upgrade specify first, or check `.specify/memory/constitution.md` after init.
 - **Existing Speckit install**: `.specify/scripts` exists, so Specify is skipped and reported as "already configured". Your files are untouched unless you run `uf init --force`.
 
 Before v0.21.0 the sentinel was `.specify/` itself, so the starter constitution alone counted as an install and Speckit was silently skipped. To keep a constitution-only `.specify/`, set `setup.tools.specify.method: skip` in `.uf/config.yaml`.
@@ -826,19 +839,6 @@ Without `--force`, init only initializes tools that have not been initialized be
 - The init summary shows "re-initialized" vs. "initialized" for each tool to distinguish fresh vs. forced initialization
 
 Prior to v0.16.0, `--force` only re-initialized Group A (Dewey), silently skipping Group B tools. This was fixed so that `--force` now covers all sub-tools.
-
-### Guardrail Injection (`/uf.init`)
-
-`/uf.init` injects a `## Guardrails` section into all nine Speckit commands, in four variants:
-
-- **Spec-phase** (`speckit.specify`, `clarify`, `plan`, `tasks`, `analyze`, `checklist`) -- write only spec artifacts in the feature directory, and leave implementation until the plan is reviewed
-- **`speckit.implement`** -- writes source code, scoped to the active task group, and runs `/uf.review-council` before completing implementation
-- **`speckit.constitution`** -- writes only the constitution and the `.specify/templates/` files
-- **`speckit.taskstoissues`** -- creates GitHub issues only in the current repository and writes no local files
-
-Every variant except `taskstoissues` also tells the agent to consult the project constitution (`.specify/memory/constitution.md`) and search Dewey (`dewey_semantic_search`) for prior context first. Only `speckit.implement` calls for the review council.
-
-On re-runs, `/uf.init` self-corrects: if an existing Guardrails section is missing any of its variant's markers, such as the constitution and Dewey references, it replaces the section with the current one. Upgrading `uf` and re-running `/uf.init` updates your guardrails without manual edits.
 
 ### Stale Command Warnings
 

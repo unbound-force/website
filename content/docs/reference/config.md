@@ -1,12 +1,14 @@
 ---
 title: "Configuration"
-description: "Unified configuration for the uf CLI — layered loading, 6 config sections, and common customization examples."
-lead: "The uf config command group manages .uf/config.yaml — a single file that controls setup, scaffolding, embedding, sandbox, gateway, and doctor behavior."
+description: "Configuring the uf CLI, the review council, and delegation — .uf/config.yaml with layered loading and 6 sections, plus review-matrix.yaml, reviewer-capabilities.yaml, and model-matrix.yaml."
+lead: "The uf config command group manages .uf/config.yaml, which controls setup, scaffolding, embedding, sandbox, gateway, and doctor behavior. The review council and delegated commands read their own matrix files in .uf/, also covered here."
 date: 2026-05-02T00:00:00+00:00
 draft: false
 weight: 20
 toc: true
 ---
+
+> This page reflects `uf` v0.26.0. Run `uf --help` for the latest.
 
 ## Overview
 
@@ -155,7 +157,7 @@ Skip tools you don't need. This speeds up `uf setup` and avoids installing depen
 
 ## Review Council Configuration {#review-council-configuration}
 
-The review council isn't configured in `.uf/config.yaml`. It reads three files of its own in `.uf/`, each checked against a JSON Schema when it loads, so a bad value stops the review instead of quietly changing who reviews. All three are optional, and a missing file falls back to the built-in defaults.
+The [review council](/docs/getting-started/common-workflows/#code-review), the panel of Divisor personas (reviewer agents named `divisor-*`) that `/uf.review-council` dispatches, isn't configured in `.uf/config.yaml`. It reads three files of its own in `.uf/`, each checked against a JSON Schema when it loads, so a bad value stops the review instead of quietly changing who reviews. All three are optional, and a missing file falls back to the built-in defaults.
 
 | File | Purpose | Owner |
 | --- | --- | --- |
@@ -215,7 +217,7 @@ runs:
         variant: high
 ```
 
-`risk_augmentation` adds one extra run on a neighboring profile for risky changes: the adversary for security-sensitive changes, and the architect for diffs over 500 lines. The extra run goes one tier up from the reviewer's profile, and a `heavy` reviewer gets its extra run on `standard`. Starting with uf v0.26.0, the review commands follow `enabled`, so the starter matrix turns augmentation on. Set `enabled: false` to turn it off. `--full` reviews never add these runs, and the runs count toward `limits`.
+`risk_augmentation` adds one extra run on the next profile tier for risky changes (the tiers, in order, are `lightweight`, `standard`, and `heavy`): the adversary for security-sensitive changes, and the architect for diffs over 500 lines. The extra run goes one tier up from the reviewer's profile, and a `heavy` reviewer gets its extra run on `standard`. From uf v0.26.0, the review commands follow `enabled`, so the starter matrix turns augmentation on. Set `enabled: false` to turn it off. `--full` reviews never add these runs, and the runs count toward `limits`.
 
 In uf v0.25.0 and earlier, the review commands never requested augmentation, so the block has no effect there.
 
@@ -253,10 +255,10 @@ reviewers:
 ```
 
 - `capability: content` personas, such as the Scribe, Herald, and Envoy, never review.
-- The adversary and the guard review every change. The curator reviews documentation and user-facing changes.
-- Every other reviewer runs only when one of its `scopes` matches the change's categories: `security`, `cli-ux`, `test-quality`, `documentation`, `ci-cd`, `dependencies`, or `standard`. A full-panel review includes every review persona.
+- The adversary and the guard review every change. The curator's rule is built in and ignores its `scopes`: it reviews changes in the `documentation` or `cli-ux` categories, and any change to a README, a CHANGELOG, or a file in `.opencode/agents/` or `.opencode/commands/`.
+- Every other reviewer runs only when one of its `scopes` matches the change's categories: `security`, `cli-ux`, `test-quality`, `documentation`, `ci-cd`, `dependencies`, or `standard`. A full-panel review (`/uf.review-council --full`) includes every review persona.
 
-If the council finds a `divisor-*` agent with no entry here, it stops with a message naming the agent: "add an entry for `<agent>` to .uf/reviewer-capabilities.yaml".
+If the council finds a `divisor-*` agent with no entry here, it stops before any reviewer runs, with a message that begins "discovered agent `<agent>` has no reviewer-manifest entry" and tells you to add an entry for it to `.uf/reviewer-capabilities.yaml`.
 
 ### What `uf init` Keeps
 
@@ -272,7 +274,7 @@ See [Adding a Custom Reviewer](/docs/tutorials/custom-reviewer/) for a walkthrou
 
 | File | Purpose |
 | --- | --- |
-| `.uf/model-matrix.yaml` | Capability profiles, the `packs` mapping (convention pack to capability), `defaults` by task kind, optional `agents` pins, and `classifier` settings |
+| `.uf/model-matrix.yaml` | Capability profiles, the `packs` mapping (convention pack to capability), `defaults` by task kind, optional `agents` pins, and `classifier` settings, plus `selection` and `delegation` tuning |
 | `.uf/model-matrix.override.yaml` | Your model for each profile, and the classifier's LLM endpoint. Gitignored |
 
 Without a matrix, delegation works as it always has: the child runs on the session's model.
@@ -298,6 +300,10 @@ defaults:            # by task kind
   implement: code-writing
 agents: {}           # optional per-agent capability pins
 classifier: {}
+selection:
+  footprint_margin_tokens: 24000   # context headroom a child needs beyond its prompt
+delegation:
+  storm_threshold: 3               # compactions without progress before a child is stopped
 ```
 
 When it loads, every `packs` key must have a pack file in `.opencode/uf/packs/`, and every `packs`, `defaults`, and `agents` value must name a declared profile. `agents` can't pin `divisor-*` reviewers, which the review matrix governs. The tracked file can't hold the classifier's LLM settings, which belong in the override.
@@ -310,13 +316,15 @@ The first match wins:
 2. a `profile` the delegation names
 3. a `pack` the delegation names, which also tells the child to load that pack before writing
 4. an `agents` pin for the delegated agent
-5. the `defaults` entry for the task kind
-6. for `implement` and unknown task kinds, the classifier
+5. for `plan` and `tasks`, the `defaults` entry for the task kind
+6. for `implement` and unknown task kinds, the classifier, which falls back to the `defaults` entry for the task kind
 7. the session's model
 
-A profile or pack that doesn't exist fails the delegation with a message saying how to fix it. A matrix model is also skipped when its usable context window can't hold the delegation's prompt plus a working margin, which defaults to 24,000 tokens and is set by `selection.footprint_margin_tokens`.
+A profile or pack that doesn't exist fails the delegation with a message saying how to fix it. A matrix model is also skipped when its usable context window can't hold the delegation's prompt plus a working margin, which defaults to 24,000 tokens and is set by `selection.footprint_margin_tokens` (1,000 to 256,000).
 
 The classifier first asks a hidden `model-matrix-classifier` agent, which reads the feature's spec, plan, tasks, and code and answers with a pack and a confidence. If that fails, it can call an LLM endpoint you configure in the override. The first answer at or above the confidence threshold (default 0.6) naming a pack in the matrix wins. Otherwise the task-kind default applies. A classifier failure never blocks delegation.
+
+`delegation.storm_threshold` (default 3, from 2 to 10) stops a child that compacts its context that many times in a row without making progress. The child fails with a retryable `context_thrash` error and can resume from its last checkpoint. An out-of-range value for either setting falls back to its default with a warning, rather than failing the load.
 
 ### Your Models and Credentials
 

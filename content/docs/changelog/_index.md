@@ -46,7 +46,7 @@ Re-run `uf init` in each repo to pick up the patched OpenCode plugin dependencie
 
 ### Added
 
-- **Stale model pin warning** -- `uf init` warns when a `.opencode/agents/*.md` file pins a `model:` that its template no longer sets. Pinned agents fail with "Model not found" on machines without that provider. The warning names each file and model; `uf init` never edits agent files, so remove the pin by hand or keep it on purpose. `uf doctor` reports the same drift as a warning in its "Scaffolded Files" group.
+- **Stale model pin warning** -- `uf init` warns when a `.opencode/agents/*.md` file pins a `model:` that its template no longer sets. Pinned agents fail with "Model not found" on machines without that provider. The warning names each file and model; a plain `uf init` never edits agent files, so remove the pin by hand or keep it on purpose (`uf init --force` resets the agent files uf ships, discarding your edits). `uf doctor` reports the same drift as a warning in its "Scaffolded Files" group.
 
 ### Security
 
