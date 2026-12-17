@@ -108,7 +108,7 @@ jobs:
 
       - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
         with:
-          go-version: "1.25"
+          go-version: "1.27" # gaze v2.9.0+ needs Go 1.27.5 to build
 
       - name: Install Gaze
         run: go install github.com/unbound-force/gaze/v2/cmd/gaze@latest

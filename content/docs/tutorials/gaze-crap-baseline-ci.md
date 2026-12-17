@@ -83,6 +83,8 @@ jobs:
           go-version-file: go.mod
 
       - name: Install gaze
+        env:
+          GOTOOLCHAIN: auto # gaze v2.9.0+ needs Go 1.27.5 to build
         run: go install github.com/unbound-force/gaze/v2/cmd/gaze@latest
 
       - name: Run tests with coverage
@@ -91,6 +93,8 @@ jobs:
       - name: Check CRAP regressions
         run: gaze crap --coverprofile=coverage.out ./...
 ```
+
+Installing gaze from source needs Go 1.27.5 or later, since gaze v2.9.0. `GOTOOLCHAIN: auto` on the install step lets an older `go` from your `go.mod` download that toolchain for the install alone; your tests still run on your module's Go version. If your module already declares Go 1.27.5 or later, you can drop it.
 
 The final step runs gaze with the coverage profile. Because `.gaze/baseline.json` exists in the repository, gaze automatically loads it and compares every function's current CRAP score against the baseline. If any function regressed, gaze exits with a non-zero status code and the CI step fails.
 
