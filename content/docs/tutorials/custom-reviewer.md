@@ -57,7 +57,7 @@ discovered agent divisor-perf has no reviewer-manifest entry.
 Remediation: add an entry for divisor-perf to .uf/reviewer-capabilities.yaml ...
 ```
 
-The council refuses to guess what an unknown reviewer covers. Add an entry to `.uf/reviewer-capabilities.yaml`:
+The reviewer manifest in that message is `.uf/reviewer-capabilities.yaml`. The council refuses to guess what an unknown reviewer covers, so add an entry there:
 
 ```yaml
 - agent: divisor-perf

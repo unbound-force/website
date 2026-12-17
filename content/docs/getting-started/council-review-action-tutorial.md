@@ -62,7 +62,7 @@ The `uf init --divisor` command creates the `.opencode/agents/` directory (if it
 
 You can customize the review scope by adding, removing, or editing persona files, and by registering each reviewer in `.uf/reviewer-capabilities.yaml`. The action picks up changes on the next PR.
 
-> **Note**: The nine personas listed above are the default set shipped by `uf init --divisor`. The action discovers personas dynamically by scanning for `divisor-*.md` files at runtime, but only the ones `.uf/reviewer-capabilities.yaml` registers as reviewers run. If your repository adds custom personas beyond the default nine, add their entries to the manifest, or the review stops with a message naming the missing agent. See [Review Council Configuration](/docs/reference/configuration/#review-council-configuration).
+> **Note**: The nine personas listed above are the default set shipped by `uf init --divisor`. The action discovers personas dynamically by scanning for `divisor-*.md` files at runtime, but only the ones `.uf/reviewer-capabilities.yaml` registers as reviewers run, each on the changes its scopes cover. If your repository adds custom personas beyond the default nine, add their entries to the manifest, or the review stops with a message naming each agent that has no entry. See [Review Council Configuration](/docs/reference/configuration/#review-council-configuration).
 
 ## Step 2: Add the Trigger Workflow
 

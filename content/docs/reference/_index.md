@@ -18,7 +18,7 @@ toc: true
 
 ## Configuration
 
-- **[Configuration](/docs/reference/configuration/)** -- Unified configuration system: layered loading, config sections, and common customizations.
+- **[Configuration](/docs/reference/configuration/)** -- Every configuration file in `.uf/`: `config.yaml` layered loading, sections, and common customizations, plus the review council and delegation matrices.
 
 ## Convention Packs
 

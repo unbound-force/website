@@ -405,7 +405,7 @@ After the fix is merged, archive the change:
 
 Moves the change to `openspec/changes/archive/` with a date prefix for historical reference, then returns to the `main` branch.
 
-## Code Review
+## Code Review {#code-review}
 
 The review council brings multiple specialized perspectives to every code review. Each persona has [exclusive ownership boundaries](/docs/team/the-divisor/#exclusive-ownership-boundaries) — a finding like "missing error handling" is raised by exactly one persona, not duplicated across multiple reviewers.
 
@@ -414,9 +414,10 @@ The review council brings multiple specialized perspectives to every code review
 ```text
 /uf.review-council
 /uf.review-council 42    # optionally specify a PR number
+/uf.review-council --full    # run every reviewer, whatever its scopes
 ```
 
-The council discovers Divisor persona agents in `.opencode/agents/divisor-*.md` and runs the ones `.uf/reviewer-capabilities.yaml` registers as reviewers, in parallel. Content personas such as the Scribe, Herald, and Envoy never join the panel, and a discovered `divisor-*` agent with no entry in the manifest stops the review with a message naming the agent. See [Review Council Configuration](/docs/reference/configuration/#review-council-configuration) for the files that decide who reviews. When a PR number is provided, the council posts its consolidated findings as a GitHub PR review after the local review completes. Without a PR number, the review runs locally only. See the [Code Review Tutorial](/docs/getting-started/code-review-tutorial/#optional-post-to-github) for the full GitHub posting workflow.
+The council discovers Divisor persona agents in `.opencode/agents/divisor-*.md` and runs the ones that apply to the change, in parallel. Two gates decide that. The reviewer manifest, `.uf/reviewer-capabilities.yaml`, must register the agent as a reviewer, and one of its scopes must match the change's categories. The adversary and the guard skip the second gate and review every change, the Curator follows a built-in rule instead of its scopes, and `--full` drops the gate for everyone. Content personas such as the Scribe, Herald, and Envoy never join the panel, and a discovered `divisor-*` agent with no entry in the reviewer manifest stops the review with a message naming the agent. See [Review Council Configuration](/docs/reference/configuration/#review-council-configuration) for the files that decide who reviews. When a PR number is provided, the council posts its consolidated findings as a GitHub PR review after the local review completes. Without a PR number, the review runs locally only. See the [Code Review Tutorial](/docs/getting-started/code-review-tutorial/#optional-post-to-github) for the full GitHub posting workflow.
 
 ### What Each Persona Evaluates
 
@@ -456,14 +457,14 @@ Pre-existing failures appear in an informational section of the council report. 
 
 1. Phase 1a CI gate must pass (only new failures block — pre-existing failures are informational)
 2. The registered reviewers run in parallel and return APPROVE or REQUEST CHANGES
-3. If any persona returns REQUEST CHANGES, the developer addresses the findings
+3. If any reviewer returns REQUEST CHANGES, the developer addresses the findings
 4. The reviewers re-review after fixes
 5. This loop repeats up to 3 iterations
 6. After 3 iterations without full approval, the issue escalates to human review
 
 ### Verdict
 
-The council returns **APPROVE** only when all active reviewers approve. A single REQUEST CHANGES means the council verdict is REQUEST CHANGES. When all reviewers approve but one or more include advisory findings (LOW-severity observations), the verdict is **APPROVE WITH ADVISORIES**. Missing personas (agent files not found) don't block the verdict but are noted in the report.
+The council returns **APPROVE** only when every reviewer that ran approves. A single REQUEST CHANGES means the council verdict is REQUEST CHANGES. When all reviewers approve but one or more include advisory findings (LOW-severity observations), the verdict is **APPROVE WITH ADVISORIES**. A registered reviewer whose agent file is missing is skipped and noted in the report as a stale manifest entry; it doesn't block the verdict. An agent file with no manifest entry is the opposite case, and it stops the review before any reviewer runs (see [Invoking the Council](#invoking-the-council)).
 
 When posting to GitHub via `/uf.review-council N`, the council verdict maps to a GitHub review event: APPROVE maps to `APPROVE`, REQUEST CHANGES maps to `REQUEST_CHANGES`, and APPROVE WITH ADVISORIES maps to `COMMENT` (ensuring advisory findings are visible on the PR without blocking merge).
 
@@ -860,10 +861,10 @@ The check only warns. The root `AGENTS.md` is yours, so neither `uf init` nor `u
 - Packages uf ships are added if missing and reset to uf's pinned version if they have drifted.
 - Packages uf doesn't ship are kept exactly as written. The block is sorted, so re-running changes nothing.
 - `devDependencies` you declare are kept as well.
-- Every other field, including `overrides`, `engines`, and `name`, follows the shipped manifest, so an override you add is dropped.
-- A manifest that isn't valid JSON is replaced with the shipped one.
+- Every other field, including `overrides`, `engines`, and `name`, follows uf's shipped `package.json`, so an override you add is dropped.
+- A `package.json` that isn't valid JSON is replaced with uf's.
 
-`uf doctor` compares only the packages uf ships against what is installed, so your own packages are never reported as drift. A package uf stops shipping in a later release stays in your manifest until you remove it.
+`uf doctor` compares only the packages uf ships against what is installed, so your own packages are never reported as drift. A package uf stops shipping in a later release stays in your `package.json` until you remove it.
 
 ### Troubleshooting
 

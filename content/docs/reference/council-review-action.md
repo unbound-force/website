@@ -12,7 +12,7 @@ toc: true
 
 The council-review-action is a composite GitHub Action that adds multi-perspective AI code review to pull requests. It runs the same Divisor review council used locally by `/uf.review-council`, but in a CI environment where reviews happen automatically on every PR.
 
-The action invokes the personas `.uf/reviewer-capabilities.yaml` registers as reviewers, in parallel -- six focused on code review. The three content personas (Scribe, Herald, and Envoy) never join the review panel. Each reviewer evaluates through a different lens:
+The action runs, in parallel, the reviewers `.uf/reviewer-capabilities.yaml` registers whose scopes match the change. Six review personas ship by default, and the adversary and the guard review every change (see [Reviewer Capabilities](/docs/reference/configuration/#reviewer-capabilities) for the full rule). Each review persona evaluates through a different lens:
 
 **Review Personas**
 
@@ -27,13 +27,15 @@ The action invokes the personas `.uf/reviewer-capabilities.yaml` registers as re
 
 **Content Personas**
 
+These three ship as agents but never join the review panel:
+
 | Persona | Focus |
 |---------|-------|
 | **Scribe** | Technical documentation quality -- READMEs, specs, CLI help, API docs |
 | **Herald** | Blog and announcement opportunities -- release notes, feature write-ups |
 | **Envoy** | Public communications -- messaging clarity, brand voice, community updates |
 
-Each persona has exclusive ownership boundaries -- a finding like "missing error handling" is raised by exactly one persona (the Adversary), not duplicated across multiple reviewers. This prevents overlap and ensures each finding comes from the agent with the deepest domain expertise. The content personas never join the review panel -- `.uf/reviewer-capabilities.yaml` classifies them as `capability: content`, which review commands never run. Their focus is documentation completeness, content opportunities, and communication quality, carried into reviews by the Curator.
+Each persona has exclusive ownership boundaries -- a finding like "missing error handling" is raised by exactly one persona (the Adversary), not duplicated across multiple reviewers. This prevents overlap and ensures each finding comes from the agent with the deepest domain expertise. The content personas never join the review panel -- `.uf/reviewer-capabilities.yaml` classifies them as `capability: content`, which review commands never run. The Curator carries documentation and content opportunities into reviews instead.
 
 The action assists human reviewers by surfacing issues that are easy to miss in manual review -- security edge cases, architectural drift, test quality gaps, and operational concerns. It does not replace human review. The structural differentiator is the multi-persona architecture: rather than a single AI reviewer producing a monolithic report, independent agents evaluate the same diff through different quality dimensions, producing findings that are scoped, non-overlapping, and actionable.
 
@@ -61,7 +63,7 @@ The review workflow is the core review engine. It:
 
 1. Clones the repository at the PR's head commit
 2. Discovers available Divisor personas from `.opencode/agents/divisor-*.md`
-3. Runs each registered reviewer against the PR diff using headless `opencode run` invocations
+3. Runs each registered reviewer whose scopes match the change against the PR diff, using headless `opencode run` invocations
 4. Collects structured findings from each reviewer (severity, file, line, description)
 5. Produces a consolidated review report
 
@@ -80,7 +82,7 @@ The three-workflow separation exists for security reasons. The `pull_request` ev
 
 ## Persona Discovery
 
-The action discovers review personas dynamically at runtime rather than hardcoding a fixed set, and registers who actually reviews in `.uf/reviewer-capabilities.yaml`. Adding a reviewer means creating the agent file plus a capability entry -- still configuration, not a code change. A discovered `divisor-*` agent with no entry in the manifest stops the review with a message naming the agent and how to fix it.
+The action discovers review personas dynamically at runtime rather than hardcoding a fixed set; who actually reviews is registered in `.uf/reviewer-capabilities.yaml`. Adding a reviewer means creating the agent file plus a capability entry -- still configuration, not a code change. A discovered `divisor-*` agent with no entry in the manifest stops the review with a message naming the agent and how to fix it.
 
 Discovery works as follows:
 
