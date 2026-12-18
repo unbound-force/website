@@ -93,10 +93,10 @@ Write code          ───►    Create PR           ───►    Reviewer
   ▼                           ▼                           ▼
 /uf.review-council          /uf.review-pr               Merge
 (pre-PR)                    (post-PR, GitHub)
-5+ Divisor personas         1 agent, CI-informed
+Up to 6 Divisor personas    1 agent, CI-informed
 ```
 
-**`/uf.review-council`** runs before you push. It launches 5+ Divisor review personas in parallel against your codebase — catching issues before they reach the PR. Think of it as your personal review team that runs in 2 minutes.
+**`/uf.review-council`** runs before you push. It launches the Divisor review personas that apply to your change, up to six by default, in parallel against your codebase — catching issues before they reach the PR. Think of it as your personal review team that runs in 2 minutes.
 
 **`/uf.review-pr`** runs after the PR is created. It reads CI results, fetches the diff from GitHub, and produces a single structured review informed by what CI already verified. It complements the reviewers who look at the PR on GitHub.
 

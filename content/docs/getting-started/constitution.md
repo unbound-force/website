@@ -1,6 +1,6 @@
 ---
 title: "Constitution"
-description: "The 6 principles governing all Unbound Force heroes — Autonomous Collaboration, Composability, Observable Quality, Testability, Security by Default, Deterministic Execution."
+description: "The 6 principles governing all Unbound Force heroes — Autonomous Collaboration, Composability First, Observable Quality, Testability, Security by Default, and Deterministic Execution."
 lead: "The foundational principles that govern every hero in the Unbound Force swarm."
 date: 2026-03-29T00:00:00+00:00
 draft: false
@@ -111,6 +111,12 @@ Agent context is a scarce shared resource. Deterministic procedures MUST execute
 
 **Rationale**: Behavioral guards mitigate the symptoms of prompt drift but can't cure the cause: prescribed procedures and output formats living as prose in conversation content. Tool-rendered output can't drift after context compression, and extraction saves tokens while eliminating re-reasoning errors. Without codification, the practice regresses with every new command template and leaves reviewers no rule to cite.
 
+The rules and rationale above are quoted from the constitution. A few of their terms come from instruction tooling:
+
+- **Re-read rules** tell an agent to re-read a template before it writes output, and **emit-time verification** tells it to check its output before printing it. Both are prose, so the principle treats them as stopgaps; the **mechanism of record** is the tool that renders the output.
+- **Change records** are the commit messages, pull request descriptions, and spec changes that describe an instruction edit.
+- The token claim in the rationale is what those change records are meant to measure: in `unbound-force/unbound-force`, `instruction-lint --base` reports each change's line and token deltas, so every extraction states its own numbers. [Verifying Deterministic Instruction](/docs/tutorials/verifying-deterministic-instruction/) walks through those tools, which are repo-local to `unbound-force/unbound-force`.
+
 ## Hero Constitution Alignment
 
 Each hero repository maintains its own constitution that extends the organizational constitution:
@@ -161,7 +167,7 @@ Violations are CRITICAL severity and non-negotiable -- they must be resolved bef
 
 The `/uf.constitution-check` command automates this assessment. OpenSpec proposals also include a Constitution Alignment section where each principle is evaluated against the proposed change.
 
-The constitution is versioned (currently v1.4.0, last amended 2026-10-14) and the check validates against the version referenced in the project's `parent_constitution` field. See the [contributing guide](/docs/contributing/) for how this fits into the specification pipeline.
+The constitution is versioned (v1.4.0, last amended 2026-10-14) and the check validates against the version referenced in the project's `parent_constitution` field. See the [contributing guide](/docs/contributing/) for how this fits into the specification pipeline.
 
 ## Governance Hierarchy
 

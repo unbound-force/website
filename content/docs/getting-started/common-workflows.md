@@ -560,7 +560,7 @@ Either way, the re-review resolves the threads of earlier inline findings it now
 |--------|-------------------|-------------|
 | **When** | Before the PR — during implementation | After the PR — during review |
 | **Scope** | Full codebase review against AGENTS.md | Single PR review against spec and PR intent |
-| **Agent model** | Up to 6 Divisor review personas in parallel | Single agent with structured phases |
+| **Agent model** | Up to 6 Divisor review personas in parallel, by default | Single agent with structured phases |
 | **CI integration** | Runs CI commands locally (Phase 1a) | Reads CI results from the PR, runs local tools only for gaps |
 | **Output** | APPROVE / REQUEST CHANGES verdict | Structured report with severity-classified findings |
 | **Fix offering** | Iterates fixes in-session (up to 3 rounds) | Offers fix branches for pre-existing CI failures |

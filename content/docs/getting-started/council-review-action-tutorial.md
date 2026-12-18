@@ -355,7 +355,7 @@ gh pr create --title "test: verify council review action" --body "Testing the co
 ### What Happens
 
 1. The trigger workflow detects the new PR and dispatches the review workflow
-2. The review workflow discovers the Divisor personas and runs them against the diff
+2. The review workflow discovers the Divisor personas and runs the review personas that apply against the diff
 3. The comment workflow posts findings as a PR comment
 
 ### Expected Output
@@ -364,10 +364,10 @@ In the Actions tab, you should see three workflow runs. The review workflow logs
 
 ```text
 Review triggered on PR #1
-Discovered 9 review personas:
-  divisor-adversary, divisor-architect, divisor-curator,
-  divisor-envoy, divisor-guard, divisor-herald,
-  divisor-scribe, divisor-sre, divisor-testing
+Discovered 9 Divisor personas:
+  review:  divisor-adversary, divisor-architect, divisor-curator,
+           divisor-guard, divisor-sre, divisor-testing
+  content: divisor-envoy, divisor-herald, divisor-scribe (not dispatched)
 
 Review findings posted as PR comments.
 ```
@@ -437,7 +437,7 @@ PR opened/updated
 Trigger workflow (detects event, dispatches review)
       |
       v
-Review workflow (runs 9 Divisor personas)
+Review workflow (runs the registered review personas)
       |
       v
 Comment workflow (posts findings to PR)
