@@ -39,7 +39,7 @@ The review council runs in two phases:
 
 **Phase 1: CI Soft Gate** — runs your project's build, test, and lint commands (derived from `.github/workflows/`). When a check fails, the council determines whether the failure is *new* (introduced by your branch) or *pre-existing* (already broken on `main`). New failures block the review — no point reviewing code that introduces regressions. Pre-existing failures are reported as informational findings but do not block. The council checks the `main` baseline via the GitHub CI API first, falling back to a temporary git worktree if API data is unavailable.
 
-**Phase 2: Divisor Review** — launches 5+ reviewers in parallel, each with a different focus:
+**Phase 2: Divisor Review** — launches the reviewers that apply to your change in parallel, each with a different focus. Six review personas ship by default; the Adversary and the Guard always run, and the others join when the change touches their area:
 
 | Reviewer      | Focus                                |
 | ------------- | ------------------------------------ |

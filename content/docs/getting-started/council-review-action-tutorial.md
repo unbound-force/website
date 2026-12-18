@@ -360,7 +360,7 @@ gh pr create --title "test: verify council review action" --body "Testing the co
 
 ### Expected Output
 
-In the Actions tab, you should see three workflow runs. The review workflow logs show:
+In the Actions tab, you should see three workflow runs. The review workflow logs show something like this (the exact wording varies):
 
 ```text
 Review triggered on PR #1
