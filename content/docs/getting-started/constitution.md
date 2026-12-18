@@ -102,14 +102,14 @@ Agent context is a scarce shared resource. Deterministic procedures MUST execute
 ### MUST Rules
 
 - Mechanical procedures added to commands, agents, or skills (parsing, existence checks, git choreography, output template rendering, enumeration loops) MUST be extracted to executable tools that ship with tests.
-- Prescribed terminal output MUST be rendered by tools, not reconstructed from instructed templates. Behavioral guards such as re-read rules and emit-time verification are interim mitigations, not the mechanism of record.
+- Prescribed terminal output MUST be rendered by tools, not reconstructed from instructed templates. Behavioral guards, such as instructions telling an agent to re-read a template or to check its output before printing it, are interim mitigations; the tool is what guarantees the output.
 
 ### SHOULD Rules
 
 - When instruction is extracted to a tool, one or two examples of the tool's output format SHOULD be preserved near the decision points that consume them.
-- Change records SHOULD include measurable line or token deltas when instruction text changes, so efficiency claims rest on evidence rather than assertion.
+- The record of a change (its spec, proposal, or PR description) SHOULD include measurable line or token deltas when instruction text changes, so efficiency claims rest on evidence rather than assertion.
 
-**Rationale**: Behavioral guards mitigate the symptoms of prompt drift but can't cure the cause: prescribed procedures and output formats living as prose in conversation content. Tool-rendered output can't drift after context compression, and extraction saves tokens while eliminating re-reasoning errors. Without codification, the practice regresses with every new command template and leaves reviewers no rule to cite.
+**Rationale**: Behavioral guards mitigate the symptoms of prompt drift but can't cure the cause: prescribed procedures and output formats living as prose in conversation content. Tool-rendered output can't drift after context compression, and extraction removes the re-reasoning errors. It is also expected to save tokens, which is why the SHOULD rule asks each change to show its measured delta. Without codification, the practice regresses with every new command template and leaves reviewers no rule to cite.
 
 The rules and rationale above are quoted from the constitution. A few of their terms come from instruction tooling:
 
