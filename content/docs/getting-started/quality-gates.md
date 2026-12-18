@@ -62,7 +62,7 @@ The key architectural decision: review agents cannot modify files. The Guard age
 
 ## Layer 4: Constitution Check
 
-The [constitution](/docs/getting-started/constitution/) defines the core principles that all work must align with. The Constitution Check runs at each planning phase (spec, plan, tasks) and verifies that the proposed work does not violate any active principle.
+The [constitution](/docs/getting-started/constitution/) defines the constitutional principles that all work must align with. The Constitution Check runs at each planning phase (spec, plan, tasks) and verifies that the proposed work does not violate any active principle.
 
 Constitution violations are automatically CRITICAL severity — non-negotiable and non-overridable. If a change conflicts with a constitutional principle, the agent must stop and report the violation rather than proceeding.
 
