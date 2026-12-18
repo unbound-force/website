@@ -94,7 +94,7 @@ jobs:
         run: gaze crap --coverprofile=coverage.out ./...
 ```
 
-Installing gaze from source needs Go 1.27.5 or later, since gaze v2.9.0. `GOTOOLCHAIN: auto` on the install step lets an older `go` from your `go.mod` download that toolchain for the install alone; your tests still run on your module's Go version. If your module already declares Go 1.27.5 or later, you can drop it.
+Installing gaze from source needs Go 1.27.5 or later, since gaze v2.9.0. `GOTOOLCHAIN=auto` is Go's own default, but `actions/setup-go` v6 and later set `GOTOOLCHAIN=local` for the whole job, which stops `go` from fetching a newer toolchain. Setting `GOTOOLCHAIN: auto` on the install step undoes that for the install alone: an older `go` from your `go.mod` downloads 1.27.5 to build gaze, and your tests still run on your module's Go version. With the v5 pin shown here the line changes nothing, and it keeps the install working when you upgrade `setup-go`. Drop it only if your module declares Go 1.27.5 or later. See [Gaze's setup notes](/docs/projects/gaze/#setup) for how `auto` and `local` interact with the Go 1.27.5 minimum.
 
 The final step runs gaze with the coverage profile. Because `.gaze/baseline.json` exists in the repository, gaze automatically loads it and compares every function's current CRAP score against the baseline. If any function regressed, gaze exits with a non-zero status code and the CI step fails.
 

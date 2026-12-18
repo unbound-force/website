@@ -205,7 +205,7 @@ Every session follows this ritual:
 
 ## Cobalt-Crush Persona
 
-[Cobalt-Crush](/docs/team/cobalt-crush/) is the developer persona -- the Engineering Core of the swarm. When you invoke `/speckit.implement` or `/uf.cobalt-crush`, you're working with an agent that follows six core principles:
+[Cobalt-Crush](/docs/team/cobalt-crush/) is the developer persona -- the Engineering Core of the swarm. When you invoke `/speckit.implement` or `/uf.cobalt-crush`, you're working with an agent that follows six engineering principles, separate from the six in the [constitution](/docs/getting-started/constitution/):
 
 - **Clean Code**: Single-purpose functions, intent-revealing names, no dead code
 - **SOLID**: Applied at function, type, and package levels
