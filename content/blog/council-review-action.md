@@ -1,7 +1,7 @@
 ---
 title: "AI Code Review in CI — How council-review-action Brings the Divisor Council to GitHub Actions"
 description: "The Divisor Council's multi-persona AI code review now runs as a composite GitHub Action. Fork-safe, auto-discovering personas, and producing structured inline comments on every PR."
-lead: "Five AI reviewers, one GitHub Action. council-review-action brings the Divisor Council's multi-persona code review to your CI pipeline — fork-safe, structured, and discoverable."
+lead: "Up to six AI reviewers, one GitHub Action. council-review-action brings the Divisor Council's multi-persona code review to your CI pipeline — fork-safe, structured, and discoverable."
 slug: "council-review-action"
 date: 2026-08-23T00:00:00+00:00
 draft: false
@@ -18,7 +18,7 @@ contributors: ["Unbound Force"]
 
 Most AI code review integrations follow the same pattern: drop an API key into your workflow, pipe the diff to a model, and post whatever comes back as a PR comment. The result is a wall of unstructured text that developers scroll past. The review lacks perspective — a single model producing a single opinion, with no specialization and no structure.
 
-The Divisor Council solves this locally. Five AI personas — The Guard, The Architect, The Adversary, The SRE, and The Testing Specialist — each review code through a different lens. But running the council required a local setup with OpenCode and the right agent configurations. That meant the review happened on the developer's machine, not in CI where every PR gets consistent coverage.
+The Divisor Council solves this locally. Up to six AI personas — The Guard, The Architect, The Adversary, The Curator, The SRE, and The Testing Specialist — each review code through a different lens. But running the council required a local setup with OpenCode and the right agent configurations. That meant the review happened on the developer's machine, not in CI where every PR gets consistent coverage.
 
 `council-review-action` bridges that gap. It packages the Divisor Council as a composite GitHub Action that runs on every pull request, producing structured inline comments tied to specific lines of code.
 
@@ -34,7 +34,7 @@ This separation means fork contributors get the same review quality as maintaine
 
 The action discovers Divisor personas by scanning the repository's `.opencode/agents/` directory for agent configuration files. If your project defines custom personas — perhaps a Database Specialist for a data-heavy application or a Compliance Reviewer for regulated industries — the action picks them up automatically. No configuration flags, no manifest files, no explicit persona lists.
 
-When no custom personas exist, the action falls back to its bundled defaults: the five standard Divisor Council members. Each persona carries its own review focus, severity calibration, and output format expectations. The Guard checks for security vulnerabilities and credential exposure. The Architect evaluates structural decisions and dependency flow. The Adversary stress-tests edge cases and failure modes. The SRE examines operational concerns — logging, monitoring, graceful degradation. The Testing Specialist assesses coverage gaps and test quality.
+When no custom personas exist, the action falls back to its bundled defaults: the six standard Divisor Council review personas. Each persona carries its own review focus, severity calibration, and output format expectations. The Guard checks for security vulnerabilities and credential exposure. The Architect evaluates structural decisions and dependency flow. The Adversary stress-tests edge cases and failure modes. The Curator reviews documentation quality and content accuracy. The SRE examines operational concerns — logging, monitoring, graceful degradation. The Testing Specialist assesses coverage gaps and test quality.
 
 This auto-discovery pattern means teams adopt the action with zero configuration and customize it by adding agent files they already know how to write.
 
@@ -80,7 +80,7 @@ OpenCode supports multiple LLM providers, uses the same agent configuration form
 
 ## What This Means for Your Workflow
 
-`council-review-action` turns the Divisor Council from a local developer tool into a CI-native review gate. Every PR gets reviewed by five specialized personas. Every finding lands as an inline comment at the exact line of code. Fork contributors get the same review quality as maintainers. Custom personas are discovered automatically from your existing agent configurations.
+`council-review-action` turns the Divisor Council from a local developer tool into a CI-native review gate. Every PR gets reviewed by up to six specialized personas. Every finding lands as an inline comment at the exact line of code. Fork contributors get the same review quality as maintainers. Custom personas are discovered automatically from your existing agent configurations.
 
 The action is available in the `unbound-force/unbound-force` repository under `council-review-action/`. Add it to your workflow, configure your LLM provider credentials as repository secrets, and the council convenes on every pull request.
 

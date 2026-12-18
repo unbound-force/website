@@ -17,7 +17,7 @@ Quality enforcement in Unbound Force is not a single check — it is a layered p
 3. **Divisor Council** — inferential multi-agent review
 4. **Constitution Check** — inferential principle alignment
 
-This ordering is deliberate. There is no point running five AI review agents if the code does not compile. Computational checks run first because they are fast, cheap, and unambiguous. Inferential checks run second because they are powerful but expensive.
+This ordering is deliberate. There is no point running up to six AI review agents if the code does not compile. Computational checks run first because they are fast, cheap, and unambiguous. Inferential checks run second because they are powerful but expensive.
 
 ## Layer 1: CI Pipeline
 
