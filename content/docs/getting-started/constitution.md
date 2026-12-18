@@ -10,7 +10,9 @@ toc: true
 
 ## What the Constitution Is
 
-The Unbound Force constitution is the highest-authority document in the organization. It defines six core principles that every hero must follow and every hero constitution must align with. All development practices, pull request reviews, specification pipelines, and quality gates operate within the boundaries set by these principles.
+The Unbound Force constitution is the highest-authority document in the organization. It defines six constitutional principles that every hero must follow and every hero constitution must align with. All development practices, pull request reviews, specification pipelines, and quality gates operate within the boundaries set by these principles.
+
+This page presents the constitution in plain language. The canonical text is [`.specify/memory/constitution.md`](https://github.com/unbound-force/unbound-force/blob/main/.specify/memory/constitution.md) in `unbound-force/unbound-force`; where the two differ, the canonical text governs.
 
 The constitution exists because an AI agent swarm that generates code rapidly needs structural constraints to prevent collapse. Without shared principles, heroes would make incompatible assumptions about communication, quality, and testability. The constitution makes those assumptions explicit, enforceable, and versioned.
 
@@ -102,20 +104,20 @@ Agent context is a scarce shared resource. Deterministic procedures MUST execute
 ### MUST Rules
 
 - Mechanical procedures added to commands, agents, or skills (parsing, existence checks, git choreography, output template rendering, enumeration loops) MUST be extracted to executable tools that ship with tests.
-- Prescribed terminal output MUST be rendered by tools, not reconstructed from instructed templates. Behavioral guards, such as instructions telling an agent to re-read a template or to check its output before printing it, are interim mitigations; the tool is what guarantees the output.
+- Prescribed terminal output MUST be rendered by tools, not reconstructed from instructed templates. Behavioral guards such as re-read rules and emit-time verification are interim mitigations, not the mechanism of record.
 
 ### SHOULD Rules
 
 - When instruction is extracted to a tool, one or two examples of the tool's output format SHOULD be preserved near the decision points that consume them.
-- The record of a change (its spec, proposal, or PR description) SHOULD include measurable line or token deltas when instruction text changes, so efficiency claims rest on evidence rather than assertion.
+- Change records SHOULD include measurable line or token deltas when instruction text changes, so efficiency claims rest on evidence rather than assertion.
 
-**Rationale**: Behavioral guards mitigate the symptoms of prompt drift but can't cure the cause: prescribed procedures and output formats living as prose in conversation content. Tool-rendered output can't drift after context compression, and extraction removes the re-reasoning errors. It is also expected to save tokens, which is why the SHOULD rule asks each change to show its measured delta. Without codification, the practice regresses with every new command template and leaves reviewers no rule to cite.
+**Rationale**: Behavioral guards mitigate the symptoms of prompt drift but can't cure the cause: prescribed procedures and output formats living as prose in conversation content. Tool-rendered output can't drift after context compression, and extraction saves tokens while eliminating re-reasoning errors. Without codification, the practice regresses with every new command template and leaves reviewers no rule to cite.
 
-The rules and rationale above are quoted from the constitution. A few of their terms come from instruction tooling:
+The rules and rationale above follow the constitution's wording. A few of their terms come from instruction tooling:
 
 - **Re-read rules** tell an agent to re-read a template before it writes output, and **emit-time verification** tells it to check its output before printing it. Both are prose, so the principle treats them as stopgaps; the **mechanism of record** is the tool that renders the output.
 - **Change records** are the commit messages, pull request descriptions, and spec changes that describe an instruction edit.
-- The token claim in the rationale is what those change records are meant to measure: in `unbound-force/unbound-force`, `instruction-lint --base` reports each change's line and token deltas, so every extraction states its own numbers. [Verifying Deterministic Instruction](/docs/tutorials/verifying-deterministic-instruction/) walks through those tools, which are repo-local to `unbound-force/unbound-force`.
+- The token savings in the rationale are a claim, and the line and token deltas that the SHOULD rule asks change records to carry are the evidence for it. In `unbound-force/unbound-force`, `instruction-lint --base` reports those deltas for a change, so its change record can state them. [Verifying Deterministic Instruction](/docs/tutorials/verifying-deterministic-instruction/) walks through those tools, which are repo-local to `unbound-force/unbound-force`.
 
 ## Hero Constitution Alignment
 

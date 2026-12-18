@@ -233,7 +233,7 @@ You can use either command independently — they do not depend on each other. B
 
 | Situation                        | Command                | Why                                                                   |
 | -------------------------------- | ---------------------- | --------------------------------------------------------------------- |
-| Before pushing                   | `/uf.review-council`   | Catch issues locally with 5+ parallel reviewers                       |
+| Before pushing                   | `/uf.review-council`   | Catch issues locally with up to 6 parallel reviewers                  |
 | Post council findings to a PR    | `/uf.review-council N` | Multi-persona local review with findings posted as a GitHub PR review |
 | After creating a PR              | `/uf.review-pr`        | Review with CI results and causality analysis                         |
 | Reviewing someone else's PR      | `/uf.review-pr 42`     | Works on any PR by number                                             |

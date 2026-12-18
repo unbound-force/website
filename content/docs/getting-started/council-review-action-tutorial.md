@@ -360,17 +360,13 @@ gh pr create --title "test: verify council review action" --body "Testing the co
 
 ### Expected Output
 
-In the Actions tab, you should see three workflow runs. The review workflow logs show something like this (the exact wording varies):
+In the Actions tab, you should see three workflow runs. The review workflow's discovery step prints the personas it found:
 
 ```text
-Review triggered on PR #1
-Discovered 9 Divisor personas:
-  review:  divisor-adversary, divisor-architect, divisor-curator,
-           divisor-guard, divisor-sre, divisor-testing
-  content: divisor-envoy, divisor-herald, divisor-scribe (not dispatched)
-
-Review findings posted as PR comments.
+Discovered personas: adversary,architect,curator,envoy,guard,herald,scribe,sre,testing
 ```
+
+That list has all nine Divisor personas. Only the six review personas (adversary, architect, curator, guard, sre, testing) review the diff; the three content personas (envoy, herald, scribe) are not dispatched.
 
 The PR receives a comment with the council's verdict and any findings. After verifying, close the test PR and delete the branch:
 
