@@ -62,9 +62,9 @@ Liu's article describes plan/execute separation as a two-phase concern. Unbound 
 
 The computational feedback layer runs first: test suites, linters, vulnerability scanners, and [Gaze](/docs/team/gaze-tester/) static analysis (CRAP scores, coverage analysis, testability classification). These checks are fast, deterministic, and cheap. If they fail, there is no point running semantic review.
 
-The inferential feedback layer runs second: [the Divisor Council](/docs/team/the-divisor/) — five or more specialized review agents running in parallel. Each agent has exclusive ownership boundaries and explicit "Out of Scope" sections. The Guard agent detects intent drift. The Architect reviews structural integrity. The Adversary stress-tests security. The Tester evaluates test quality. The SRE assesses operational readiness.
+The inferential feedback layer runs second: [the Divisor Council](/docs/team/the-divisor/) — up to six specialized review agents running in parallel, scope-matched to the change. Each agent has exclusive ownership boundaries and explicit "Out of Scope" sections. The Guard agent detects intent drift. The Architect reviews structural integrity. The Adversary stress-tests security. The Curator reviews documentation quality. The Tester evaluates test quality. The SRE assesses operational readiness.
 
-Liu's article describes at most a three-agent review system (Planner/Generator/Evaluator). Unbound Force runs 5+ specialized evaluators in parallel, each focused on one dimension of quality.
+Liu's article describes at most a three-agent review system (Planner/Generator/Evaluator). Unbound Force runs up to six specialized evaluators in parallel, each focused on one dimension of quality.
 
 The Anthropic finding — separate the doer from the judge — is fully realized. The Guard agent operates at temperature 0.1 with tool access restrictions that structurally prevent it from modifying files. It can read and report, but it physically cannot fix what it finds. The separation is not a process rule that can be violated; it is a structural constraint that cannot be bypassed.
 
@@ -112,7 +112,7 @@ The system is comprehensive. AGENTS.md, convention packs, agent personas, comman
 
 The constitution and governance model are likely decay-resistant — organizational values and process rules do not expire with model improvements. CI pipeline checks are deterministic and model-independent. Convention packs encode codebase properties, not model properties.
 
-But the 5-agent Divisor Council may be heavier than needed as models improve at self-review. Detailed step-by-step instructions in agent personas may become unnecessary. The 3-iteration review cap may need adjustment.
+But the multi-agent Divisor Council may be heavier than needed as models improve at self-review. Detailed step-by-step instructions in agent personas may become unnecessary. The 3-iteration review cap may need adjustment.
 
 The honest answer is that we do not yet know which components will prove to be permanent architecture and which will turn out to be scaffolding. The "build to delete" principle applies to the harness itself: build each component so it can be removed when the time comes, and periodically test whether quality holds without it.
 

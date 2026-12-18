@@ -40,7 +40,7 @@ These components will likely persist across multiple generations of model improv
 
 Other components exist specifically because current models have limitations. As those limitations diminish, the components become candidates for removal.
 
-**The 5+ agent Divisor Council.** Five specialized review agents running in parallel, each with exclusive ownership boundaries. This is a powerful quality mechanism, but it is also heavy. As models improve at self-review — and early data from Opus 4.7 suggests they are (Liu, "Harness Engineering," _AI Advances_, Apr 2026) — the multi-agent review structure may be overkill. A future configuration might use three agents instead of five, or a single agent with computational-only validation.
+**The multi-agent Divisor Council.** Up to six specialized review agents running in parallel by default, each with exclusive ownership boundaries. This is a powerful quality mechanism, but it is also heavy. As models improve at self-review — and early data from Opus 4.7 suggests they are (Liu, "Harness Engineering," _AI Advances_, Apr 2026) — the multi-agent review structure may be overkill. A future configuration might use three agents instead of six, or a single agent with computational-only validation.
 
 **Detailed step-by-step instructions in agent personas.** Reading lists, checklists, ordered initialization sequences — these compensate for models that need explicit scaffolding to follow complex procedures. As models require less hand-holding, these instructions become noise rather than signal.
 
@@ -62,7 +62,7 @@ The article recommends a simple protocol: after each model upgrade, test whether
 
 Concrete experiments for Unbound Force:
 
-- Run with 3 Divisor agents instead of 5
+- Run with 3 Divisor agents instead of the full council
 - Skip the Gaze feedback loop for a sprint
 - Remove Dewey knowledge retrieval from agent initialization
 - Simplify agent persona instructions to one paragraph each

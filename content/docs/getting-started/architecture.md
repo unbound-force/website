@@ -73,7 +73,7 @@ Unbound Force enforces this separation structurally, not just procedurally:
 
 The tool access restriction is the key design choice. A process rule ("don't modify files during review") can be violated. A structural restriction (the agent literally lacks write permissions) cannot. The judge is physically unable to fix what it finds, forcing findings to go through the implementation agent with full visibility.
 
-The Divisor Council extends this further with up to six specialized review agents running in parallel by default, each with exclusive ownership boundaries and explicit "Out of Scope" sections to prevent overlap. This is a more granular separation than a single evaluator — each agent focuses on one dimension of quality (drift detection, structural integrity, test coverage, operational readiness, documentation completeness).
+The Divisor Council extends this further with up to six specialized review agents running in parallel by default, each with exclusive ownership boundaries and explicit "Out of Scope" sections to prevent overlap. This is a more granular separation than a single evaluator — each agent focuses on one dimension of quality (drift detection, structural integrity, security and edge cases, test coverage, operational readiness, documentation completeness).
 
 ## Plan/Execute Separation
 
