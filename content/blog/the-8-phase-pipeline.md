@@ -34,7 +34,7 @@ Each phase produces a specific artifact. Each artifact can be reviewed before th
 
 ### Phase 1: Constitution
 
-Every project starts with a constitution — the core principles that all work must align with. The [constitution](/docs/getting-started/constitution/) defines what the organization values (Autonomous Collaboration, Composability First, Observable Quality, Testability) and establishes the governance model.
+Every project starts with a constitution — the constitutional principles that all work must align with. The [constitution](/docs/getting-started/constitution/) defines what the organization values and establishes the governance model.
 
 **Why a gate here**: Without explicit principles, every subsequent phase operates on implicit assumptions. Two agents can produce technically correct plans that are architecturally incompatible because they assumed different priorities. The constitution makes priorities explicit.
 

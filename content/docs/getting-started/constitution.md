@@ -175,7 +175,7 @@ The constitution is versioned (v1.4.0, last amended 2026-10-14) and the check va
 
 The constitution sits at the top of a layered governance model. Each layer constrains the layers below it:
 
-1. **Constitution** — core principles (this document)
+1. **Constitution** — constitutional principles (this document)
 2. **Convention packs** — portable coding standards (MUST/SHOULD/MAY rules)
 3. **Agent personas** — individual hero configurations and behavioral constraints
 4. **Commands** — workflow orchestration (`/uf.unleash`, `/uf.review-council`, `/speckit.*`)
