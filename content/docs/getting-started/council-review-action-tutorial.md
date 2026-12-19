@@ -366,7 +366,7 @@ In the Actions tab, you should see three workflow runs. The review workflow's di
 Discovered personas: adversary,architect,curator,envoy,guard,herald,scribe,sre,testing
 ```
 
-That list has all nine Divisor personas. Only the six review personas (adversary, architect, curator, guard, sre, testing) review the diff; the three content personas (envoy, herald, scribe) are not dispatched.
+That list has all nine Divisor personas. Only the six review personas (adversary, architect, curator, guard, sre, testing) are eligible to review the diff: the adversary and the guard review every change, and the others join when the change touches their area. The three content personas (envoy, herald, scribe) are not dispatched.
 
 The PR receives a comment with the council's verdict and any findings. After verifying, close the test PR and delete the branch:
 
