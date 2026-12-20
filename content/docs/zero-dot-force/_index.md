@@ -33,7 +33,7 @@ go install github.com/zero-dot-force/vibe-check/cmd/vibe-check@latest
 vibe-check analyze .
 ```
 
-Gaze tells you whether your tests are good; vibe-check tells you whether your design is sound. Its path to general availability is tracked on the [roadmap](/docs/roadmap/#vibe-check-ga).
+Gaze tells you whether your tests are good; vibe-check tells you whether your design is sound. The [vibe-check reference](/docs/zero-dot-force/vibe-check/) covers its commands, the CI gate and the `/vibe-check` agent command. Its path to general availability is tracked on the [roadmap](/docs/roadmap/#vibe-check-ga).
 
 ### reading-stone
 
