@@ -1,7 +1,7 @@
 ---
 topic: content-accuracy
 tier: draft
-compiled_at: 2026-12-21T06:25:47Z
+compiled_at: 2026-12-27T22:29:58Z
 compiled_by: dewey-distill-auto
 synthesis_model: gpt-6.2-sol
 sources:
@@ -22,6 +22,8 @@ sources:
   - content-accuracy-20261217T193044-jay-flowers
   - content-accuracy-20261219T205335-jay-flowers
   - content-accuracy-20261220T182828-jay-flowers
+  - content-accuracy-20261206T230522-jay-flowers
+  - content-accuracy-20261206T230524-jay-flowers
 ---
 
 # content-accuracy
@@ -29,6 +31,8 @@ sources:
 ## Verify claims against their source of truth
 
 Start spot-checks with enumerable facts: rule IDs, severities, thresholds, manifest counts, and scopes. [content-accuracy-20261127T001401-jay-flowers] In PR #395, every claim of that kind matched the sibling repository at a pinned commit, while prose claims could only be checked for consistency between the blog and tutorials. [content-accuracy-20261127T001401-jay-flowers]
+
+Before publishing CLI documentation, verify announced flags against the shipped binary’s flag registration rather than treating completed OpenSpec documentation tasks as proof that the feature shipped. [content-accuracy-20261206T230524-jay-flowers] The Unbound Force website published a getting-started guide, a blog post, and a CLI flag-table row for `uf init --platform` even though spec 035 was closed unmerged and the flag never shipped. [content-accuracy-20261206T230524-jay-flowers] At v0.24.0, `uf init` registered only `--force`, `--divisor`, `--stealth`, `--check`, `--overrides`, and `--lang`. [content-accuracy-20261206T230522-jay-flowers] Specific details made the unshipped feature read like shipped functionality: the docs showed `uf init --platform cursor`, generated paths such as `.cursor/rules/*.mdc` and `.cursor/mcp.json`, and even a Go `Platform` interface sketch. [content-accuracy-20261206T230522-jay-flowers]
 
 Check capability summaries against the canonical workflow, not against another summary. [content-accuracy-20261208T131941-jay-flowers] On the Unbound Force website, the eight-step Autonomous Pipeline table in `common-workflows.md` is the source of truth for `/uf.unleash`. [content-accuracy-20261208T131941-jay-flowers] In Clarify (step 1), Dewey semantic search resolves questions automatically and turns to a human only for questions it cannot answer; in Retrospective (step 7), the workflow stores learnings in Dewey semantic memory. [content-accuracy-20261208T131941-jay-flowers] The table does not support claims that the swarm runs autonomously from define through review or that the human supplies a seed of 1–2 sentences. [content-accuracy-20261208T131941-jay-flowers] PR #555 used the supported clarify and retrospective mechanisms in place of that broader autonomy story on the getting-started index and the Dewey project page. [content-accuracy-20261208T131941-jay-flowers]
 
@@ -47,6 +51,8 @@ Avoid reproducing growing, versioned lists in evergreen blogs, tutorials, and gl
 ## Update every surface affected by a change
 
 When retracting or narrowing a capability claim, search the whole site for its distinctive wording before merging, including landing-page cards, section intros, persona tables, and role guides. [content-accuracy-20261208T143314-jay-flowers, content-accuracy-20261208T183124-jay-flowers] In PR #555, “reducing human checkpoints from two to one” survived on a projects index card and in two intro or table locations after the source section was rewritten. [content-accuracy-20261208T183124-jay-flowers] Search for the wording readers actually see, such as “checkpoints from two to one,” rather than relying on a synonym like “autonomous drafting.” [content-accuracy-20261208T143314-jay-flowers]
+
+Make the Website Documentation Gate work both ways: add docs when a feature merges, and audit sibling website repositories for published docs to remove when a spec or OpenSpec change is closed without merging. [content-accuracy-20261206T230522-jay-flowers] When removing docs for a feature that never shipped, search the entire published tree (`content/`, `config/`, and `layouts/`) for the feature name, flag, and page slug, paying particular attention to sibling See Also sections and CLI flag tables. [content-accuracy-20261206T230524-jay-flowers] Check the changelog for false claims that the feature shipped, but leave historical `openspec/changes/` records untouched because they are planning artifacts, not published pages. [content-accuracy-20261206T230524-jay-flowers] Distinguish stale references from legitimate uses of adjacent terms: mentions of “cursor” in sandbox `--ide` selection or MCP client lists should survive the cleanup. [content-accuracy-20261206T230524-jay-flowers]
 
 When a changelog announces a removal, update pages that still present the component as current in the same change. [content-accuracy-20261203T185738-jay-flowers] At minimum, add retirement banners to the component's guide and hero pages using the existing banner pattern, and reword benefit claims that still present it as a flagship integration. [content-accuracy-20261203T185738-jay-flowers] The reverse applies when publishing a versioned reference for a shipped tool: update roadmap horizons and “not built yet” notes in the same PR, especially if an index links to both pages in adjacent sentences. [content-accuracy-20261220T182828-jay-flowers]
 
